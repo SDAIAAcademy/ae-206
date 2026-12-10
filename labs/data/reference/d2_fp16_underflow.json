@@ -1,0 +1,137 @@
+{
+ "model": "hasad_32",
+ "questions": 32,
+ "loss_float32": 0.00041265046456828713,
+ "runs": [
+  {
+   "scale": 1,
+   "loss_float16": 0.0004127004649490118,
+   "lost": 35578,
+   "entries": 1216384,
+   "inf_or_nan": 0,
+   "relative_error": 0.1213678115550733,
+   "groups": {
+    "embeddings": {
+     "entries": 26496,
+     "lost": 2570
+    },
+    "attention": {
+     "entries": 396288,
+     "lost": 7261
+    },
+    "feed-forward": {
+     "entries": 790272,
+     "lost": 25739
+    },
+    "norms": {
+     "entries": 3328,
+     "lost": 8
+    }
+   }
+  },
+  {
+   "scale": 256,
+   "loss_float16": 0.0004127004649490118,
+   "lost": 121,
+   "entries": 1216384,
+   "inf_or_nan": 0,
+   "relative_error": 0.0033674276877332277,
+   "groups": {
+    "embeddings": {
+     "entries": 26496,
+     "lost": 2
+    },
+    "attention": {
+     "entries": 396288,
+     "lost": 35
+    },
+    "feed-forward": {
+     "entries": 790272,
+     "lost": 84
+    },
+    "norms": {
+     "entries": 3328,
+     "lost": 0
+    }
+   }
+  },
+  {
+   "scale": 65536,
+   "loss_float16": 0.0004127004649490118,
+   "lost": 0,
+   "entries": 1216384,
+   "inf_or_nan": 0,
+   "relative_error": 0.0030262679876151112,
+   "groups": {
+    "embeddings": {
+     "entries": 26496,
+     "lost": 0
+    },
+    "attention": {
+     "entries": 396288,
+     "lost": 0
+    },
+    "feed-forward": {
+     "entries": 790272,
+     "lost": 0
+    },
+    "norms": {
+     "entries": 3328,
+     "lost": 0
+    }
+   }
+  },
+  {
+   "scale": 16777216,
+   "loss_float16": 0.0004127004649490118,
+   "lost": 0,
+   "entries": 1216384,
+   "inf_or_nan": 0,
+   "relative_error": 0.0030906243080639933,
+   "groups": {
+    "embeddings": {
+     "entries": 26496,
+     "lost": 0
+    },
+    "attention": {
+     "entries": 396288,
+     "lost": 0
+    },
+    "feed-forward": {
+     "entries": 790272,
+     "lost": 0
+    },
+    "norms": {
+     "entries": 3328,
+     "lost": 0
+    }
+   }
+  },
+  {
+   "scale": 4294967296,
+   "loss_float16": 0.0004127004649490118,
+   "lost": 0,
+   "entries": 1216384,
+   "inf_or_nan": 1212472,
+   "relative_error": null,
+   "groups": {
+    "embeddings": {
+     "entries": 26496,
+     "lost": 0
+    },
+    "attention": {
+     "entries": 396288,
+     "lost": 0
+    },
+    "feed-forward": {
+     "entries": 790272,
+     "lost": 0
+    },
+    "norms": {
+     "entries": 3328,
+     "lost": 0
+    }
+   }
+  }
+ ]
+}
