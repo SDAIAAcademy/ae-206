@@ -63,31 +63,32 @@
     {
       "id": "q-lo1-batching-intensity",
       "type": "single",
-      "prompt": "Why does serving 16 leaves in one batch raise a fully connected layer's arithmetic intensity compared with one leaf?",
+      "prompt": "A fully connected layer of the leaf classifier holds 2 MB of 32-bit weights and does 1 million multiply-adds for each leaf. Served one leaf at a time, it reads all of its weights for every leaf. Served in batches of 16, it does 16 times the arithmetic in one call. Why does the batch of 16 raise the layer's arithmetic intensity, the operations done for each byte moved?",
       "options": [
-        "The layer does fewer FLOPs per leaf in a batch",
-        "Batching compresses the activations",
-        "The weights are read once and used for 16 rows instead of one",
-        "The processor runs at a higher clock speed for batches"
+        "The layer does fewer operations for each leaf in a batch, because the processor shares the work",
+        "Batching compresses the activations of the 16 leaves, so fewer bytes travel to the processor",
+        "The weights are read from memory once and then used for 16 rows of input instead of one",
+        "The processor raises its clock speed for larger batches, so each byte read feeds more operations"
       ],
       "correct": [
         2
       ],
-      "explanation": "FLOPs grow with the batch while the weight bytes are read once, so FLOPs per byte rise.",
+      "explanation": "One leaf does about 2 million operations for about 2 MB of weights, about 1 operation per byte. A batch of 16 does 16 times the operations for the same weight bytes, so about 16 operations per byte.",
       "misconceptions": [
-        "Thinks batching removes arithmetic; it shares weight reads",
+        "Thinks batching removes arithmetic; it shares the weight reads",
         "Invents a compression step that batching does not do",
         "",
-        "Attributes the gain to clock speed instead of data reuse"
+        "Gives the gain to the clock speed instead of the reuse of data"
       ],
       "lo": [
         "LO1"
       ],
       "day": "day3",
       "session": 1,
-      "level": "apply",
+      "level": "understand",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "batch-sweep"
     },
     {
       "id": "q-lo1-capacity",
@@ -150,22 +151,22 @@
     {
       "id": "q-lo2-workers",
       "type": "single",
-      "prompt": "Adding four DataLoader workers made the loading phase almost vanish but the step only 20% faster. What should you do next?",
+      "prompt": "Phase timers on a laptop training step: loading 210 ms, forward 300 ms, backward 470 ms and optimiser 20 ms, a step of 1,000 ms. The laptop has eight cores, and the engineer adds four DataLoader workers. Loading falls to 10 ms, but the step only falls to 800 ms, which is 20% faster. The engineer had hoped for a step twice as fast. What should the engineer do next?",
       "options": [
-        "Add more workers",
-        "Profile forward and backward: the step is now compute-bound",
-        "Switch to a faster disk",
-        "Remove the workers, since the gain is small"
+        "Add eight more workers, since the first four workers already removed most of the loading time",
+        "Profile the forward and backward passes, which now take 770 of the 800 ms in each step",
+        "Move the training photos to a faster disk, so that the workers can read them more quickly",
+        "Remove the workers again, since a gain of 20% does not justify the extra processes they start"
       ],
       "correct": [
         1
       ],
-      "explanation": "Once loading hides behind compute, the remaining phases set the step time; they are the next target.",
+      "explanation": "Loading was 21% of the step, so removing it could give at most 1 / (1 − 0.21) ≈ 1.27 times. The step is now compute-bound: forward and backward take 770 of 800 ms, so they are the next target.",
       "misconceptions": [
-        "Keeps fixing a phase that is no longer the bottleneck",
+        "More workers cannot remove time that is already gone",
         "",
-        "Fixes storage when loading is already hidden",
-        "Throws away a measured gain"
+        "Speeds up loading, which is no longer the bottleneck",
+        "Throws away a real gain instead of moving to the next bottleneck"
       ],
       "lo": [
         "LO2"
@@ -174,27 +175,28 @@
       "session": 4,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "parallel-workers"
     },
     {
       "id": "q-lo2-profiler-opaque",
       "type": "single",
-      "prompt": "In a framework profiler table, the data loader appears as one row with no detail inside. Which tool shows where its time goes?",
+      "prompt": "An engineer profiles a training step with the framework's profiler. The table shows forward and backward operators in detail, but the data loader appears as one row, 'enumerate DataLoader', taking 64% of the step with nothing inside it. The loader decodes PNG files, resizes them and applies random rotations in Python code. Which tool shows where the loader's time goes?",
       "options": [
-        "The same profiler, sorted by total time",
-        "A roofline estimate",
-        "A sampling Python profiler such as py-spy, or Scalene",
-        "A memory profiler"
+        "The same framework profiler, sorted by total time instead of self time, to open up the row",
+        "A roofline estimate of the loader, from its operations per byte and the laptop's bandwidth",
+        "A sampling Python profiler such as py-spy or Scalene, which sees inside the Python functions",
+        "A memory profiler, since the loader's time is most likely spent allocating new image arrays"
       ],
       "correct": [
         2
       ],
-      "explanation": "The loader is Python and image-library code; a Python-level profiler samples those call stacks.",
+      "explanation": "The loader is Python and image-library code that the framework profiler records as one row. A sampling Python profiler reads the call stacks and shows which function, such as decoding or rotating, takes the 64%.",
       "misconceptions": [
         "Re-sorting cannot reveal detail that was never recorded",
         "An estimate does not observe a running program",
         "",
-        "Memory tools answer a different question"
+        "Memory tools answer a different question, and the evidence points to time, not allocation"
       ],
       "lo": [
         "LO2"
@@ -203,26 +205,27 @@
       "session": 3,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "flame-graphs"
     },
     {
       "id": "q-lo2-cache-tradeoff",
       "type": "single",
-      "prompt": "Caching decoded 64-pixel images made training three times faster. What must be checked before adopting it?",
+      "prompt": "A team caches decoded 64-pixel leaf images once, as an 8-bit array of 50 MB, instead of decoding PNG files every epoch. Training becomes three times faster. The old loader rotated each image by a random angle at full size; the cached images can only be rotated by multiples of 90 degrees. What must the team check before adopting the cache?",
       "options": [
-        "Nothing: a faster step is always better",
-        "That the cache file is compressed",
-        "That the GPU is busy",
-        "That the augmentation and image quality did not change what the model learns"
+        "Nothing more, since a step that is three times faster lets the team train for more epochs",
+        "That the cache file is compressed, so that reading its 50 MB does not slow the first epoch",
+        "That the graphics processor is now busy most of the time, so the speed-up is fully used",
+        "That validation accuracy holds with the new rotations, since the model now sees different images"
       ],
       "correct": [
         3
       ],
-      "explanation": "The cache changed the augmentation (90-degree rotations); a change that alters inputs must be re-evaluated for accuracy.",
+      "explanation": "The cache changed the augmentation as well as the speed. A speed-up that changes what the model learns is checked for quality on the validation set before it is adopted.",
       "misconceptions": [
-        "Ignores that speed-ups can change training",
-        "Optimises disk space, which was not the question",
-        "Checks a resource the laptop does not use",
+        "Takes speed as the only goal and ignores a change to the training data",
+        "Worries about 50 MB, which a laptop reads in well under a second",
+        "Checks the use of the hardware, which does not show whether the model still learns the same",
         ""
       ],
       "lo": [
@@ -232,27 +235,28 @@
       "session": 4,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "cache-preprocessed"
     },
     {
       "id": "q-lo3-kv",
       "type": "single",
-      "prompt": "A model has 24 layers, 8 key-value heads of 128 numbers, and stores its cache in 16 bits. How large is the key-value cache for 2,048 tokens?",
+      "prompt": "A team plans to serve a language model on a laptop for long farm-advice conversations. The model has 24 layers, 32 query heads and 8 key-value heads of 128 numbers each, and it stores its key-value cache in 16-bit numbers. The weights are already loaded. How much extra memory does the key-value cache need for one conversation of 2,048 tokens?",
       "options": [
-        "About 50 MB",
-        "About 200 MB",
-        "About 400 MB",
-        "About 800 MB"
+        "About 50 MB, from 24 × 8 × 128 numbers × 1 byte for each of the 2,048 tokens",
+        "About 200 MB, from 2 × 24 × 8 × 128 numbers × 2 bytes for each of the 2,048 tokens",
+        "About 400 MB, from 2 × 24 × 8 × 128 numbers × 4 bytes for each of the 2,048 tokens",
+        "About 800 MB, from 2 × 24 × 32 × 128 numbers × 2 bytes for each of the 2,048 tokens"
       ],
       "correct": [
         1
       ],
-      "explanation": "2 x 24 x (8 x 128) x 2,048 x 2 bytes is about 201 MB.",
+      "explanation": "Each token stores a key and a value in every layer for every key-value head: 2 × 24 × 8 × 128 × 2 bytes = 98,304 bytes. For 2,048 tokens that is about 201 MB.",
       "misconceptions": [
-        "Forgets the factor 2 for keys and values and the 2 bytes",
+        "Forgets that both keys and values are stored, and that a 16-bit number takes 2 bytes",
         "",
-        "Counts 4 bytes per number for a 16-bit cache",
-        "Counts query heads too"
+        "Uses 4 bytes per number although the cache is stored in 16 bits",
+        "Counts the 32 query heads; only the 8 key-value heads are cached"
       ],
       "lo": [
         "LO3"
@@ -261,7 +265,8 @@
       "session": 2,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "kv-cache"
     },
     {
       "id": "q-lo3-activations-scale",
@@ -295,22 +300,22 @@
     {
       "id": "q-lo3-gap",
       "type": "single",
-      "prompt": "Your estimate of saved activations is 20% below what autograd hooks count. Which omission is the likeliest?",
+      "prompt": "An engineer estimates the activations a convolutional classifier saves for the backward pass, layer by layer, from each output's shape and 4 bytes per number. Autograd hooks count 20% more bytes than the estimate at batch 64. The network uses max pooling after each convolution block, and the input batch is 64 images of 3 × 64 × 64 numbers. Which omission most likely explains the gap?",
       "options": [
-        "The weights",
-        "Max pooling's indices, stored as 8-byte integers, and the input batch",
-        "The optimiser state",
-        "The loss value"
+        "The gradients of the weights, which autograd stores next to the activations during the forward pass",
+        "The indices that max pooling keeps as 8-byte integers, and the input batch saved by the first layer",
+        "The optimiser state, which the AdamW optimiser keeps for every weight as two extra numbers",
+        "The loss value, which autograd keeps for each image in the batch until the backward pass ends"
       ],
       "correct": [
         1
       ],
-      "explanation": "Pooling keeps the positions of its maxima for the backward pass, as 64-bit integers, and the input is saved by the first layer.",
+      "explanation": "Pooling keeps the positions of its maxima for the backward pass, as 8-byte integers, twice the size of a 4-byte activation; and the first layer saves the input batch, 64 × 3 × 64 × 64 × 4 bytes ≈ 3.1 MB.",
       "misconceptions": [
-        "Weights are not activations",
+        "Gradients do not exist during the forward pass; they are made by backward",
         "",
         "Optimiser state is not saved by autograd",
-        "A single number cannot explain 20%"
+        "One number per image cannot explain 20% of the bytes"
       ],
       "lo": [
         "LO3"
@@ -319,55 +324,57 @@
       "session": 1,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "memory-gaps"
     },
     {
       "id": "q-lo3-checkpointing",
       "type": "single",
-      "prompt": "Which part of training memory does activation checkpointing reduce?",
+      "prompt": "A training step on a graphics processor with 16 GB of memory peaks at 15.2 GB: weights 1.0 GB, gradients 1.0 GB, AdamW state 2.0 GB, framework 1.2 GB, and activations saved for the backward pass 10.0 GB. The team needs room for a larger image size, so it turns on activation checkpointing for every block of the model. Which part of the 15.2 GB will shrink?",
       "options": [
-        "Weights",
-        "Gradients",
-        "Activations kept for the backward pass",
-        "Optimiser state"
+        "The weights, since checkpointing stores the model on disk and loads each block only when needed",
+        "The gradients, since checkpointing computes them block by block and frees each one at once",
+        "The activations, since only block inputs are kept and the rest are recomputed during backward",
+        "The optimiser state, since checkpointing saves it to disk between steps and reloads it later"
       ],
       "correct": [
         2
       ],
-      "explanation": "It keeps only some activations and recomputes the rest; parameters, gradients and optimiser state are untouched.",
+      "explanation": "Checkpointing keeps only the input of each block and recomputes the block's forward pass during backward, so the 10.0 GB of saved activations shrink; weights, gradients and optimiser state do not change.",
       "misconceptions": [
-        "Thinks checkpointing compresses weights",
-        "Thinks it drops gradients",
+        "Confuses activation checkpointing with offloading the model",
+        "Gradients are needed whole for the optimiser step",
         "",
-        "Thinks it touches the optimiser"
+        "Confuses activation checkpointing with saving training checkpoints"
       ],
       "lo": [
         "LO3"
       ],
       "day": "day2",
       "session": 3,
-      "level": "apply",
+      "level": "understand",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "activation-checkpointing"
     },
     {
       "id": "q-lo4-bf16",
       "type": "single",
-      "prompt": "On a processor without native bfloat16 arithmetic, bfloat16 autocast made training slower at equal accuracy. What is the right report?",
+      "prompt": "On a laptop processor without native bfloat16 arithmetic, a participant trains the leaf classifier for one epoch in 32-bit floats and once with bfloat16 autocast. The 32-bit epoch takes 410 s, the bfloat16 epoch 655 s, and validation accuracy is 97.8% and 97.7%. A colleague's run on a graphics processor with native bfloat16 was 1.7 times faster with it. What is the right report for the course's results table?",
       "options": [
-        "Mixed precision does not work",
-        "The model is too small",
-        "Accuracy must have dropped",
-        "On this processor bfloat16 is emulated, so it costs time; on hardware with native support it can be faster"
+        "Mixed precision does not work for this model, since the bfloat16 epoch was 60% slower",
+        "The model is too small to gain from mixed precision, on this processor or on any other",
+        "Accuracy must have dropped more than measured, since slower arithmetic means lower precision",
+        "On this processor bfloat16 is emulated and costs time; hardware with native support can be faster"
       ],
       "correct": [
         3
       ],
-      "explanation": "The speed-up depends on hardware support; the report names the hardware and what was measured.",
+      "explanation": "655 / 410 ≈ 1.6, so the epoch was 60% slower at the same accuracy. Without native support each bfloat16 operation is converted in software; the colleague's hardware shows the same model gaining 1.7 times. The result belongs to the processor, not to the method.",
       "misconceptions": [
-        "Generalises one machine's result to all hardware",
-        "Blames model size without evidence",
-        "Contradicts the measured accuracy",
+        "Generalises one processor's result to every machine",
+        "The colleague's run on the same model contradicts this",
+        "Accuracy was measured and held; speed and precision are separate questions",
         ""
       ],
       "lo": [
@@ -377,7 +384,8 @@
       "session": 2,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "hardware-support"
     },
     {
       "id": "q-lo4-fp16-underflow",
@@ -411,22 +419,22 @@
     {
       "id": "q-lo4-accumulate",
       "type": "single",
-      "prompt": "With gradient accumulation over 4 micro-batches and plain SGD, a participant forgets to divide each loss by 4. What happens?",
+      "prompt": "A participant trains with gradient accumulation over 4 micro-batches of 32 leaves and plain SGD at a learning rate of 0.05, copied from a recipe tuned for a batch of 128. The code calls backward on each micro-batch's mean loss and steps the optimiser after the fourth, but forgets to divide each loss by 4. What happens to each update?",
       "options": [
-        "Each update is four times too large, as if the learning rate were four times higher",
-        "Nothing: the optimiser normalises",
-        "The gradients cancel out",
-        "Memory use quadruples"
+        "Each update is four times too large, as if the learning rate were 0.2 instead of 0.05",
+        "Nothing changes, since the SGD optimiser divides the summed gradients by the number of micro-batches",
+        "The four gradients partly cancel out, so each update is smaller than the recipe intended",
+        "Each update is right, but the memory for gradients grows four times over the four micro-batches"
       ],
       "correct": [
         0
       ],
-      "explanation": "Summed gradients of four un-scaled losses are four times the gradient of the mean loss.",
+      "explanation": "Backward adds each micro-batch's gradient into the same buffers, so the step uses the sum of four means: four times the mean over 128 leaves. With plain SGD that equals a learning rate of 4 × 0.05 = 0.2.",
       "misconceptions": [
         "",
-        "Thinks the optimiser rescales gradients by the batch",
-        "Confuses summing with cancelling",
-        "Memory depends on the micro-batch, not on the loss scale"
+        "The optimiser does not know how many backward calls were made",
+        "Gradients of the same loss add up; they do not cancel",
+        "Gradients accumulate in place in one buffer, so memory does not grow"
       ],
       "lo": [
         "LO4"
@@ -435,27 +443,28 @@
       "session": 3,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "gradient-accumulation"
     },
     {
       "id": "q-lo4-compile",
       "type": "single",
-      "prompt": "Compiling a model costs 15 s on the first call and saves 1.5 ms per call. After how many calls in one process is the cost repaid?",
+      "prompt": "A team serves the leaf classifier in a long-running process on a regional server. Compiling the model costs 15 s on the first call and then saves 1.5 ms on each later call. The process handles about 2,000 calls an hour and restarts only for weekly updates. After how many calls in one process is the compile cost repaid?",
       "options": [
-        "About 100",
-        "About 1,000",
-        "About 10,000",
-        "Never"
+        "After about 100 calls, a few minutes after the process starts at this rate of traffic",
+        "After about 1,000 calls, within the first hour after the process starts at this rate",
+        "After about 10,000 calls, about five hours after the process starts at this rate",
+        "Never, since a one-time cost of 15 s cannot be repaid by savings of a few milliseconds"
       ],
       "correct": [
         2
       ],
-      "explanation": "15,000 ms divided by 1.5 ms per call is 10,000 calls.",
+      "explanation": "15 s / 1.5 ms = 10,000 calls. At 2,000 calls an hour that is about five hours, well within a week between restarts.",
       "misconceptions": [
-        "Off by two orders of magnitude",
-        "Off by one order of magnitude",
+        "Divides 15 s by 150 ms, a factor of 100 off",
+        "Divides 15 s by 15 ms, a factor of 10 off",
         "",
-        "Ignores that a steady gain repays a fixed cost eventually"
+        "Thinks small savings cannot add up to a fixed cost"
       ],
       "lo": [
         "LO4"
@@ -464,27 +473,28 @@
       "session": 4,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "compile-result"
     },
     {
       "id": "q-lo4-fold",
       "type": "single",
-      "prompt": "Why can batch norm be folded into the preceding convolution at inference but not during training?",
+      "prompt": "An engineer exports the leaf classifier for serving and folds each batch norm layer into the convolution before it, which cuts inference time by 8%. A colleague asks to fold batch norm in the same way during training, to save 8% of each training step as well. Why can batch norm be folded at inference but not during training?",
       "options": [
-        "Folding only works on GPUs",
-        "At inference it uses fixed stored statistics, so it is a constant affine map",
-        "Training needs the extra memory",
-        "Batch norm has no weights at inference"
+        "Folding works only on graphics processors, and the training runs on the laptop's own processor",
+        "At inference batch norm uses fixed stored statistics, so it becomes a constant scale and shift",
+        "Training needs the extra memory of a separate layer, which folding into the convolution removes",
+        "Batch norm has no weights at inference, so there is nothing left in the layer to fold"
       ],
       "correct": [
         1
       ],
-      "explanation": "In training batch norm uses each batch's statistics, which change every step.",
+      "explanation": "At inference batch norm applies stored mean and variance with learnt scale and shift: a fixed linear map that can be merged into the convolution's weights. In training it uses each batch's own statistics, which change every step.",
       "misconceptions": [
-        "Folding is arithmetic and works on any device",
+        "Folding is arithmetic on weights and works on any device",
         "",
-        "Memory is not the reason",
-        "Batch norm keeps its scale and shift at inference"
+        "Memory is not the reason; the statistics change during training",
+        "Batch norm keeps its learnt scale and shift at inference"
       ],
       "lo": [
         "LO4"
@@ -493,27 +503,28 @@
       "session": 4,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "fold-batch-norm"
     },
     {
       "id": "q-lo5-structured",
       "type": "single",
-      "prompt": "Which change makes a convolutional network faster on a standard dense runtime?",
+      "prompt": "A team must make a convolutional leaf classifier faster on a standard dense runtime, at batch 1 on a laptop processor. Its p95 latency is 12 ms and the budget is 8 ms. The team will fine-tune the model after any change to recover accuracy. Which change will reduce the latency on this runtime?",
       "options": [
-        "Zeroing half of the weights by magnitude",
-        "Storing weights as float64",
-        "Removing half of the filters of each convolution",
-        "Adding dropout"
+        "Set the 75% of weights with the smallest magnitude to zero, keeping every matrix the same shape",
+        "Store the weights as 64-bit floats, so that fine-tuning can recover the lost accuracy more precisely",
+        "Remove half of the filters of each convolution, so every layer has smaller matrices to multiply",
+        "Add dropout before each convolution, so that half of the activations are zero during inference"
       ],
       "correct": [
         2
       ],
-      "explanation": "Removing filters shrinks every matrix; zeros in a dense matrix are still multiplied.",
+      "explanation": "A dense runtime multiplies zeros as fast as other numbers, so only removing whole filters makes the matrices smaller and the work less. 64-bit floats double the bytes, and dropout is switched off at inference.",
       "misconceptions": [
-        "Assumes dense kernels skip zeros",
-        "More bytes per number only slows the model",
+        "Thinks zeros are free on a dense kernel",
+        "More bytes per weight make the model slower, not faster",
         "",
-        "Dropout is inactive at inference"
+        "Dropout is switched off at inference and never removed work anyway"
       ],
       "lo": [
         "LO5"
@@ -522,26 +533,27 @@
       "session": 4,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "pruning-kinds"
     },
     {
       "id": "q-lo5-calibration",
       "type": "single",
-      "prompt": "A static 8-bit model loses 6 points on date palm and almost nothing on tomato. The calibration set was 256 tomato leaves. What is the likeliest cause?",
+      "prompt": "A team quantises the leaf classifier with static 8-bit quantisation in the exported runtime. The calibration set was 256 tomato leaves, picked because tomato is the largest crop, at 35% of the field. On the 2,000 held-out leaves, the 8-bit file loses 6 points of accuracy on date palm and almost nothing on tomato, compared with the 32-bit file. The 32-bit export agrees with PyTorch on every leaf. What is the likeliest cause?",
       "options": [
-        "8 bits are too few for any classifier",
-        "The model was exported in training mode",
-        "Date palm leaves are larger",
-        "Activation ranges learnt from tomato leaves do not fit date-palm leaves"
+        "Eight bits are too few for any image classifier, so a loss of this size was to be expected on one crop",
+        "The model was exported in training mode, so its batch norm layers used each batch's own statistics",
+        "Date palm leaves are larger in the photos, so their pixel values overflow the 8-bit integer range",
+        "Activation ranges learnt from tomato leaves alone do not fit the activations of date-palm leaves"
       ],
       "correct": [
         3
       ],
-      "explanation": "Calibration sets the integer ranges; an unrepresentative set clips or wastes range for other groups.",
+      "explanation": "Static quantisation fixes each activation's range from the calibration set. Ranges learnt on tomato alone fit date palm, the rarest crop at 10%, badly, so only that crop suffers. A calibration set with all four crops in field shares fixes it.",
       "misconceptions": [
-        "Generalises from one group's loss to all classifiers",
-        "Would affect all crops, not one",
-        "Leaf size is not what quantisation depends on",
+        "Blames the number format for a fault that a field-like calibration set removes",
+        "A training-mode export would hurt every crop, not one",
+        "Every leaf is resized and normalised the same way before the model sees it",
         ""
       ],
       "lo": [
@@ -551,27 +563,28 @@
       "session": 3,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "calibration-reader"
     },
     {
       "id": "q-lo5-parity",
       "type": "single",
-      "prompt": "After export, the runtime's logits differ from PyTorch's by up to 3e-6 on 500 leaves, with the same class everywhere. The tolerance stated in advance is 1e-4. What do you conclude?",
+      "prompt": "After exporting the leaf classifier to an exchange format, an engineer compares the runtime's logits with PyTorch's on 500 held-out leaves, with the same preprocessed inputs fed to both. The largest absolute difference is 3e-6, and the predicted class is the same on all 500 leaves. The tolerance stated before the test is 1e-4. What should the engineer conclude?",
       "options": [
-        "Parity holds: the differences are rounding from fused and reordered operations",
-        "The export is wrong: outputs must be identical",
-        "The runtime uses a different model",
-        "Run it on one more leaf to be sure"
+        "Parity holds, since the differences are rounding from fused and reordered operations, far inside the tolerance",
+        "The export is wrong, since the outputs of a correct export must be identical to the last digit",
+        "The runtime uses a different model, since any difference in the logits means the weights changed",
+        "Nothing yet, since the engineer should first run one more leaf through both to be sure"
       ],
       "correct": [
         0
       ],
-      "explanation": "Floating-point results agree to rounding, not bit for bit; the stated tolerance is met on many inputs.",
+      "explanation": "3e-6 is about 30 times smaller than the 1e-4 stated in advance, and every class agrees. Runtimes fuse and reorder floating-point operations, which changes the last digits; that is rounding, not a different model.",
       "misconceptions": [
         "",
-        "Expects bit-exact results from a runtime that reorders operations",
-        "Different models would disagree far more",
-        "One more leaf adds nothing to 500"
+        "Expects bit-identical floating-point results from different kernels",
+        "Reads rounding differences as different weights",
+        "One more leaf adds nothing to 500 that already agree"
       ],
       "lo": [
         "LO5"
@@ -580,27 +593,28 @@
       "session": 1,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "parity-tolerance"
     },
     {
       "id": "q-lo5-paired",
       "type": "single",
-      "prompt": "Two models are compared on the same 2,000 leaves. Why use a paired comparison rather than two separate accuracy intervals?",
+      "prompt": "Two variants of the leaf classifier are compared on the same 2,000 held-out leaves. Separate 95% intervals for accuracy are 98.6% to 99.4% and 98.3% to 99.2%, so they overlap. 1,962 leaves are right in both, 14 are right only in the original and 6 only in the variant. The team must decide whether the variant keeps the quality floor. Why should the team use a paired comparison instead of the two separate intervals?",
       "options": [
-        "It needs fewer leaves to label",
-        "Each leaf's difficulty cancels out, so the difference is measured more precisely",
-        "It always shows the new model is better",
-        "It ignores the leaves both models get right"
+        "It needs fewer labelled leaves, since only the 20 leaves where the models disagree need labels",
+        "Each leaf's difficulty cancels out, so the difference, here −0.4 points, is measured more precisely",
+        "It always shows that the new variant is better, since it ignores the leaves both models get right",
+        "It removes the need for any interval, since a paired difference of a few leaves is exact"
       ],
       "correct": [
         1
       ],
-      "explanation": "Pairing compares the models leaf by leaf; only disagreements carry information about the difference.",
+      "explanation": "Pairing compares the models leaf by leaf, so only the 20 disagreements carry information: (6 − 14) / 2,000 = −0.4 points. Two separate intervals each include the spread of leaf difficulty, which the paired difference removes.",
       "misconceptions": [
-        "Labelling is the same either way",
+        "Labelling is the same either way: every leaf needs its true class",
         "",
         "A test does not favour either model",
-        "Ignoring agreements is a consequence, not the reason"
+        "A paired difference still has an interval, from the disagreements"
       ],
       "lo": [
         "LO5"
@@ -609,7 +623,8 @@
       "session": 3,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "paired-comparison"
     },
     {
       "id": "q-lo6-percentile",
@@ -643,21 +658,21 @@
     {
       "id": "q-lo6-warmup",
       "type": "single",
-      "prompt": "A benchmark's first call takes 120 ms and the next 99 average 5 ms. How should the report treat the first call?",
+      "prompt": "A benchmark of the exported leaf classifier times 100 calls in a fresh process. The first call takes 120 ms; the next 99 have a median of 5.0 ms and a p95 of 7.1 ms. The farm agent opens the app once each morning and then classifies about 40 leaves. How should the report treat the first call?",
       "options": [
-        "Average it with the others",
-        "Drop it and never mention it",
-        "Repeat until the first call is fast",
-        "Report it separately as the cold start, and exclude it from the steady-state percentiles"
+        "Average it with the other 99 calls, so that the mean includes every call the farm agent makes",
+        "Drop it and do not mention it, since a warm-up call is not part of steady serving",
+        "Repeat the benchmark until the first call is also fast, and report that run instead",
+        "Report it apart as the cold start, and keep it out of the steady-state percentiles"
       ],
       "correct": [
         3
       ],
-      "explanation": "The first call is a different event, paid once; mixing it in hides both numbers.",
+      "explanation": "The first call loads, allocates and picks kernels: it is a different event that the agent pays once a morning. Averaged in, it would add about 1.2 ms to the mean and hide both numbers; dropped, the agent's first wait is never reported.",
       "misconceptions": [
-        "Mixes a one-time event into a per-call statistic",
-        "Hides a cost the user pays",
-        "Cannot change what a cold start is",
+        "Mixes two different events into one number",
+        "Hides a wait the agent really has each morning",
+        "Hides the cold start by repeating until it disappears",
         ""
       ],
       "lo": [
@@ -667,27 +682,28 @@
       "session": 2,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "cold-start"
     },
     {
       "id": "q-lo6-rerun",
       "type": "single",
-      "prompt": "Your neighbour re-runs your benchmark and gets a median 30% higher. Which is the most useful first check?",
+      "prompt": "A participant benchmarks the 8-bit leaf classifier: median 3.9 ms and p95 7.9 ms, on a laptop plugged in with other programs closed. A colleague re-runs the same script and model file on a laptop of the same kind and gets a median of 5.1 ms, about 30% higher, and a p95 of 12.4 ms. Both runs used 30 warm-up calls and 300 timed calls. Which is the most useful first check?",
       "options": [
-        "Whether their laptop was on battery or under load, and the thread count",
-        "Whether your code has a bug",
-        "Whether 30% is within the bootstrap interval",
-        "Whether they used a newer Python"
+        "Whether the colleague's laptop was on battery or under load, and how many threads it used",
+        "Whether the participant's code has a bug, since the same script should give the same numbers",
+        "Whether 30% falls within the bootstrap interval of the participant's median of 3.9 ms",
+        "Whether the colleague used a newer version of Python, which changes the speed of every call"
       ],
       "correct": [
         0
       ],
-      "explanation": "Conditions (power mode, load, threads) are the commonest cause of large re-run gaps; the report should record them.",
+      "explanation": "5.1 / 3.9 ≈ 1.3. A difference this large between machines of the same kind usually comes from the conditions: power mode, background load and threads. Check those before reporting either number.",
       "misconceptions": [
         "",
-        "Assumes a code error before checking conditions",
-        "A within-run interval does not cover a different machine's conditions",
-        "A possible factor, but less likely than power and load"
+        "The same script on two machines differs because of conditions, not code",
+        "A bootstrap interval describes re-sampling one run, not a different machine state",
+        "A Python version is a possible cause, but less likely and less quick to check than the machine's state"
       ],
       "lo": [
         "LO6"
@@ -696,27 +712,28 @@
       "session": 2,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "rerun-outside"
     },
     {
       "id": "q-lo6-mix",
       "type": "single",
-      "prompt": "Why does the course's benchmark cycle through a saved file of 40 leaves in fixed crop shares?",
+      "prompt": "The course's benchmark cycles through a saved file of 40 leaves: 14 tomato, 12 cucumber, 10 citrus and 4 date palm, the crop shares of the field. A participant proposes timing 300 calls on one tomato leaf instead, since its decode is the fastest and the numbers would be steadier. Why does the course use the saved mix?",
       "options": [
-        "To make the benchmark slower",
-        "So a re-run sees the same inputs, and the inputs resemble the field",
-        "Because ONNX Runtime needs exactly 40 inputs",
-        "To test accuracy at the same time"
+        "To make the benchmark slower, so that the measured p95 gives a safety margin over the field",
+        "So a re-run sees the same inputs, and the inputs resemble the leaves the field app sends",
+        "Because the exported runtime needs exactly 40 different inputs before it can time any calls",
+        "To measure accuracy at the same time, since 40 leaves are enough to estimate it per crop"
       ],
       "correct": [
         1
       ],
-      "explanation": "A fixed, representative input mix makes the benchmark repeatable and relevant.",
+      "explanation": "14, 12, 10 and 4 of 40 are 35%, 30%, 25% and 10%, the field's shares. A fixed, representative mix makes the benchmark repeatable and relevant; one leaf is repeatable but not representative.",
       "misconceptions": [
-        "Speed of the benchmark is not the goal",
+        "The speed of the benchmark is not the goal",
         "",
         "The runtime takes any number of inputs",
-        "Accuracy is measured separately, on the held-out set"
+        "Accuracy is measured separately, on the 2,000 held-out leaves"
       ],
       "lo": [
         "LO6"
@@ -725,7 +742,8 @@
       "session": 2,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "input-mix"
     },
     {
       "id": "q-lo7-budget",
@@ -759,19 +777,19 @@
     {
       "id": "q-lo7-order",
       "type": "single",
-      "prompt": "An optimisation log lists: quantisation (-30% p95), batch norm folding (-3%), thread pinning (no effect), input resizing (-55%). How should it be ordered in the report?",
+      "prompt": "An optimisation log for the field app lists each change with its measured effect on the 95th percentile of the whole request, which was 2,100 ms.\nQuantisation to 8 bits: −1 ms;\nBatch norm folding: −0.3 ms;\nThread pinning: no effect;\nResizing photos on the phone: −1,120 ms.\nHow should the report order these changes?",
       "options": [
-        "In the order the changes were tried",
-        "Alphabetically",
-        "Input resizing, quantisation, folding, thread pinning",
-        "Without thread pinning, since it did nothing"
+        "In the order the changes were tried, so that a reader can follow the work of the team",
+        "Alphabetically by the name of each change, so that a reader can find any change quickly",
+        "Resizing, quantisation, folding and then thread pinning, each with its measured effect",
+        "By measured effect, but without thread pinning, since a change with no effect is not evidence"
       ],
       "correct": [
         2
       ],
-      "explanation": "Changes are ordered by measured impact, largest first; null results stay in the log.",
+      "explanation": "Changes are ordered by measured impact, largest first: resizing saved 1,120 of 2,100 ms, more than half; the model changes saved about 1 ms. A change with no effect stays in the log, so nobody tries it again.",
       "misconceptions": [
-        "Order of trial hides what mattered",
+        "The order of trial hides what mattered",
         "Alphabetical order carries no information",
         "",
         "Dropping null results loses evidence"
@@ -783,27 +801,28 @@
       "session": 4,
       "level": "apply",
       "pool": "practice",
-      "weight": 1
+      "weight": 1,
+      "slide": "order-by-impact"
     },
     {
-      "id": "q-lo7-energy",
+      "id": "q-lo7-margin",
       "type": "single",
-      "prompt": "A participant reports '0.04 Wh per 1,000 predictions' with no further detail. What is missing?",
+      "prompt": "A variant of the leaf classifier meets the 15 ms p95 budget at 14.8 ms on the course laptop, with a 95% interval of 14.1 to 15.6 ms. The farm offices use older laptops of another model, which the team has not measured. The head of advisory products asks for a recommendation. What belongs in it?",
       "options": [
-        "Nothing: it is a measurement",
-        "The model's accuracy",
-        "The number of parameters",
-        "The assumed power draw and the timing it was computed from"
+        "The 0.2 ms margin, an interval that crosses 15 ms, and a re-run on a farm-office laptop",
+        "A plain approval to ship, since the measured 14.8 ms meets the 15 ms budget as it is written",
+        "A rejection, since a margin of 0.2 ms is under 2% of the budget and too small to rely on",
+        "A request to lower the budget to 14 ms, so that the next variants keep a larger margin"
       ],
       "correct": [
-        3
+        0
       ],
-      "explanation": "Without a power meter energy is an estimate from time and assumed watts; both must be stated.",
+      "explanation": "15 − 14.8 = 0.2 ms, and the interval reaches 15.6 ms, so the budget is not shown to hold even on this laptop; the target laptops are another model. The recommendation states the margin and asks for a re-run on the target device before shipping.",
       "misconceptions": [
-        "Mistakes an estimate for a measurement",
-        "Relevant elsewhere, not to the energy figure",
-        "Parameters do not determine energy directly",
-        ""
+        "",
+        "Ignores an interval that crosses the budget and a target device not yet measured",
+        "Rejects without the evidence that a re-run on the target would give",
+        "Changes the budget instead of measuring against it"
       ],
       "lo": [
         "LO7"
@@ -812,34 +831,668 @@
       "session": 4,
       "level": "apply",
       "pool": "practice",
+      "weight": 1,
+      "slide": "nama-budget"
+    },
+    {
+      "id": "q-lo1-two-layers",
+      "type": "single",
+      "prompt": "An engineer checks two layers of a crop-disease model on an edge device before choosing what to optimise.\nDevice: large matrix product 400 billion floating-point operations per second (GFLOP/s); large copy 50 GB/s; memory 16 GB.\nLayer P: 2 GFLOP per call; 0.5 GB read and written per call.\nLayer Q: 6 GFLOP per call; 0.02 GB read and written per call.\nWhich limit binds each layer, and what is the lower bound on its time per call?",
+      "options": [
+        "Layer P is bound by memory capacity at about 10 ms, since it moves 0.5 GB, and layer Q by compute",
+        "Layer P is bound by compute at about 5 ms, and layer Q is bound by memory bandwidth at about 0.4 ms",
+        "Both layers are bound by compute, at about 5 ms and 15 ms, since both do billions of operations",
+        "Layer P is bound by memory bandwidth at about 10 ms, and layer Q is bound by compute at about 15 ms"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The ridge is 400 / 50 = 8 operations per byte. P does 2 / 0.5 = 4 per byte, below the ridge, so memory bandwidth binds: 0.5 GB / 50 GB/s = 10 ms. Q does 6 / 0.02 = 300 per byte, above it, so compute binds: 6 / 400 = 15 ms.",
+      "misconceptions": [
+        "Confuses moving many bytes (bandwidth) with holding many bytes (capacity); 0.5 GB fits easily in 16 GB",
+        "Takes the faster of the two possible times for each layer, when the slower limit is the one that binds",
+        "Treats a large operation count as proof of a compute limit without dividing it by the bytes moved",
+        ""
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": "day1",
+      "session": 1,
+      "slide": "roofline-rule",
+      "level": "apply",
+      "pool": "practice",
       "weight": 1
     },
     {
-      "id": "q-lo7-margin",
+      "id": "q-lo6-quiet-machine",
       "type": "single",
-      "prompt": "A variant meets the 15 ms p95 budget at 14.8 ms on the course laptop. What belongs in the recommendation?",
+      "prompt": "A participant times the leaf classifier twice on the same farm-office laptop, with 300 warm calls at batch 1 each time. In the first run the laptop is on battery, and a browser, a sync client and a virus scan are running: the median is 6.0 ms and the 95th percentile is 21.5 ms. In the second run it is plugged in with other programs closed: the median is 5.8 ms and the 95th percentile is 7.9 ms. The budget is 15 ms at the 95th percentile. What should the report say?",
       "options": [
-        "The margin, and a re-run on a target farm-office laptop before shipping",
-        "Ship it: it meets the budget",
-        "Reject it: the margin is too small",
-        "Lower the budget to 14 ms"
+        "Report only the first run: its 21.5 ms misses the budget, and it is the tail a farmer will feel",
+        "Report only the second run: its 7.9 ms meets the budget, and the first run was spoiled by other programs",
+        "Report both runs with what else was running: alone the model meets the budget, and under that load it does not",
+        "Report the average of the two runs, 14.7 ms at the 95th percentile, which meets the budget with a small margin"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Background load moved the tail from 7.9 to 21.5 ms and the median hardly at all. Both numbers are true for their conditions, so each is reported with its conditions; that farm-office laptops may run the same programs is itself a finding for the budget owner. An average of two percentiles taken under different conditions describes neither.",
+      "misconceptions": [
+        "Keeps one run as the truth and drops the conditions that explain the difference",
+        "Discards a measurement that shows a real condition of the farm-office laptops",
+        "",
+        "Averages two percentiles from different machine states, which describes neither of them"
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day1",
+      "session": 2,
+      "slide": "background-load",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo2-nightly-retrain",
+      "type": "single",
+      "prompt": "The agritech company retrains a pest-image model every night on one workstation. The head of the agronomy team needs the run to finish within 6 hours, before the field app syncs in the morning. The run takes 50,000 steps. Phase timers give the median step:\nData loading: 180 ms;\nCopy to the graphics processor: 20 ms;\nForward pass: 90 ms;\nBackward pass: 170 ms;\nOptimiser: 40 ms.\nTwo changes are proposed. A faster graphics processor would halve the forward and backward passes and costs SAR 18,000. Four data-loader workers cut loading to 30 ms per step in a trial and cost nothing; the workstation has eight idle cores. The company approves spending only when a free change cannot meet the deadline. Which plan should the team follow?",
+      "options": [
+        "Buy the faster graphics processor, since forward and backward are the model's own work and 52% of the step",
+        "Add the four loader workers, since the step falls to 350 ms and the run to about 4.9 hours",
+        "Make both changes, so the run falls to about 3.1 hours and leaves room for a larger model later",
+        "Halve the batch size, so that each step is shorter and the run ends before the morning sync"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Today 50,000 × 0.5 s = 25,000 s, about 6.9 hours: over the limit, which allows at most 432 ms a step. The workers alone give 30 + 20 + 90 + 170 + 40 = 350 ms, about 4.9 hours, at no cost. The new processor saves less (130 ms against 150 ms) and costs SAR 18,000, which the deadline does not need.",
+      "misconceptions": [
+        "Optimises the familiar part, the model, and pays SAR 18,000 for the smaller of the two savings",
+        "",
+        "Spends SAR 18,000 that the deadline does not require, against the company's spending rule",
+        "Forgets that a smaller batch needs more steps for the same data, so the total work does not shrink"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 3,
+      "slide": "amdahl-ceiling",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo2-cache-size",
+      "type": "single",
+      "prompt": "A training set has 20,000 leaf photos of 224 by 224 pixels. Each epoch decodes every photo from PNG and resizes it to 64 by 64 pixels, and this takes most of each step. The engineer plans to decode once and keep the resized images in memory as one array of 8-bit integers, with three colour channels per pixel. The laptop has 8 GB of memory, and training already uses 3 GB. How large is the cache?",
+      "options": [
+        "About 82 MB, from 64 × 64 pixels × 1 byte for each of the 20,000 photos",
+        "About 246 MB, from 64 × 64 pixels × 3 channels × 1 byte for each of the 20,000 photos",
+        "About 983 MB, from 64 × 64 pixels × 3 channels × 4 bytes for each of the 20,000 photos",
+        "About 3,011 MB, from 224 × 224 pixels × 3 channels × 1 byte for each of the 20,000 photos"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "One resized image is 64 × 64 × 3 = 12,288 bytes as 8-bit integers. 20,000 of them are 245,760,000 bytes, about 246 MB, which fits easily in the 5 GB left.",
+      "misconceptions": [
+        "Forgets the three colour channels of each pixel",
+        "",
+        "Stores the pixels as 32-bit floats, although the plan keeps 8-bit integers",
+        "Sizes the cache at the photo's original 224 pixels instead of the 64 pixels kept"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": "day1",
+      "session": 4,
+      "slide": "cache-preprocessed",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo3-max-batch",
+      "type": "single",
+      "prompt": "A team fine-tunes a model of 350 million parameters in 32-bit floats with the AdamW optimiser on a graphics processor with 16 GB of memory. The weights take 1.4 GB, the gradients 1.4 GB and the AdamW state 2.8 GB. The framework and its kernels hold 1.0 GB, measured at rest. A profiler measures 2.1 GB of activations at batch 8, and activations grow in proportion to the batch. Which batch size is the largest power of two that fits in memory?",
+      "options": [
+        "Batch 8, since the measured activations are already 2.1 GB and must not grow any further",
+        "Batch 16, which keeps about half of the device's memory free as a margin for the activations",
+        "Batch 32, since 6.6 GB is fixed and each sample adds about 0.26 GB of activations",
+        "Batch 64, since the weights, gradients and optimiser state together take only 5.6 GB"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Fixed memory is 1.4 + 1.4 + 2.8 + 1.0 = 6.6 GB, which leaves 9.4 GB. Activations are 2.1 / 8 ≈ 0.26 GB a sample, so at most 35 samples fit; the largest power of two is 32 (8.4 GB, 15.0 GB in total). Batch 64 needs 16.8 GB for activations alone.",
+      "misconceptions": [
+        "Treats one measurement as a limit instead of scaling it with the batch",
+        "Applies an arbitrary margin that the arithmetic does not need",
+        "",
+        "Counts only the parameter-related memory and forgets that the activations of batch 64 need 16.8 GB"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 1,
+      "slide": "memory-scaling",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo4-precision-runs",
+      "type": "multi",
+      "prompt": "A team compares three training runs of the same classifier on one graphics processor that supports bfloat16 natively.\nRun F32: 32-bit floats; step 410 ms; peak memory 9.8 GB; validation accuracy 91.2%.\nRun BF16: bfloat16 autocast; step 230 ms; peak memory 6.1 GB; validation accuracy 91.1%.\nRun FP16: float16 autocast without a loss scale; step 228 ms; peak memory 6.1 GB; validation accuracy 88.4%; 9% of gradients exactly zero, against none in Run F32.\nWhich TWO conclusions do these results support? (Choose TWO.)",
+      "options": [
+        "Run BF16 takes steps about 1.8 times faster than Run F32 at almost the same validation accuracy",
+        "Run FP16 lost small gradients to underflow, so a loss scale should recover most of its accuracy",
+        "Run FP16 overflowed, so the team should lower the learning rate and then repeat the same run",
+        "Mixed precision halved the peak memory, so the batch size can now be doubled without any risk"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "410 / 230 ≈ 1.8 times faster for 0.1 points of accuracy. Gradients that are zero only in float16, with nothing infinite, fell below its smallest number: a loss scale moves them back into range. Peak memory fell by 3.7 of 9.8 GB, about 38%, not half.",
+      "misconceptions": [
+        "",
+        "",
+        "Reads underflow as overflow: the symptom is gradients that are too small, not too large",
+        "Rounds a 38% saving up to half and assumes the activations scale the same way"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 2,
+      "slide": "fp16-underflow-signs",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo4-accumulation-settings",
+      "type": "single",
+      "prompt": "A training recipe for the leaf classifier was tuned with a batch of 256 leaves and plain SGD. On the team's graphics processor with 12 GB of memory, batch 64 runs out of memory at a peak of 15 GB, and batch 32 peaks at 8 GB. The model has no batch norm layers. The team wants the same updates as the recipe, at the recipe's learning rate. Which settings should the team use?",
+      "options": [
+        "Micro-batches of 64 leaves with 4 accumulation steps, dividing each micro-batch's loss by 4 before backward",
+        "Micro-batches of 32 leaves with 8 accumulation steps, adding the eight losses without dividing them first",
+        "Micro-batches of 32 leaves with 4 accumulation steps, and the learning rate doubled to make up the difference",
+        "Micro-batches of 32 leaves with 8 accumulation steps, dividing each micro-batch's loss by 8 before backward"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "32 × 8 = 256 leaves per update, and batch 32 fits (8 of 12 GB). Dividing each loss by 8 makes the summed gradient the mean over 256 leaves, as in the recipe; without it each update is 8 times too large.",
+      "misconceptions": [
+        "Ignores the memory limit: batch 64 needs 15 GB on a 12 GB device",
+        "Forgets to divide, so each update is 8 times larger than the recipe's",
+        "Changes the recipe instead of reproducing it: half the batch with twice the learning rate is a different run",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 3,
+      "slide": "gradient-accumulation",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo4-compile-restarts",
+      "type": "single",
+      "prompt": "A regional service runs the leaf classifier in PyTorch, and its calls already meet the latency budget. Compiling the model takes 40 s at the first call and then saves 2.5 ms on each call. The service restarts every night and serves about 6,000 calls a day; on this setup the compiled result cannot be kept between restarts. The team's goal is to reduce the processor time the service uses each day. Should the team compile the model?",
+      "options": [
+        "No, since each process serves 6,000 calls, which save 15 s and never repay the 40 s of compiling",
+        "Yes, since the 40 s of compiling is repaid after about 1,600 calls, well within one day of traffic",
+        "Yes, since a saving of 2.5 ms on every call always outweighs a cost that is paid only once",
+        "Yes, since a start-up delay of 40 s is short compared with a whole day of serving calls"
       ],
       "correct": [
         0
       ],
-      "explanation": "A 0.2 ms margin is within the noise of another machine; the target device has the last word.",
+      "explanation": "Break-even is 40 s / 2.5 ms = 16,000 calls. One process serves 6,000 calls and saves 6,000 × 2.5 ms = 15 s, so each day costs 25 s more processor time than it saves.",
       "misconceptions": [
         "",
-        "Treats a small margin on another machine as settled",
-        "Rejects a variant that meets every line",
-        "Moves the goalposts instead of measuring"
+        "Divides 40 s by 25 ms instead of 2.5 ms and finds a break-even ten times too early",
+        "Ignores that the one-time cost is paid again after every restart",
+        "Judges the start-up delay alone and not whether the saving repays it"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day2",
+      "session": 4,
+      "slide": "compile-result",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo4-batcher-day-night",
+      "type": "single",
+      "prompt": "A regional server runs the leaf classifier behind one worker.\nMeasured batch times: 1 leaf 6 ms; 4 leaves 14 ms; 8 leaves 24 ms.\nDaytime peak: 250 leaves per second, arriving at random.\nNight: about 3 leaves per second.\nBudget: 80 ms at the 95th percentile, by day and by night.\nWhich setting meets the budget in both periods?",
+      "options": [
+        "One leaf at a time, so that no leaf ever waits for other leaves to arrive before it is served",
+        "A dynamic batcher with a maximum batch of 8 leaves and a maximum wait of 4 ms for the oldest leaf",
+        "A fixed batch of 8 leaves, since 8 leaves in 24 ms serve about 333 leaves per second at the peak",
+        "A dynamic batcher with a maximum batch of 8 leaves and a maximum wait of 500 ms for the oldest leaf"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "One leaf at a time serves at most 1,000 / 6 ≈ 167 leaves a second, below the 250 that arrive, so the queue grows. Batches of the leaves in flight keep up by day; the 4 ms cap keeps a night leaf to about 10 ms. A fixed batch of 8 waits about 7 / 3 ≈ 2.3 s at night, and a 500 ms cap adds up to 500 ms.",
+      "misconceptions": [
+        "Ignores capacity: one worker at 6 ms a leaf cannot keep up with 250 leaves a second",
+        "",
+        "Checks only the peak: at night the batch waits seconds for eight leaves",
+        "Thinks a longer wait is free: at night every leaf waits up to 500 ms for company"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
+      "session": 1,
+      "slide": "dynamic-batcher",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo4-max-wait-purpose",
+      "type": "single",
+      "prompt": "A dynamic batcher starts a batch when its maximum batch size is reached, or when the oldest request in the queue has waited for its maximum wait. What does the maximum wait protect during a quiet period?",
+      "options": [
+        "The throughput of the server, by making sure every batch is as full as the maximum allows",
+        "The memory of the device, by keeping each batch below the size that would run out of memory",
+        "The accuracy of the model, by making sure each batch holds leaves of several different crops",
+        "The latency of each request, by bounding how long it is held before the worker serves it"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "In a quiet period a batch may never fill. The maximum wait bounds how long a request waits for company; the maximum batch is what bounds memory and the time of one pass.",
+      "misconceptions": [
+        "Confuses the maximum wait with the goal of full batches, which the wait limits rather than serves",
+        "Describes the maximum batch size, not the maximum wait",
+        "Thinks batch composition changes accuracy; each leaf's answer does not depend on its neighbours",
+        ""
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": "day3",
+      "session": 1,
+      "slide": "dynamic-batcher",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo7-answer-cap",
+      "type": "single",
+      "prompt": "A farm-office laptop runs a small language model that writes advice notes. Time to first token is 40 ms, and decoding runs at 25 tokens per second. Answers average 200 tokens. The advisory team wants the whole answer on screen within 4 s, and agronomists say the first 80 to 90 tokens carry the advice. The model and the laptop cannot change this quarter. What change meets the target?",
+      "options": [
+        "Shorten the prompt by half, since a shorter prompt cuts the time the model needs before its first token",
+        "Run the prompt's prefill on a second thread, so the first token of each answer appears sooner",
+        "Raise the output cap to 400 tokens, so that no answer is ever cut off before its natural end",
+        "Cap the output at 90 tokens and ask for short answers, so an answer takes about 3.6 s in total"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Today an answer takes 0.04 + 199 / 25 ≈ 8.0 s, almost all of it decoding. A cap of 90 tokens gives 0.04 + 89 / 25 ≈ 3.6 s. Prefill is 40 ms, so halving it saves at most 20 ms.",
+      "misconceptions": [
+        "Optimises the prompt, which is 40 ms of an 8-second wait",
+        "Speeds up prefill, which is not where the time goes",
+        "Lengthens the wait: decoding time grows with every output token",
+        ""
+      ],
+      "lo": [
+        "LO7"
+      ],
+      "day": "day3",
+      "session": 2,
+      "slide": "output-cost",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo7-device-or-hosted",
+      "type": "single",
+      "prompt": "The agritech company adds a question box to its farm-office app. Farmers ask about their own farms and about general practice. 15% of questions contain farm records that the company classifies as Restricted under the national data classification policy, and these must not leave the laptop. Farm offices are offline 25% of the time, at random. A small language model on each laptop answers in about 1 s. A hosted model answers general questions better but needs the network. The head of advisory products wants every question answered at once, online or not, and the hosted model used wherever it is allowed. Which routing rule meets these needs, and what share of questions will the laptop answer?",
+      "options": [
+        "Send every question to the hosted model, so the laptop answers none and every answer has the best quality",
+        "Answer Restricted questions and every question asked offline on the laptop, which is about 36% of questions",
+        "Answer every question on the laptop, since it is fast and never needs the network, which is all of them",
+        "Answer Restricted questions on the laptop and queue the rest while offline, which is about 15% of questions"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "Restricted questions (15%) stay on the laptop. Of the other 85%, a quarter arrive while offline and must be answered there too: 0.85 × 0.25 ≈ 21%. In total about 36% are answered on the laptop and 64% go to the hosted model.",
+      "misconceptions": [
+        "Ignores both the data classification and the offline time",
+        "",
+        "Meets the hard rules but gives up the hosted model where it is allowed and better",
+        "Makes offline farmers wait for the network, against the need to answer at once"
+      ],
+      "lo": [
+        "LO7"
+      ],
+      "day": "day3",
+      "session": 2,
+      "slide": "on-device-offline",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo3-cache-conversations",
+      "type": "single",
+      "prompt": "The agritech company wants a language model on each farm-office laptop for the advisory agents in that office. The model has 16 layers and 8 key-value heads of 64 numbers each, and stores its key-value cache in 16 bits. Its weights take 1.2 GB. Each laptop has 8 GB of memory; the operating system and other programs use 5 GB. A conversation may grow to 4,096 tokens of context, but the agents' conversations rarely pass 1,500 tokens. The head of the largest office wants 20 agents to use one laptop at the same time. How many full-length conversations fit, and what change would let 20 agents work at once?",
+      "options": [
+        "About 54 conversations fit, since each one needs about 33 MB, so no change is needed for 20 agents",
+        "About 1 conversation fits, since each one needs about 1.2 GB like the weights, so a larger laptop is needed",
+        "About 13 conversations fit, and capping each conversation at 2,048 tokens of context would allow about 26",
+        "About 13 conversations fit, and storing the cache in 32 bits instead of 16 would allow about 26"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Per token the cache holds keys and values: 2 × 16 layers × 8 heads × 64 numbers × 2 bytes = 32,768 bytes, so 4,096 tokens need about 134 MB. 8 − 5 − 1.2 = 1.8 GB is free, so about 13 conversations fit. At 2,048 tokens each needs about 67 MB, so about 26 fit, and real conversations stay under that cap.",
+      "misconceptions": [
+        "Forgets that the cache holds both keys and values, and that each number takes 2 bytes",
+        "Confuses the cache of one conversation with the weights, which are shared by all conversations",
+        "",
+        "Reverses the effect of precision: 32-bit numbers double the cache and halve the conversations"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day3",
+      "session": 2,
+      "slide": "kv-scale",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo5-calibration-mix",
+      "type": "single",
+      "prompt": "A team quantises a leaf classifier to 8 bits with static quantisation and tries two calibration sets. All results are on the same 2,000 held-out leaves.\n32-bit model: accuracy 98.8%; date palm 96.0%; tomato 99.4%.\n8-bit, calibrated on 300 tomato leaves: accuracy 97.1%; date palm 86.5%; tomato 99.3%.\n8-bit, calibrated on 300 leaves of all four crops in field shares: accuracy 98.6%; date palm 95.0%; tomato 99.3%.\nThe quality floor is 1 point overall and 2 points on any crop. What should the team conclude?",
+      "options": [
+        "The all-crop calibration meets both floors, and the date-palm loss came from ranges learnt on tomato alone",
+        "The tomato calibration is acceptable, since tomato is the largest crop and kept almost all of its accuracy",
+        "Eight bits are too few for this model, since one of the 8-bit files lost 9.5 points on date palm",
+        "Both 8-bit files fail, since 300 leaves are too few to learn activation ranges for static quantisation"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "With a field-like calibration set the loss is 98.8 − 98.6 = 0.2 points overall and 96.0 − 95.0 = 1.0 point on date palm, inside both floors. The tomato-only set lost 1.7 points overall and 9.5 on date palm: a calibration fault, not a limit of 8 bits.",
+      "misconceptions": [
+        "",
+        "Judges by the largest crop and ignores the per-crop floor that date palm fails",
+        "Blames the number format for a fault that a better calibration set removes",
+        "Ignores the evidence: the same 300 leaves, drawn from all crops, meet both floors"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 3,
+      "slide": "calibration-reader",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo5-small-file-speed",
+      "type": "single",
+      "prompt": "A team stores a small language model's weights in 4 bits, and the file shrinks from 5.1 MB to 0.9 MB. In a general framework that expands the 4-bit weights to 32 bits before every multiplication, decoding falls from 160 to 50 tokens per second. When the weights are expanded once at load time, decoding returns to 160 tokens per second. Which statement explains both results?",
+      "options": [
+        "Any processor multiplies 4-bit numbers more slowly than 32-bit numbers, whatever runtime is used",
+        "The 4-bit model lost accuracy, so it now writes longer answers before it reaches its stop token",
+        "Expanding on every call adds work, and expanding once restores the speed but keeps 32-bit memory",
+        "Decoding is bound by compute, so fewer bits per weight can never change how fast tokens arrive"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Expanding before each multiplication adds work to every token. Expanding once gives back float32 weights in memory: the same bytes per token, so the same speed. Only a runtime that computes on the 4-bit blocks reads fewer bytes per token and decodes faster.",
+      "misconceptions": [
+        "Blames the number format for what the runtime does with it",
+        "Explains speed in tokens per second by answer length, which tokens per second does not depend on",
+        "",
+        "Forgets that decoding at batch 1 is bound by memory bandwidth, so fewer bytes per weight can help"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 3,
+      "slide": "quant-speed",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo5-prune-or-distil",
+      "type": "single",
+      "prompt": "A team must shrink a crop-disease classifier for older farm-office laptops. The current model has 2.4 million parameters, 98.7% accuracy and a p95 latency of 22 ms. The budget is 10 ms at the 95th percentile, with at most 1 point of accuracy lost. The team retrains the model next month anyway, on 40,000 new labelled leaves. The head of advisory products signs off only on a variant that meets both lines. Trials at batch 1 on the same laptop:\nUnstructured pruning, 75% of weights set to zero: p95 22 ms; accuracy 98.5%.\nStructured pruning, half of the channels removed, fine-tuned: p95 9 ms; accuracy 97.1%.\nSmall model, a quarter of the parameters, trained from scratch: p95 7 ms; accuracy 97.4%.\nSmall model of the same size, distilled from the current model: p95 7 ms; accuracy 98.1%.\nWhich variant should the team choose?",
+      "options": [
+        "Unstructured pruning, since it keeps the most accuracy and loses only 0.2 points with 75% of weights gone",
+        "Structured pruning, since it removes real work from every layer and meets the 10 ms budget at 9 ms",
+        "The small model trained from scratch, since it is the fastest file and the simplest one to rebuild",
+        "The distilled small model, since it runs at 7 ms and loses 0.6 points, inside both lines of the budget"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Only the distilled model meets both lines: 7 ms is under 10 ms, and 98.7 − 98.1 = 0.6 points is under 1. Zeroed weights save nothing on a dense runtime (still 22 ms); structured pruning loses 1.6 points and the small model from scratch 1.3.",
+      "misconceptions": [
+        "Judges by accuracy alone: zeroed weights keep the dense shape, so the latency stays at 22 ms",
+        "Checks the latency line only; 98.7 − 97.1 = 1.6 points breaks the quality line",
+        "Checks the latency line only; 98.7 − 97.4 = 1.3 points breaks the quality line",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day3",
+      "session": 4,
+      "slide": "distillation-concept",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo5-parity-faults",
+      "type": "single",
+      "prompt": "After exporting the leaf classifier to an exchange format, an engineer compares the runtime with PyTorch.\nTolerance stated before the test: 1e-4 on any logit.\nCheck 1: 500 held-out leaves, the same preprocessed arrays fed to both, batch 1; largest difference 5e-6; same class on 500 of 500.\nCheck 2: the same 500 leaves at batch 8; the runtime fails with a shape error.\nCheck 3: 20 field photos, preprocessed by the app's code for the runtime and by the training code for PyTorch; largest difference 0.8; same class on 17 of 20.\nWhich faults should the engineer look for?",
+      "options": [
+        "None in the export, since check 1 passes on 500 leaves, so checks 2 and 3 are faults of the tests",
+        "Rounding in the runtime's fused operations, which is enough to explain all three of the results",
+        "A batch size fixed when the model was exported, and preprocessing in the app that differs from training",
+        "A model exported in training mode, which explains why only the field photos give different answers"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Check 1 proves the graph and weights: 5e-6 is far inside 1e-4. A shape error at batch 8 means the batch axis was fixed at export. Differences of 0.8 only when each side preprocesses its own way point to the app's preprocessing, such as another resizing filter or normalisation.",
+      "misconceptions": [
+        "Trusts one passing check and dismisses the two that fail",
+        "Rounding gives differences near 1e-6, not shape errors or differences of 0.8",
+        "",
+        "A training-mode export would change check 1 as well, which passed"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 1,
+      "slide": "export-dynamic",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo6-interval-verdict",
+      "type": "single",
+      "prompt": "Two exported variants of the leaf classifier are benchmarked on the same laptop with the course's procedure: 30 warm-up calls, then 300 timed calls on the 40-leaf mix with four threads.\nVariant A: median 3.1 ms, 95% interval 3.0 to 3.2 ms; p95 5.9 ms, 95% interval 5.2 to 7.4 ms.\nVariant B: median 2.8 ms, 95% interval 2.7 to 2.9 ms; p95 6.3 ms, 95% interval 5.5 to 7.9 ms.\nThe budget is 7 ms at the 95th percentile. What does the benchmark support?",
+      "options": [
+        "The variants cannot be compared at all, since their medians differ by only 0.3 ms",
+        "Variant A has the better tail, at 5.9 ms against 6.3 ms, so variant A should be the one to ship",
+        "Both variants meet the budget, since both of the measured 95th percentiles are below 7 ms",
+        "Variant B is faster at the median, but neither variant's tail is yet shown to stay under 7 ms"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The median intervals do not overlap (2.7 to 2.9 against 3.0 to 3.2), so B is faster typically. Both p95 intervals overlap each other and reach above 7 ms (7.4 and 7.9), so neither tail is shown to meet the budget: more timed calls, or a margin, are needed.",
+      "misconceptions": [
+        "Thinks a small difference cannot be real, although the intervals separate it",
+        "Ranks the tails by point values whose intervals overlap almost completely",
+        "Reads the point value as certain and ignores intervals that cross the budget",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": "day4",
+      "session": 2,
+      "slide": "bootstrap-interval",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo5-paired-crop",
+      "type": "single",
+      "prompt": "A compressed model is compared with the original on the same 1,800 held-out leaves, of which 180 are date palm.\nAll leaves: both right 1,752; original right and compressed wrong 21; original wrong and compressed right 9; both wrong 18.\nDate palm only: both right 160; original right and compressed wrong 8; original wrong and compressed right 1; both wrong 11.\nThe quality floor is 1 point overall and 2 points on any crop. What is the paired difference in accuracy on date palm?",
+      "options": [
+        "About −0.7 points, the same as for all leaves, so the date-palm floor of 2 points is met",
+        "About −3.9 points, from 1 leaf gained and 8 lost out of 180, so the date-palm floor is missed",
+        "About −4.4 points, from the 8 lost leaves alone out of 180, so the date-palm floor is missed",
+        "About −5.0 points, from all 9 disagreements out of 180 leaves, so the date-palm floor is missed"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "The paired difference is (gained − lost) / n = (1 − 8) / 180 ≈ −3.9 points, beyond the 2-point floor for a crop. Overall it is (9 − 21) / 1,800 ≈ −0.7 points, inside the 1-point floor: the per-crop check is what catches it.",
+      "misconceptions": [
+        "Reads the overall difference as if it held for every crop",
+        "",
+        "Counts the losses and forgets the leaf the compressed model gained",
+        "Counts every disagreement as a loss, including the leaf the compressed model got right"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": "day4",
+      "session": 3,
+      "slide": "paired-comparison",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo7-path-two-fixes",
+      "type": "multi",
+      "prompt": "A field app traced one slow request near the 95th percentile, stage by stage, from photo to answer.\nPhone, scaling and encoding: 90 ms;\nRound trip: 180 ms;\nUpload of a 120 kB photo: 1,400 ms;\nDecode and resize on the laptop: 12 ms;\nModel: 2 ms;\nFarm record write, which must finish before the reply: 10 ms;\nCopy to the analytics server, which the reply does not use: 650 ms.\nThe model keeps 64 by 64 pixels; a photo resized on the phone is about 7 kB. The budget is 900 ms. Which TWO changes together bring this request under the budget? (Choose TWO.)",
+      "options": [
+        "Quantise the model to 8 bits, which cuts the model's own time from 2 ms to about 1.3 ms",
+        "Resize the photo on the phone to the model's 64 pixels, with the same filter the laptop uses",
+        "Move the farm record write to a background worker, since the agent does not read the record",
+        "Send the analytics copy through an outbox that a background worker empties after the reply"
+      ],
+      "correct": [
+        1,
+        3
+      ],
+      "explanation": "The request takes 2,344 ms. Resizing makes the upload about 1,400 × 7 / 120 ≈ 82 ms, and the outbox removes 650 ms: 2,344 − 1,318 − 650 ≈ 376 ms, under 900. Either change alone leaves 1,026 or 1,694 ms. The model is 2 ms, and the record write must stay on the path.",
+      "misconceptions": [
+        "Optimises the model, which is under 0.1% of the request",
+        "",
+        "Moves a write the reply depends on, which saves only 10 ms anyway",
+        ""
       ],
       "lo": [
         "LO7"
       ],
       "day": "day4",
       "session": 4,
-      "level": "apply",
+      "slide": "stage-table",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo7-outbox-restart",
+      "type": "single",
+      "prompt": "A team moves the audit copy of each farm record off the request path; the call to head office takes 280 ms at the median. In version 1, the request handler starts a background thread that sends the copy from memory. In version 2, the handler writes the copy to an outbox table in the same transaction as the record, which adds about 1 ms, and a worker sends and marks each row. The laptop restarts about once a day, often during work. Which version should ship?",
+      "options": [
+        "Version 2, since a copy written with the record survives a restart and is sent when the worker resumes",
+        "Version 1, since a thread in memory is faster and avoids the extra 1 ms write to the database",
+        "Version 1, with each copy also printed to the screen so that the agent can resend any lost copy",
+        "Neither, since the audit copy must stay on the request path and the agent must wait for head office"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Both versions take about 280 ms off the wait. Only version 2 survives a restart: the copy is stored with the record, so a restart loses nothing and the worker sends it later. Version 1 loses every copy still in memory when the laptop restarts, which happens daily.",
+      "misconceptions": [
+        "",
+        "Trades 1 ms for lost audit copies at every restart",
+        "Hands durability to a person, who will miss copies lost while the screen was unattended",
+        "Keeps on the path a write that the reply does not need, so the agent waits 280 ms more"
+      ],
+      "lo": [
+        "LO7"
+      ],
+      "day": "day4",
+      "session": 4,
+      "slide": "writes-off-path",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1
+    },
+    {
+      "id": "q-lo3-checkpoint-cost",
+      "type": "single",
+      "prompt": "Activation checkpointing cut a training step's peak memory from 10 GB to 6 GB on the same batch. What does the team pay for the 4 GB it saved?",
+      "options": [
+        "More time per step, since the forward pass of each checkpointed block runs again during backward",
+        "Lower accuracy, since the activations recomputed during backward are rounded to fewer bits",
+        "A smaller effective batch, since checkpointing splits every batch into several micro-batches",
+        "More disk space, since checkpointing writes the activations to disk and reads them back later"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Checkpointing keeps only the inputs of each block and recomputes the rest of the forward pass during backward: about one extra forward pass of compute per step, with the same gradients.",
+      "misconceptions": [
+        "",
+        "Thinks recomputation changes the numbers; it repeats the same computation",
+        "Confuses checkpointing with gradient accumulation",
+        "Confuses activation checkpointing with saving model checkpoints to disk"
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": "day2",
+      "session": 3,
+      "slide": "activation-checkpointing",
+      "level": "understand",
       "pool": "practice",
       "weight": 1
     }
