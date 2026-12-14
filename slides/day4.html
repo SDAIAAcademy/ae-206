@@ -1,6 +1,6 @@
 <!-- ======================= OPENING ======================= -->
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Today turns three days of measurements into a decision the head of advisory products can sign: one file, one benchmark another person can re-run, one quality check by crop, one paragraph. Then each participant chooses the capstone model.</p></aside>
+  <aside class="notes"><p>Today turns three days of measurements into a decision the head of advisory products can sign: one file, one benchmark another person can re-run, one quality check by crop, and the whole path from the phone to the answer against its budget. Then each participant chooses the capstone model.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -289,23 +289,104 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
 <!-- ======================= SESSION 4 ======================= -->
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
+<section class="slide" data-label="The path" id="request-path" data-lo="LO7">
+  <div class="kicker">From photo to answer</div>
+  <h2>The agent waits for the whole path, not for the model</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Phone</b>scale the photo, encode it</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Network</b>round trip and upload</div>
+    <div class="arrow">→</div>
+    <div class="step c-navy"><b>Laptop</b>decode, resize, Waraqa</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Writes</b>farm record, audit copy to head office</div>
+  </div>
+  <p class="small mt">The field app traced every stage of 400 requests of one day. Lab 4.4 starts from that trace.</p>
+  <aside class="notes"><p>Ask the room which stage they think is the largest before showing the next slide. Most say the model, because the week was about the model. The trace is synthetic case data (data/supplied/request_trace.csv); the photo sizes in it are the real PNG sizes of held-out leaves at 224 pixels, the size the field app sends today.</p></aside>
+</section>
+
+<section class="slide" data-label="Stages" id="stage-table" data-lo="LO7">
+  <div class="kicker">Measured in Lab 4.4 on the 400 traced requests</div>
+  <h2>The upload is half of the wait; the model is a thousandth</h2>
+  <table class="t small">
+    <tr><th>Stage</th><th class="num">Median ms</th><th class="num">p95 ms</th><th class="num">Share of the wait</th></tr>
+    <tr><td>Phone</td><td class="num">69.6</td><td class="num">93.2</td><td class="num">5.9%</td></tr>
+    <tr><td>Round trip</td><td class="num">108.4</td><td class="num">186.0</td><td class="num">9.5%</td></tr>
+    <tr class="hl"><td>Upload</td><td class="num">552.8</td><td class="num">1,448.0</td><td class="num">55.2%</td></tr>
+    <tr><td>Decode and resize</td><td class="num">9.3</td><td class="num">11.4</td><td class="num">0.8%</td></tr>
+    <tr><td>Model (8-bit file)</td><td class="num">1.2</td><td class="num">1.7</td><td class="num">0.1%</td></tr>
+    <tr><td>Record write</td><td class="num">5.1</td><td class="num">10.3</td><td class="num">0.5%</td></tr>
+    <tr><td>Audit copy to head office</td><td class="num">279.0</td><td class="num">703.9</td><td class="num">28.0%</td></tr>
+    <tr><td><b>Whole request</b></td><td class="num">1,098</td><td class="num">2,067</td><td class="num">100%</td></tr>
+  </table>
+  <aside class="notes"><p>Share of the wait is each stage's mean over the mean of the whole request. The budget, on the next slides, is 800 ms at the 95th percentile. Day 1's rule applies to a request as it did to a training step: removing a stage saves at most that stage's time, so a free model would save under 2 ms of a 2-second tail. Fix the largest stage first, then measure again: the order of the stages can change.</p></aside>
+</section>
+
+<section class="slide" data-label="Resize on the phone" id="resize-on-phone" data-lo="LO7">
+  <div class="kicker">Fix 1: send only what the model keeps</div>
+  <h2>Resize on the phone to Waraqa's 64 pixels: the photo is 17 times smaller</h2>
+  <div class="cols cols-3">
+    <div class="stat"><div class="big">118.8 kB</div><div class="lbl">median photo the app sends today, 224 pixels</div></div>
+    <div class="stat"><div class="big">6.8 kB</div><div class="lbl">the same leaf resized on the phone to 64 pixels</div></div>
+    <div class="stat"><div class="big">2,067 → 943</div><div class="lbl">milliseconds at p95 for the whole request</div></div>
+  </div>
+  <p class="small mt">The laptop also decodes less: 0.9 ms instead of 15.3 ms per photo on the course laptop.</p>
+  <aside class="notes"><p>From the course's run of Lab 4.4: PNG sizes of 40 traced leaves at both sizes, then the measured ratio applied to every traced upload. The laptop decode times were measured on a busy machine; the ratio, not the absolute value, is what the lab uses. The same idea holds for any model with a fixed input size: an image model, an audio model that keeps 16 kHz, a document model that keeps the first pages.</p></aside>
+</section>
+
+<section class="slide" data-label="Same filter" id="same-filter" data-lo="LO5 LO7">
+  <div class="kicker">Parity again, this time on the phone</div>
+  <h2>The phone must resize with the laptop's filter, or the classes move</h2>
+  <table class="t">
+    <tr><th>Resizing on the phone</th><th class="num">Largest pixel difference</th><th class="num">Same class as today</th></tr>
+    <tr class="hl"><td>Bilinear, as the laptop does</td><td class="num">0</td><td class="num">40 of 40 leaves</td></tr>
+    <tr><td>Nearest neighbour</td><td class="num">116</td><td class="num">18 of 40 leaves</td></tr>
+  </table>
+  <p class="small mt">Moving a preprocessing step to another device is an export: check parity on many inputs.</p>
+  <aside class="notes"><p>From the course's run of Lab 4.4 with the 8-bit file. Session 1 named the resizing filter as one of the parity breakers in the field; here it is measured. Phone image libraries default to different filters: state the filter in the app's specification and test it in the app's own build.</p></aside>
+</section>
+
+<section class="slide" data-label="Writes off the path" id="writes-off-path" data-lo="LO7">
+  <div class="kicker">Fix 2: the reply does not wait for every write</div>
+  <h2>Writes the agent does not need leave the request path through an outbox</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Stays on the path</h4><p class="small mb0">The farm record: the agent must not leave the farm without it. 5 ms at the median.</p></div>
+    <div class="card c-coral"><h4>Leaves the path</h4><p class="small mb0">The audit copy for head office: put in an outbox at once; a worker sends it in the background. 279 ms at the median.</p></div>
+  </div>
+  <div class="callout warn mt"><b>Nothing may be lost.</b> The outbox is a table written in the same transaction as the record, so a restart keeps it. AE-204 treats durable queues and retries.</div>
+  <aside class="notes"><p>In Lab 4.4 handle() returns in microseconds and the worker still sends every audit copy. Ask the room for other writes that can leave the path: usage analytics, a copy for the data team, a notification. Ask also for one that cannot: anything the reply depends on.</p></aside>
+</section>
+
+<section class="slide" data-label="After" id="path-after" data-lo="LO7">
+  <div class="kicker">Measured in Lab 4.4: p95 of the whole request</div>
+  <h2>Two changes take the tail from 2,067 ms to 311 ms, inside the 800 ms budget</h2>
+  <div class="bars">
+    <div class="row"><span>Today</span><div class="bar c-coral" style="--w:100%"></div><span class="val">2,067 ms</span></div>
+    <div class="row"><span>Resized on the phone</span><div class="bar c-amber" style="--w:46%"></div><span class="val">943 ms</span></div>
+    <div class="row"><span>And audit copy off the path</span><div class="bar c-teal" style="--w:15%"></div><span class="val">311 ms</span></div>
+  </div>
+  <p class="small mt">The first fix alone still missed the budget. After it, the audit copy became the largest stage.</p>
+  <aside class="notes"><p>From the course's run of Lab 4.4. The median moved from 1,098 ms to about 230 ms. The tail moved more than the median because the slow links and the slow head-office calls were the tail.</p></aside>
+</section>
+
 <section class="slide" data-label="Budget" id="nama-budget" data-lo="LO7">
   <div class="kicker">The budget for Waraqa on a farm-office laptop</div>
-  <h2>Five lines, each measured, each with its margin</h2>
+  <h2>Six lines, each measured, each with its margin</h2>
   <table class="t">
     <tr><th>Line</th><th>Limit</th></tr>
-    <tr><td>Latency</td><td>at most 15 ms at the 95th percentile, batch 1, four threads</td></tr>
+    <tr><td>End to end</td><td>at most 800 ms at the 95th percentile, from the photo to the answer</td></tr>
+    <tr><td>Model latency</td><td>at most 15 ms at the 95th percentile, batch 1, four threads</td></tr>
     <tr><td>Model file</td><td>at most 1 MB</td></tr>
     <tr><td>Memory</td><td>at most 150 MB peak for the whole serving process</td></tr>
     <tr><td>Quality overall</td><td>within 1 point of the 32-bit model on the held-out set</td></tr>
     <tr><td>Quality per crop</td><td>within 2 points of the 32-bit model on every crop</td></tr>
   </table>
-  <aside class="notes"><p>The budget is the case's; it lives in data/supplied/budget.json. Point out that it mixes speed, size, memory and quality: a variant that is fast and wrong fails it.</p></aside>
+  <aside class="notes"><p>The budget is the case's; it lives in data/supplied/budget.json. Point out that it mixes speed, size, memory and quality: a variant that is fast and wrong fails it, and a fast model on a slow path fails the first line.</p></aside>
 </section>
 
 <section class="slide" data-label="The table" id="results-table" data-lo="LO7">
   <div class="kicker">Supplied to Lab 4.4: every variant on one laptop</div>
-  <h2>Only the 8-bit file meets every line; the faster pruned model fails on date palm</h2>
+  <h2>Only the 8-bit file meets every model line; the faster pruned model fails on date palm</h2>
   <table class="t small">
     <tr><th>Variant</th><th>Runtime</th><th class="num">MB</th><th class="num">p95 ms</th><th class="num">Peak MB</th><th class="num">Accuracy</th><th class="num">Worst crop</th><th>Budget</th></tr>
     <tr><td>Waraqa 32-bit</td><td>PyTorch eager</td><td class="num">1.17</td><td class="num">12.0</td><td class="num">227</td><td class="num">99.1%</td><td>none</td><td>fails: file, memory</td></tr>
@@ -314,43 +395,29 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
     <tr><td>Waraqa pruned</td><td>ONNX Runtime</td><td class="num">0.29</td><td class="num">1.1</td><td class="num">65</td><td class="num">95.0%</td><td>date palm, -23.3 points</td><td>fails: quality, date palm</td></tr>
     <tr><td>Waraqa-S</td><td>ONNX Runtime</td><td class="num">0.29</td><td class="num">1.2</td><td class="num">65</td><td class="num">97.9%</td><td>date palm, -9.8 points</td><td>fails: quality, date palm</td></tr>
   </table>
-  <aside class="notes"><p>Measured by labs/_tools/make_results.py on the course laptop: batch 1, four threads, 300 calls after 30 warm-up on the 40-leaf mix; peak memory of a fresh serving session; accuracy on the 2,000 held-out leaves. The participant's job is the filter and the paragraph, not the measurement.</p></aside>
-</section>
-
-<section class="slide" data-label="Energy" id="energy-estimate" data-lo="LO7">
-  <div class="kicker">Energy per prediction, as an estimate</div>
-  <h2>Time per prediction times an assumed power, with the assumption written next to it</h2>
-  <div class="cols cols-2">
-    <div class="card c-navy"><h4>Wh per 1,000 = watts x seconds per prediction x 1,000 / 3,600</h4><p class="small mb0">The course assumes 15 W for a thin laptop's processor under load; use your laptop's specification if you know it.</p></div>
-    <ul class="bullets small">
-      <li>No power meter in the room: this is an estimate, and says so.</li>
-      <li>Proportions between variants are meaningful; absolute numbers are rough.</li>
-      <li>Social and environmental benefit, one of SDAIA's AI Ethics Principles, enters the trade-off as a number.</li>
-    </ul>
-  </div>
-  <aside class="notes"><p>Sources: SDAIA AI Ethics Principles (Social and Environmental Benefits). A better estimate reads the processor's energy counters where the operating system exposes them; not portable across the room's laptops, so the course uses the assumption.</p></aside>
+  <aside class="notes"><p>Measured by labs/_tools/make_results.py on the course laptop: batch 1, four threads, 300 calls after 30 warm-up on the 40-leaf mix; peak memory of a fresh serving session; accuracy on the 2,000 held-out leaves. The 8-bit file is the right file for the model's own lines; on the agent's wait it changes the tail by under a millisecond. Energy per prediction is the lab's stretch: time per prediction times an assumed power, with the assumption written next to the number.</p></aside>
 </section>
 
 <section class="slide" data-label="Ordering" id="order-by-impact" data-lo="LO7">
   <div class="kicker">The optimisation log</div>
-  <h2>List changes by measured impact, largest first, each with its quality check</h2>
+  <h2>List changes by measured impact, largest first, each with its check</h2>
   <table class="t small">
-    <tr><th>#</th><th>Change</th><th>Measured effect</th><th>Quality</th></tr>
-    <tr><td>1</td><td>The change that moved the binding limit most</td><td>before and after, with intervals</td><td>paired, per group</td></tr>
-    <tr><td>2</td><td>The next one, measured after change 1</td><td>before and after</td><td>paired, per group</td></tr>
-    <tr><td>…</td><td>Changes that did nothing stay in the log</td><td>"no measurable effect"</td><td></td></tr>
+    <tr><th>#</th><th>Change</th><th class="num">p95 saved</th><th>Check</th></tr>
+    <tr><td>1</td><td>Resize on the phone, same filter</td><td class="num">1,124 ms</td><td>pixel parity on 40 leaves</td></tr>
+    <tr><td>2</td><td>Audit copy through an outbox</td><td class="num">632 ms</td><td>every copy sent</td></tr>
+    <tr><td>3</td><td>8-bit model file</td><td class="num">0.8 ms</td><td>paired, per crop (Session 3)</td></tr>
   </table>
-  <aside class="notes"><p>This is the capstone's largest rubric line (25 points). A change that did nothing is still evidence: it tells the next engineer not to try it again on that machine.</p></aside>
+  <aside class="notes"><p>This is the capstone's largest rubric line (25 points). A change that did nothing is still evidence: it tells the next engineer not to try it again on that machine. Ask the room how the log would read had the team started from the model: three days of work, row 3 first.</p></aside>
 </section>
 
 <section class="slide" data-label="Capstone brief" id="capstone-brief" data-lo="LO7">
   <div class="kicker">Capstone kickoff</div>
-  <h2>Your optimisation study: a model, a device, a budget, a repository</h2>
+  <h2>Your optimisation study: a model, its path, a device, a budget, a repository</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
       <li>A model of your choice: Waraqa, Hasad, or your own that runs on a laptop processor or a free notebook GPU.</li>
       <li>A public repository whose README follows <code>labs/capstone/README_template.md</code>.</li>
-      <li>Baseline profile, changes ordered by measured impact, final latency, memory and quality against your budget, with intervals and the hardware.</li>
+      <li>Baseline profile of the whole path, changes ordered by measured impact, final latency, memory and quality against your budget, with intervals and the hardware.</li>
     </ul>
     <div class="card c-coral"><h4>The defence</h4><p class="small mb0">Eight minutes and four of questions. You re-run your benchmark live, predict the effect of a change the assessor proposes, then measure it.</p></div>
   </div>
@@ -359,22 +426,22 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
 
 <section class="slide" id="checkpoint-4" data-lo="LO7">
   <div class="kicker">Checkpoint</div>
-  <h2>Which variant do you recommend?</h2>
+  <h2>What do you change first?</h2>
   <div class="quiz" data-type="single" data-lo="LO7">
-    <p class="lead">Variant A is the fastest but fails the quality floor on date palm. Variant B meets every line, with a p95 of 14.9 ms against a 15 ms budget, measured on the course laptop. What do you recommend?</p>
+    <p class="lead">Another field app's trace, medians per request: upload 520 ms, audit copy 260 ms, round trip 100 ms, phone 70 ms, record write 5 ms, model 2 ms. The end-to-end budget is missed. Which change comes first?</p>
     <div class="opts">
-      <div class="opt" data-why="Puts speed before a quality floor the company set">A, because speed matters most in the field</div>
-      <div class="opt" data-why="Treats a 0.1 ms margin on another machine as settled">B, with no further condition</div>
-      <div class="opt" data-why="Rejects a variant that meets every line because its margin is small">Neither: keep the 32-bit model until something is faster</div>
-      <div class="opt" data-ok>B, with its margin stated and a re-run on a farm-office laptop before it ships</div>
+      <div class="opt" data-why="Optimises the familiar part: the model is 2 ms of about 960, so halving it saves 1 ms">Quantise the model to 4 bits to halve its time</div>
+      <div class="opt" data-why="Moves a write the agent needs, and it is only 5 ms; the audit copy is the write that can leave">Move the farm record write to a background worker</div>
+      <div class="opt" data-why="Adds capacity where there is no queue: the laptop's stages are a few milliseconds">Add a second laptop to share the requests</div>
+      <div class="opt" data-ok>Resize the photo on the phone to the size the model keeps, with the same filter</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> B meets the budget on the measured machine; a 0.1 ms margin is inside the noise of another laptop, so the target device has the last word.</div>
+    <div class="callout tip why"><b>Why.</b> The upload is more than half of the wait; only a change to the largest stage can move the total much. The audit copy comes second.</div>
   </div>
-  <aside class="notes"><p>Answer: D. This is the shape of the Lab 4.4 choice paragraph: the variant, the line it meets, its margin, and what must be checked on the target device.</p></aside>
+  <aside class="notes"><p>Answer: D. Then ask what comes second (the audit copy through an outbox) and what must be checked for each (pixel parity; every copy sent).</p></aside>
 </section>
 
 <section class="slide lab" id="lab-4-4" data-auto="lab" data-lab="4.4">
-  <aside class="notes"><p>The table is supplied: nobody needs their earlier results. The paragraph is written by the participant (AI-tutor only for reading the table). Collect each capstone plan before the end of the day; a model that cannot be profiled on a laptop or in Colab is redirected now, not on Day 5.</p></aside>
+  <aside class="notes"><p>The trace and the results table are supplied: nobody needs their earlier results. Step 2 draws 40 leaves at 224 pixels, which takes about 10 seconds; quick mode draws 12. Usual problems: resizing with the image library's default filter (the parity check fails, which is the point); calling send_audit inside handle (the wait comes back); reading the share of the wait from medians instead of means. Collect each capstone plan before the end of the day; a model that cannot be profiled on a laptop or in Colab is redirected now, not on Day 5.</p></aside>
 </section>
 
 <!-- ======================= CLOSING ======================= -->
@@ -382,7 +449,7 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
   <div class="kicker">Day 4 recap</div>
   <h2>Three things to keep from the course</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Measure first</h4><p class="small mb0">Profile, find the binding limit, fix the largest cost, measure again.</p></div>
+    <div class="card c-teal"><h4>Measure first</h4><p class="small mb0">Profile the whole path, fix the largest stage, measure again.</p></div>
     <div class="card c-cyan"><h4>Honest numbers</h4><p class="small mb0">Warm-up, repetitions, fixed inputs, intervals, the machine, a re-run within 10%.</p></div>
     <div class="card c-coral"><h4>Quality must survive</h4><p class="small mb0">Every speed-up is checked, paired and per group, against a floor set in advance.</p></div>
   </div>

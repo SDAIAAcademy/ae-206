@@ -4,5 +4,7 @@
   "peak_mb_max": 150,
   "quality_floor_overall": 0.01,
   "quality_floor_per_crop": 0.02,
-  "how_measured": "batch 1, four threads, one leaf per call; peak memory of the whole serving process; quality as the paired difference against the 32-bit model on the 2,000 held-out leaves"
+  "how_measured": "batch 1, four threads, one leaf per call; peak memory of the whole serving process; quality as the paired difference against the 32-bit model on the 2,000 held-out leaves",
+  "e2e_p95_ms_max": 800,
+  "e2e_how_measured": "from the photo taken to the answer shown on the phone, at the 95th percentile of the field app's traced requests"
 }

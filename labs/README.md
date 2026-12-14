@@ -36,14 +36,14 @@ Run `00_setup_check.ipynb` once before Day 1. It checks every library, builds th
 | 2 | Mixed precision | [`D2_2_mixed_precision.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_2_mixed_precision.ipynb) |
 | 2 | Accumulation and checkpointing | [`D2_3_accumulate_checkpoint.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_3_accumulate_checkpoint.ipynb) |
 | 2 | Compilation and fusion | [`D2_4_compile_fusion.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_4_compile_fusion.ipynb) |
-| 3 | Latency, throughput and batching | [`D3_1_batching.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_1_batching.ipynb) |
-| 3 | Language model inference on a laptop | [`D3_2_lm_inference.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_2_lm_inference.ipynb) |
+| 3 | Latency, throughput and dynamic batching | [`D3_1_batching.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_1_batching.ipynb) |
+| 3 | A small language model on the device | [`D3_2_lm_inference.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_2_lm_inference.ipynb) |
 | 3 | Quantisation | [`D3_3_quantisation.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_3_quantisation.ipynb) |
 | 3 | Pruning or a smaller model | [`D3_4_pruning.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_4_pruning.ipynb) |
 | 4 | Export to a portable runtime | [`D4_1_export_parity.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_1_export_parity.ipynb) |
 | 4 | A benchmark you can trust | [`D4_2_benchmark.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_2_benchmark.ipynb) |
 | 4 | Quality must survive | [`D4_3_quality_by_crop.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_3_quality_by_crop.ipynb) |
-| 4 | Budgets and trade-offs | [`D4_4_budget_choice.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_budget_choice.ipynb) |
+| 4 | From photo to answer: the whole request path | [`D4_4_request_path.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_request_path.ipynb) |
 
 Exercises are marked **✏️ Exercise** and raise `NotImplementedError` until you fill them in; the cell after each one has a safety net, so the rest of the notebook still runs. Complete versions are in `solutions/`. Cells marked **✱ Stretch** are optional. Timings depend on your machine and on what else it is running: compare your numbers with your own earlier numbers, and write down the machine with every result.
 
@@ -59,7 +59,7 @@ All data is synthetic and deterministic (seed 206); no real person, farm or comp
 | Field export | built on first use by Labs 1.3 and 1.4 | the same leaves as 224-pixel PNG files, the format the field app uploads |
 | Farmer questions | built by `prepare_data.py` | 2,000 Arabic questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English, with answer, key fact, variety and a data classification (Public or Restricted) |
 | Models | `data/models/` | `waraqa.pt` and `.onnx` (the classifier), `waraqa_warm.pt` (after one epoch), `waraqa_int8.onnx`, `waraqa_pruned.*`, `waraqa_s.*` (half the channels, trained from scratch), `hasad_32.pt`, `hasad_8.pt`, `hasad_4.pt` |
-| Supplied results | `data/supplied/` | Nama's budget and the measured results table of Lab 4.4 |
+| Supplied results | `data/supplied/` | Nama's budget, the measured results table and the field app's per-stage trace of 400 requests (`request_trace.csv`, from `_tools/make_request_trace.py`) of Lab 4.4 |
 | Reference values | `data/reference/` | the course's results that later labs start from |
 
 Waraqa is a six-layer convolutional network for 64-pixel leaves. Hasad is a character-level transformer (six layers, width 128, a context of 512 characters) trained by `_tools/train_models.py` on the synthetic advisory facts; its 8-bit and 4-bit files store the linear layers in groups of 32 weights with one 16-bit scale per group.
@@ -86,4 +86,6 @@ Waraqa is a six-layer convolutional network for 64-pixel leaves. Hasad is a char
 | `train_steps(model, x, y, steps, ...)` | training steps with autocast, accumulation or checkpointing; seconds per step |
 | `export_onnx(model, path)`, `onnx_session(path, threads, level)`, `onnx_predict(...)` | export with a dynamic batch axis; an ONNX Runtime session |
 | `channel_scores(model)`, `prune_channels(model, keep)` | L1 scores of filters; a smaller Waraqa with the kept channels |
+| `arrivals_ms(rate, n)`, `dynamic_batching(arrivals, batch_ms, max_batch, max_wait_ms)` | random arrival times; one worker behind a dynamic batcher (Lab 3.1) |
+| `request_trace()`, `field_photo(leaf, size)`, `png_bytes(img)` | the field app's per-stage trace; a leaf as the app's photo; PNG bytes (Lab 4.4) |
 | `machine()` | the processor, threads, memory and versions a report must name |
