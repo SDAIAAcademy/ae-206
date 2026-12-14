@@ -5,20 +5,19 @@
 # %% [markdown]
 # # Lab 3.2 · Hasad on a laptop
 #
-# Day 3 · Session 2 (Language model inference on a laptop) · 25 min.
+# Day 3 · Session 2 (A small language model on the device) · 25 min.
 #
 # Hasad answers farmers' questions on the farm-office laptop. It is a small open-weight
 # language model the course trained for Nama (1.3 million parameters, one token per
 # character), shipped in `data/models/`: nothing is downloaded. You measure its two phases
-# (reading the prompt, then writing the answer), size its key-value cache, and decide which
-# questions may ever leave the laptop.
+# (reading the prompt, then writing the answer), see what every extra output token costs,
+# size its key-value cache, and decide which questions are answered on the laptop.
 #
 # **Tasks**
-# - [ ] Time to first token at three context lengths · 6 min
-# - [ ] Tokens per second while decoding · 4 min
-# - [ ] Size the key-value cache by hand · 5 min
-# - [ ] Check the estimate against the cache tensors · 4 min
-# - [ ] Route questions by classification · 6 min
+# - [ ] Time to first token and decode speed at three context lengths · 7 min
+# - [ ] Answer time under three output caps · 5 min
+# - [ ] Size the key-value cache by hand and check it · 6 min
+# - [ ] Device or hosted: classification, then the network · 7 min
 # - [ ] ✱ Stretch · Decode without the cache and measure what it costs
 #
 # AI policy for this lab: AI-off for the cache estimate (task 3); AI-tutor for the rest. The
@@ -41,6 +40,7 @@ else:
 sys.path.insert(0, os.getcwd())
 
 import re
+import time
 import numpy as np
 import torch
 import nama as U
@@ -53,7 +53,7 @@ REPS = U.pick(10, 4)
 print(f"mode {U.MODE}: Hasad {U.n_params(hasad):,} parameters, config {cfg}")
 
 # %% [markdown]
-# ## 1 · Time to first token at three context lengths
+# ## 1 · Time to first token and decode speed at three context lengths
 #
 # **Prefill** reads the whole prompt in one pass and produces the first token: its time is the
 # time to first token (TTFT). Farm agents paste the farm's notes before the question, so the
@@ -88,8 +88,6 @@ for n in CONTEXTS:
           f"{np.median([x['decode_tok_s'] for x in r]):13.0f} {np.median([x['kv_bytes'] for x in r]) / 1000:12.0f}")
 
 # %% [markdown]
-# ## 2 · Tokens per second while decoding
-#
 # **Decode** writes one token per pass, reading every weight and the whole cache each time:
 # at batch 1 that is memory-bound (Lab 1.1). Look at how decode speed and TTFT change with the
 # context in the table above.
@@ -101,7 +99,60 @@ print(f"TTFT grows {ttft[CONTEXTS[-1]] / ttft[CONTEXTS[0]]:.1f} x from {CONTEXTS
       f"decode speed changes {tps[CONTEXTS[-1]] / tps[CONTEXTS[0]] - 1:+.0%}")
 
 # %% [markdown]
-# ## 3 · Size the key-value cache by hand (AI-off)
+# ## 2 · Answer time under three output caps
+#
+# After the first token, the answer takes one decode step per token. So the time the farmer
+# waits for the whole answer is about **TTFT + output tokens / decode speed**, and every extra
+# token adds the same amount. A cap on the output length (the `max_new` argument here, a
+# maximum-tokens setting in any runtime or API) is the most direct lever on that wait. A
+# capped answer can stop mid-sentence: AE-203 handles that case in the application; here you
+# measure the time.
+#
+# Hasad normally stops at the end of a line. To see the cost of a long answer, the cell asks it
+# to keep writing (`stop=""`) up to the cap.
+#
+# ✏️ **Exercise** · Return the predicted answer time in milliseconds for `tokens` output tokens,
+# from a TTFT in milliseconds and a decode speed in tokens per second.
+
+# %%
+def answer_ms(ttft_ms, tokens, decode_tok_s):
+    # BEGIN SOLUTION
+    return ttft_ms + (tokens - 1) / decode_tok_s * 1000
+    # END SOLUTION
+
+# %%
+try:
+    assert abs(answer_ms(10.0, 101, 200.0) - 510.0) < 1e-9
+except NotImplementedError:
+    def answer_ms(ttft_ms, tokens, decode_tok_s):
+        return ttft_ms + (tokens - 1) / decode_tok_s * 1000
+CAPS = (40, 120, 240)
+caps = []
+prompt = U.prompt_for(qs[0]["question"], U.farm_notes(64))
+for cap in CAPS:
+    rs = []
+    for _ in range(U.pick(5, 2)):
+        t0 = time.perf_counter()
+        r = hasad.generate(prompt, max_new=cap, stop="")
+        rs.append(((time.perf_counter() - t0) * 1000, r))
+    total = float(np.median([t for t, _ in rs]))
+    r = rs[0][1]
+    pred = answer_ms(float(np.median([x["ttft_s"] for _, x in rs]) * 1000), r["new_tokens"],
+                     float(np.median([x["decode_tok_s"] for _, x in rs])))
+    caps.append({"cap": cap, "tokens": r["new_tokens"], "total_ms": total, "predicted_ms": pred,
+                 "decode_share": 1 - float(np.median([x["ttft_s"] for _, x in rs])) * 1000 / total})
+    print(f"cap {cap:3d}: {r['new_tokens']:3d} tokens, answer {total:7.1f} ms (predicted {pred:7.1f} ms), "
+          f"decode {caps[-1]['decode_share']:.0%} of the wait")
+assert caps[-1]["total_ms"] > caps[0]["total_ms"]
+U.save_reference("d3_2_caps", {"caps": caps})
+
+# %% [markdown]
+# **Look at** the decode share. For any answer longer than a few words, writing the answer,
+# not reading the prompt, is where the farmer's wait goes. Capping the output and asking for
+# short answers in the prompt cut the wait in proportion; a faster prefill does not.
+
+# %% [markdown]
+# ## 3 · Size the key-value cache by hand and check it (AI-off)
 #
 # For every layer the cache keeps one key vector and one value vector per token. Each vector
 # has `n_head x head_dim = d` numbers (Hasad: `d` = 128, 6 layers, float32).
@@ -122,9 +173,7 @@ except NotImplementedError:
         return 2 * n_layer * d * tokens * bytes_per_number
 
 # %% [markdown]
-# ## 4 · Check the estimate against the cache tensors
-#
-# The cache at the end holds the prompt and every generated token but the last one, whose key
+# Now check the estimate against the cache tensors. The cache at the end holds the prompt and every generated token but the last one, whose key
 # and value were never needed.
 
 # %%
@@ -147,7 +196,7 @@ U.save_reference("d3_2_hasad", {"ttft_ms": ttft, "decode_tok_s": tps, "kv": rows
 # cache, not the weights, often decides how many conversations or how long a context fits.
 
 # %% [markdown]
-# ## 5 · Route questions by classification
+# ## 4 · Device or hosted: classification, then the network
 #
 # Nama could send easy questions to a hosted model and answer the rest on the laptop. Nama's
 # data protection officer set the rule: Nama applies the four levels of the
@@ -185,7 +234,38 @@ print(f"{len(allq)} questions, {n_restricted} Restricted by the answer key")
 print(f"would have left the device although Restricted: {leaks}   kept on the device although Public: {kept}")
 print(f"share answered on the device: {pred.count('Restricted') / len(allq):.1%}")
 assert leaks == 0, "a Restricted question would leave the device"
-U.save_reference("d3_2_routing", {"leaks": leaks, "kept_public": kept, "restricted": n_restricted})
+
+# %% [markdown]
+# Classification is the first test, not the only one. Some farm offices lose their link for
+# hours, and a hosted model then answers nothing, while Hasad on the laptop still does. Every
+# hosted answer also waits for at least one network round trip before its first token; Hasad's
+# first token took the milliseconds you measured in task 1. In the cell below, about one
+# request in five arrives while the office is offline.
+#
+# ✏️ **Exercise** · Return `"device"` when the question is Restricted or the office is
+# offline, otherwise `"hosted"`.
+
+# %%
+def route(question, online):
+    # BEGIN SOLUTION
+    return "device" if classify(question) == "Restricted" or not online else "hosted"
+    # END SOLUTION
+
+# %%
+online = np.random.default_rng([206, 3200]).random(len(allq)) > 0.2
+try:
+    where = [route(q["question"], bool(o)) for q, o in zip(allq, online)]
+except NotImplementedError:
+    def route(question, online):
+        return "device" if classify(question) == "Restricted" or not online else "hosted"
+    where = [route(q["question"], bool(o)) for q, o in zip(allq, online)]
+offline_hosted = sum(w == "hosted" and not o for w, o in zip(where, online))
+restricted_hosted = sum(w == "hosted" and t == "Restricted" for w, t in zip(where, truth))
+print(f"offline for {1 - online.mean():.0%} of the requests; answered on the device: {where.count('device') / len(where):.0%}")
+print(f"hosted while offline: {offline_hosted}   Restricted sent to the hosted model: {restricted_hosted}")
+assert offline_hosted == 0 and restricted_hosted == 0
+U.save_reference("d3_2_routing", {"leaks": leaks, "kept_public": kept, "restricted": n_restricted,
+                                  "device_share_with_offline": where.count("device") / len(where)})
 
 # %% [markdown]
 # **Look at** the asymmetry. A Public question kept on the device costs a little speed; a
@@ -209,6 +289,8 @@ U.save_reference("d3_2_routing", {"leaks": leaks, "kept_public": kept, "restrict
 #    the cache for 8,000 tokens?
 # 3. Why is a question with a phone number kept on the device even if the hosted model is
 #    more accurate?
+# 4. Hasad decodes 200 tokens per second with a TTFT of 15 ms. How long is the wait for a
+#    300-token answer, and what is the most direct way to shorten it?
 #
 # <details><summary>Answers</summary>
 #
@@ -217,9 +299,11 @@ U.save_reference("d3_2_routing", {"leaks": leaks, "kept_public": kept, "restrict
 # 2. 2 x 32 x 1,024 x 8,000 x 2 bytes, about 1.05 GB.
 # 3. Nama's rule, taken from the NDMO levels, classifies it Restricted; accuracy does not
 #    change the classification of the data.
+# 4. About 15 + 299 / 200 x 1,000, so about 1.5 seconds; cap the output length (and ask for a
+#    short answer), since decoding is almost all of the wait.
 # </details>
 #
 # ## Carry forward
 #
-# TTFT, decode speed and the cache table are LO3's evidence for the language model
-# (`artifacts/d3_2_hasad.json`). Lab 3.3 quantises Hasad and measures the same numbers again.
+# TTFT, decode speed, the answer times under each cap and the cache table are LO3's evidence
+# for the language model (`artifacts/d3_2_hasad.json`, `artifacts/d3_2_caps.json`). Lab 3.3 quantises Hasad and measures the same numbers again.

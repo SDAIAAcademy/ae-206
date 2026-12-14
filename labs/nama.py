@@ -8,6 +8,8 @@ Models    U.Waraqa, U.WaraqaS, U.load_model(name), U.accuracy(model, x, y)
 Timing    U.time_ms(fn, n, warmup), U.summarise(ms), U.bootstrap_ci(values, stat)
 Memory    U.peak_rss_mb(fn), U.saved_activation_mb(model, x, y), U.tensor_mb(...)
 Export    U.export_onnx(model, path), U.onnx_session(path, threads), U.onnx_predict(...)
+Serving   U.arrivals_ms(rate, n), U.dynamic_batching(arrivals, batch_ms, max_batch, max_wait_ms)
+          U.request_trace(), U.field_photo(leaf, size), U.png_bytes(img)
 Others    U.pick(full, quick), U.reference(name), U.save_reference(name, obj), U.machine()
 
 Quick mode: set NAMA_QUICK=1 for smaller runs (fewer images, steps and repetitions).
@@ -281,6 +283,80 @@ def bootstrap_ci(values, stat=np.median, n_boot: int = 2000, level: float = 0.95
     boots = np.array([stat(a[rng.integers(0, a.size, a.size)]) for _ in range(n_boot)])
     lo, hi = np.percentile(boots, [(1 - level) / 2 * 100, (1 + level) / 2 * 100])
     return float(lo), float(hi)
+
+# ------------------------------------------------------------------ dynamic batching (Lab 3.1)
+
+
+def arrivals_ms(rate_per_s: float, n: int, seed: int = 0) -> np.ndarray:
+    """Arrival times in milliseconds of n requests that arrive at random (Poisson) at rate_per_s."""
+    gaps = np.random.default_rng([P.SEED, 3100, seed]).exponential(1000 / rate_per_s, n)
+    return np.cumsum(gaps)
+
+
+def batch_start(arrivals, i, free_at, max_batch, max_wait_ms):
+    """When the batch that begins with queued request i starts: once the worker is free, and
+    either max_batch requests have arrived or request i has waited max_wait_ms."""
+    last = i + max_batch - 1
+    full = arrivals[last] if last < len(arrivals) else float("inf")
+    return max(free_at, min(full, arrivals[i] + max_wait_ms))
+
+
+def dynamic_batching(arrivals, batch_ms: dict, max_batch: int, max_wait_ms: float, start=None):
+    """One worker behind a dynamic batcher. batch_ms maps a measured batch size to its
+    milliseconds; a batch between two measured sizes is interpolated between them.
+    start(arrivals, i, free_at, max_batch, max_wait_ms) is the batching rule (default batch_start).
+    Returns each request's end-to-end milliseconds (wait plus compute) and the batch sizes."""
+    start = start or batch_start
+    sizes = sorted(batch_ms)
+    times = [batch_ms[b] for b in sizes]
+
+    def cost(b):
+        if b > sizes[-1]:
+            return times[-1] * b / sizes[-1]
+        return float(np.interp(b, sizes, times))
+
+    arrivals = np.asarray(arrivals, dtype=float)
+    n = len(arrivals)
+    lat, batches = np.empty(n), []
+    i, free = 0, 0.0
+    while i < n:
+        t = start(arrivals, i, free, max_batch, max_wait_ms)
+        j = i
+        while j < n and j - i < max_batch and arrivals[j] <= t:
+            j += 1
+        j = max(j, i + 1)
+        done = t + cost(j - i)
+        lat[i:j] = done - arrivals[i:j]
+        batches.append(j - i)
+        free, i = done, j
+    return lat, batches
+
+# ------------------------------------------------------------------ the request path (Lab 4.4)
+
+
+def request_trace() -> list[dict]:
+    """The field app's per-stage trace of 400 requests (data/supplied/request_trace.csv)."""
+    import csv
+    with open(SUPPLIED / "request_trace.csv", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        for k, v in r.items():
+            if k != "request":
+                r[k] = float(v)
+    return rows
+
+
+def png_bytes(img) -> bytes:
+    """A PIL image encoded as PNG, as the field app does."""
+    buf = io.BytesIO()
+    img.save(buf, format="PNG", compress_level=6)
+    return buf.getvalue()
+
+
+def field_photo(leaf: int, size: int = 224):
+    """Leaf number `leaf` as the field app's photo today: a PIL image of size x size pixels."""
+    from PIL import Image
+    return Image.fromarray(P.render(int(leaf), size))
 
 # ------------------------------------------------------------------ memory
 
