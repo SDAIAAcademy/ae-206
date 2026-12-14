@@ -49,22 +49,22 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 
 | | Session | Lab | File |
 |---|---|---|---|
-| 1.1 | Day 1 · Session 1 | Two layers on the roofline | [`D1_1_roofline.ipynb`](labs/D1_1_roofline.ipynb) |
-| 1.2 | Day 1 · Session 2 | Noise in one inference | [`D1_2_timing_noise.ipynb`](labs/D1_2_timing_noise.ipynb) |
-| 1.3 | Day 1 · Session 3 | Profile the engineer's training step | [`D1_3_profile_step.ipynb`](labs/D1_3_profile_step.ipynb) |
-| 1.4 | Day 1 · Session 4 | Fix the input pipeline | [`D1_4_input_pipeline.ipynb`](labs/D1_4_input_pipeline.ipynb) |
-| 2.1 | Day 2 · Session 1 | Memory at three batch sizes | [`D2_1_memory_budget.ipynb`](labs/D2_1_memory_budget.ipynb) |
-| 2.2 | Day 2 · Session 2 | Reduced precision | [`D2_2_mixed_precision.ipynb`](labs/D2_2_mixed_precision.ipynb) |
-| 2.3 | Day 2 · Session 3 | A large batch in fixed memory | [`D2_3_accumulate_checkpoint.ipynb`](labs/D2_3_accumulate_checkpoint.ipynb) |
-| 2.4 | Day 2 · Session 4 | Compile and fuse | [`D2_4_compile_fusion.ipynb`](labs/D2_4_compile_fusion.ipynb) |
-| 3.1 | Day 3 · Session 1 | Batch size against latency | [`D3_1_batching.ipynb`](labs/D3_1_batching.ipynb) |
-| 3.2 | Day 3 · Session 2 | Hasad on a laptop | [`D3_2_lm_inference.ipynb`](labs/D3_2_lm_inference.ipynb) |
-| 3.3 | Day 3 · Session 3 | Quantise Waraqa and Hasad | [`D3_3_quantisation.ipynb`](labs/D3_3_quantisation.ipynb) |
-| 3.4 | Day 3 · Session 4 | Prune or shrink | [`D3_4_pruning.ipynb`](labs/D3_4_pruning.ipynb) |
-| 4.1 | Day 4 · Session 1 | Export and check parity | [`D4_1_export_parity.ipynb`](labs/D4_1_export_parity.ipynb) |
-| 4.2 | Day 4 · Session 2 | A benchmark you can trust | [`D4_2_benchmark.ipynb`](labs/D4_2_benchmark.ipynb) |
-| 4.3 | Day 4 · Session 3 | Quality by crop type | [`D4_3_quality_by_crop.ipynb`](labs/D4_3_quality_by_crop.ipynb) |
-| 4.4 | Day 4 · Session 4 | Choose under the budget | [`D4_4_budget_choice.ipynb`](labs/D4_4_budget_choice.ipynb) |
+| 1.1 | Day 1 · Session 1 | Two layers on the roofline | [`D1_1_roofline.ipynb`](labs/D1_1_roofline.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_1_roofline.ipynb) |
+| 1.2 | Day 1 · Session 2 | Noise in one inference | [`D1_2_timing_noise.ipynb`](labs/D1_2_timing_noise.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_2_timing_noise.ipynb) |
+| 1.3 | Day 1 · Session 3 | Profile the engineer's training step | [`D1_3_profile_step.ipynb`](labs/D1_3_profile_step.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_3_profile_step.ipynb) |
+| 1.4 | Day 1 · Session 4 | Fix the input pipeline | [`D1_4_input_pipeline.ipynb`](labs/D1_4_input_pipeline.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_4_input_pipeline.ipynb) |
+| 2.1 | Day 2 · Session 1 | Memory at three batch sizes | [`D2_1_memory_budget.ipynb`](labs/D2_1_memory_budget.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_1_memory_budget.ipynb) |
+| 2.2 | Day 2 · Session 2 | Reduced precision | [`D2_2_mixed_precision.ipynb`](labs/D2_2_mixed_precision.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_2_mixed_precision.ipynb) |
+| 2.3 | Day 2 · Session 3 | A large batch in fixed memory | [`D2_3_accumulate_checkpoint.ipynb`](labs/D2_3_accumulate_checkpoint.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_3_accumulate_checkpoint.ipynb) |
+| 2.4 | Day 2 · Session 4 | Compile and fuse | [`D2_4_compile_fusion.ipynb`](labs/D2_4_compile_fusion.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_4_compile_fusion.ipynb) |
+| 3.1 | Day 3 · Session 1 | Batch size against latency | [`D3_1_batching.ipynb`](labs/D3_1_batching.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_1_batching.ipynb) |
+| 3.2 | Day 3 · Session 2 | Hasad on a laptop | [`D3_2_lm_inference.ipynb`](labs/D3_2_lm_inference.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_2_lm_inference.ipynb) |
+| 3.3 | Day 3 · Session 3 | Quantise Waraqa and Hasad | [`D3_3_quantisation.ipynb`](labs/D3_3_quantisation.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_3_quantisation.ipynb) |
+| 3.4 | Day 3 · Session 4 | Prune or shrink | [`D3_4_pruning.ipynb`](labs/D3_4_pruning.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_4_pruning.ipynb) |
+| 4.1 | Day 4 · Session 1 | Export and check parity | [`D4_1_export_parity.ipynb`](labs/D4_1_export_parity.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_1_export_parity.ipynb) |
+| 4.2 | Day 4 · Session 2 | A benchmark you can trust | [`D4_2_benchmark.ipynb`](labs/D4_2_benchmark.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_2_benchmark.ipynb) |
+| 4.3 | Day 4 · Session 3 | Quality by crop type | [`D4_3_quality_by_crop.ipynb`](labs/D4_3_quality_by_crop.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_3_quality_by_crop.ipynb) |
+| 4.4 | Day 4 · Session 4 | Choose under the budget | [`D4_4_budget_choice.ipynb`](labs/D4_4_budget_choice.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_budget_choice.ipynb) |
 <!-- /academy:labs -->
 
 ## Capstone
