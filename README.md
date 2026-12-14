@@ -137,7 +137,6 @@ Each line is a capability; the examples are interchangeable.
 
 ### Inference, compression and export
 
-- [Kwon et al.: Efficient memory management for large language model serving with PagedAttention (2023)](https://arxiv.org/abs/2309.06180)
 - [Han, Mao and Dally: Deep compression (2015)](https://arxiv.org/abs/1510.00149)
 - [Hinton, Vinyals and Dean: Distilling the knowledge in a neural network (2015)](https://arxiv.org/abs/1503.02531)
 - [ONNX Runtime: quantising ONNX models](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
