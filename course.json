@@ -3,14 +3,14 @@
   "engine": "1",
   "id": "ae-206",
   "code": "AE-206",
-  "version": "2027.2.0",
+  "version": "2027.3.0",
   "lang": "en",
   "title": {
     "en": "Machine Learning Systems on One Machine",
     "ar": "أنظمة تعلم الآلة على جهاز واحد"
   },
   "tagline": "Find where time and memory go on one machine, fix the largest cost first, and prove each speed-up kept its quality",
-  "description": "Participants find out where time and memory go between raw data and a served prediction, and fix the largest cost first. For a fictional agritech company they profile a data pipeline and a training step, estimate memory from weights, activations, optimiser state and the key-value cache, apply mixed precision, batching, quantisation and pruning, export a model to a portable runtime, and benchmark latency, throughput and quality with repeated runs and intervals. Labs run on a laptop CPU, with an optional free notebook GPU, and every speed-up must be measured and checked for loss of quality.",
+  "description": "Participants find out where time and memory go between raw data and a served prediction, and fix the largest cost first. For a fictional agritech company they profile a data pipeline and a training step, estimate memory from weights, activations, optimiser state and the key-value cache, apply mixed precision, dynamic batching, output caps, quantisation and pruning, export a model to a portable runtime, benchmark latency, throughput and quality with repeated runs and intervals, and break a field request into stages to fix the largest one. Labs run on a laptop CPU, with an optional free notebook GPU, and every speed-up must be measured and checked for loss of quality.",
   "track": "ai-engineering",
   "level": 200,
   "badge": {
@@ -67,9 +67,9 @@
     },
     {
       "id": "LO7",
-      "text": "Optimise a model and its serving path to meet a stated latency and memory budget on a target device while keeping quality within an agreed tolerance, given a budget set by the company for its farm-office laptops and a quality floor on the held-out set",
+      "text": "Optimise a model and its request path, from the input on the device to the reply, to meet a stated latency and memory budget on a target device while keeping quality within an agreed tolerance, given a budget set by the company for its farm-office laptops and a quality floor on the held-out set",
       "level": "Performance",
-      "evidence": "an optimisation log ordered by measured impact and a final benchmark that meets the budget or explains the gap"
+      "evidence": "an optimisation log of the model and its request path, ordered by measured impact, and a final benchmark that meets the budget or explains the gap"
     }
   ],
   "case_study": {
@@ -451,11 +451,11 @@
       "deck": "slides/day3.html",
       "sessions": [
         {
-          "title": "Latency, throughput and batching",
+          "title": "Latency, throughput and dynamic batching",
           "outcomes": [
             "Measure latency and throughput across batch sizes",
             "Explain why batching raises throughput and latency together",
-            "Choose a batch size for a latency budget"
+            "Choose a dynamic batcher's maximum batch and maximum wait for a latency budget"
           ],
           "lo": [
             "LO4",
@@ -464,7 +464,7 @@
           "lab": {
             "id": "3.1",
             "title": "Batch size against latency",
-            "summary": "Serve Waraqa at batch sizes from 1 to 64, plot latency against throughput and add the time a request waits for its batch.",
+            "summary": "Serve Waraqa at batch sizes from 1 to 64, add the time a request waits for a fixed batch, then write a dynamic batcher's rule and choose its maximum batch and maximum wait for a quiet office and a busy regional peak.",
             "minutes": 25,
             "href": "D3_1_batching.ipynb",
             "steps": [
@@ -473,68 +473,65 @@
                 "minutes": 6
               },
               {
-                "text": "Throughput per batch size",
+                "text": "Throughput per batch size, and the plot",
                 "minutes": 4
               },
               {
-                "text": "Plot latency against throughput",
+                "text": "Add the wait for a fixed batch to fill",
                 "minutes": 5
               },
               {
-                "text": "Add the wait for the batch to fill",
+                "text": "A dynamic batcher: maximum batch and maximum wait",
                 "minutes": 6
               },
               {
-                "text": "Pick the batch size for the farm office",
+                "text": "Settings for the office and for the regional peak",
                 "minutes": 4
               }
             ],
-            "stretch": "Simulate dynamic batching with a timeout and find its tail latency"
+            "stretch": "Double the regional peak: which setting still meets the budget?"
           },
-          "summary": "Latency against throughput, batching and the queue that batching creates"
+          "summary": "Latency against throughput, the wait a fixed batch creates, and a dynamic batcher that batches the requests in flight"
         },
         {
-          "title": "Language model inference on a laptop",
+          "title": "A small language model on the device",
           "outcomes": [
-            "Measure time to first token and tokens per second",
+            "Measure time to first token, decode speed and the answer time under an output cap",
             "Size a key-value cache from the model's shape",
-            "Route a question by its data classification"
+            "Decide which questions are answered on the device: data classification, no network, latency"
           ],
           "lo": [
             "LO1",
-            "LO3"
+            "LO3",
+            "LO7"
           ],
           "lab": {
             "id": "3.2",
             "title": "Hasad on a laptop",
-            "summary": "Measure Hasad's time to first token and tokens per second at three context lengths, size its key-value cache, and route farmer questions to the device or a hosted model by data classification.",
+            "summary": "Measure Hasad's time to first token and decode speed at three context lengths and its answer time under three output caps, size its key-value cache, and route farmer questions to the device or a hosted model by data classification and network.",
             "minutes": 25,
             "href": "D3_2_lm_inference.ipynb",
             "steps": [
               {
-                "text": "Time to first token at three context lengths",
-                "minutes": 6
+                "text": "Time to first token and decode speed at three context lengths",
+                "minutes": 7
               },
               {
-                "text": "Tokens per second while decoding",
-                "minutes": 4
-              },
-              {
-                "text": "Size the key-value cache by hand",
+                "text": "Answer time under three output caps",
                 "minutes": 5
               },
               {
-                "text": "Check the estimate against the cache tensors",
-                "minutes": 4
+                "text": "Size the key-value cache by hand and check it",
+                "minutes": 6
               },
               {
-                "text": "Route questions by classification",
-                "minutes": 6
+                "text": "Device or hosted: classification, then the network",
+                "minutes": 7
               }
             ],
             "stretch": "Decode without the cache and measure what it costs"
           },
-          "summary": "Prefill and decode, the key-value cache and its arithmetic, and which questions may leave the device"
+          "summary": "Prefill and decode, the time every output token adds, the key-value cache, and which questions are answered on the device"
         },
         {
           "title": "Quantisation",
@@ -757,49 +754,49 @@
           "summary": "Paired comparison of a compressed model with the original, overall and by group"
         },
         {
-          "title": "Budgets and trade-offs",
+          "title": "From photo to answer: the whole request path",
           "outcomes": [
-            "Choose the variant that meets a latency and memory budget",
-            "Estimate energy per 1,000 predictions",
-            "Order optimisation changes by measured impact"
+            "Break a request's latency into stages and fix the largest stage first",
+            "Resize inputs on the device and move writes the reply does not need off the request path",
+            "Order changes by measured impact against an end-to-end budget"
           ],
           "lo": [
             "LO7"
           ],
           "lab": {
             "id": "4.4",
-            "title": "Choose under the budget",
-            "summary": "From a supplied results table, choose the variant that meets the farm-office budget, justify it in one paragraph, and choose the capstone model.",
+            "title": "The request path against its budget",
+            "summary": "From the field app's trace of 400 requests, break the wait into stages, resize the photo on the phone with a parity check, move the audit copy into an outbox, check the end-to-end budget and choose the capstone model.",
             "minutes": 25,
-            "href": "D4_4_budget_choice.ipynb",
+            "href": "D4_4_request_path.ipynb",
             "steps": [
               {
-                "text": "Read the supplied results table",
+                "text": "Break each request into stages",
                 "minutes": 4
               },
               {
-                "text": "Filter by the budget and the quality floor",
+                "text": "Resize on the phone, and prove the model sees the same input",
+                "minutes": 7
+              },
+              {
+                "text": "Move the audit copy off the request path",
                 "minutes": 5
               },
               {
-                "text": "Energy per 1,000 predictions",
+                "text": "The end-to-end budget and the order of the changes",
                 "minutes": 5
-              },
-              {
-                "text": "The one-paragraph justification",
-                "minutes": 6
               },
               {
                 "text": "Capstone model and budget",
-                "minutes": 5
+                "minutes": 4
               }
             ],
-            "stretch": "Tighten the latency budget by a third: what is left?"
+            "stretch": "Energy per 1,000 predictions, with its assumption"
           },
-          "summary": "Budgets, ordering changes by measured impact, energy per prediction and the capstone brief"
+          "summary": "A request's latency by stage, the largest stage fixed first, inputs resized on the device, writes moved off the path, and the capstone brief"
         }
       ],
-      "subtitle": "A portable file, an honest benchmark, quality that survives, a choice"
+      "subtitle": "A portable file, an honest benchmark, quality that survives, a path that meets its budget"
     },
     {
       "id": "capstone",
@@ -1020,6 +1017,14 @@
         {
           "title": "Ollama",
           "url": "https://ollama.com/"
+        },
+        {
+          "title": "NVIDIA Triton Inference Server: dynamic batcher",
+          "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html"
+        },
+        {
+          "title": "TorchServe: batch inference",
+          "url": "https://docs.pytorch.org/serve/batch_inference_with_ts.html"
         }
       ]
     },

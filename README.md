@@ -7,7 +7,7 @@ AI Engineering Track · SDAIA Academy · AE-206 · Level 200
 
 Find where time and memory go on one machine, fix the largest cost first, and prove each speed-up kept its quality
 
-Participants find out where time and memory go between raw data and a served prediction, and fix the largest cost first. For a fictional agritech company they profile a data pipeline and a training step, estimate memory from weights, activations, optimiser state and the key-value cache, apply mixed precision, batching, quantisation and pruning, export a model to a portable runtime, and benchmark latency, throughput and quality with repeated runs and intervals. Labs run on a laptop CPU, with an optional free notebook GPU, and every speed-up must be measured and checked for loss of quality.
+Participants find out where time and memory go between raw data and a served prediction, and fix the largest cost first. For a fictional agritech company they profile a data pipeline and a training step, estimate memory from weights, activations, optimiser state and the key-value cache, apply mixed precision, dynamic batching, output caps, quantisation and pruning, export a model to a portable runtime, benchmark latency, throughput and quality with repeated runs and intervals, and break a field request into stages to fix the largest one. Labs run on a laptop CPU, with an optional free notebook GPU, and every speed-up must be measured and checked for loss of quality.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -33,8 +33,8 @@ Participants find out where time and memory go between raw data and a served pre
 |---|---|---|---|
 | Day 1 | Measure first | Compute, memory and bandwidth; Timers, profilers and noise; Profiling a training step; Fixing an input-bound pipeline | [`slides/day1.html`](slides/day1.html) |
 | Day 2 | Memory and training efficiency | Where memory goes; Mixed precision; Accumulation and checkpointing; Compilation and fusion | [`slides/day2.html`](slides/day2.html) |
-| Day 3 | Inference and compression | Latency, throughput and batching; Language model inference on a laptop; Quantisation; Pruning or a smaller model | [`slides/day3.html`](slides/day3.html) |
-| Day 4 | Export and benchmark | Export to a portable runtime; A benchmark you can trust; Quality must survive; Budgets and trade-offs | [`slides/day4.html`](slides/day4.html) |
+| Day 3 | Inference and compression | Latency, throughput and dynamic batching; A small language model on the device; Quantisation; Pruning or a smaller model | [`slides/day3.html`](slides/day3.html) |
+| Day 4 | Export and benchmark | Export to a portable runtime; A benchmark you can trust; Quality must survive; From photo to answer: the whole request path | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone: an optimisation study and its defence |  | [`slides/capstone.html`](slides/capstone.html) |
 <!-- /academy:units -->
 
@@ -64,7 +64,7 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 | 4.1 | Day 4 · Session 1 | Export and check parity | [`D4_1_export_parity.ipynb`](labs/D4_1_export_parity.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_1_export_parity.ipynb) |
 | 4.2 | Day 4 · Session 2 | A benchmark you can trust | [`D4_2_benchmark.ipynb`](labs/D4_2_benchmark.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_2_benchmark.ipynb) |
 | 4.3 | Day 4 · Session 3 | Quality by crop type | [`D4_3_quality_by_crop.ipynb`](labs/D4_3_quality_by_crop.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_3_quality_by_crop.ipynb) |
-| 4.4 | Day 4 · Session 4 | Choose under the budget | [`D4_4_budget_choice.ipynb`](labs/D4_4_budget_choice.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_budget_choice.ipynb) |
+| 4.4 | Day 4 · Session 4 | The request path against its budget | [`D4_4_request_path.ipynb`](labs/D4_4_request_path.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_request_path.ipynb) |
 <!-- /academy:labs -->
 
 ## Capstone
@@ -148,6 +148,8 @@ Each line is a capability; the examples are interchangeable.
 - [llama.cpp](https://github.com/ggml-org/llama.cpp)
 - [llama.cpp: quantize tool and quantisation types](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md)
 - [Ollama](https://ollama.com/)
+- [NVIDIA Triton Inference Server: dynamic batcher](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html)
+- [TorchServe: batch inference](https://docs.pytorch.org/serve/batch_inference_with_ts.html)
 
 ### National references
 
