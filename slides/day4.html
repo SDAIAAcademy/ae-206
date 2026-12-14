@@ -330,7 +330,7 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
     <div class="stat"><div class="big">6.8 kB</div><div class="lbl">the same leaf resized on the phone to 64 pixels</div></div>
     <div class="stat"><div class="big">2,067 → 943</div><div class="lbl">milliseconds at p95 for the whole request</div></div>
   </div>
-  <p class="small mt">The laptop also decodes less: 0.9 ms instead of 15.3 ms per photo on the course laptop.</p>
+  <p class="small mt">The laptop also decodes less: under 1 ms instead of 15 to 20 ms per photo on the course laptop.</p>
   <aside class="notes"><p>From the course's run of Lab 4.4: PNG sizes of 40 traced leaves at both sizes, then the measured ratio applied to every traced upload. The laptop decode times were measured on a busy machine; the ratio, not the absolute value, is what the lab uses. The same idea holds for any model with a fixed input size: an image model, an audio model that keeps 16 kHz, a document model that keeps the first pages.</p></aside>
 </section>
 
@@ -428,7 +428,7 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>What do you change first?</h2>
   <div class="quiz" data-type="single" data-lo="LO7">
-    <p class="lead">Another field app's trace, medians per request: upload 520 ms, audit copy 260 ms, round trip 100 ms, phone 70 ms, record write 5 ms, model 2 ms. The end-to-end budget is missed. Which change comes first?</p>
+    <p class="lead">Another field app's trace, medians per request: upload 520 ms, audit copy 260 ms, round trip 100 ms, phone 70 ms, record write 5 ms, model 2 ms. The budget for the whole request is missed. Which change comes first?</p>
     <div class="opts">
       <div class="opt" data-why="Optimises the familiar part: the model is 2 ms of about 960, so halving it saves 1 ms">Quantise the model to 4 bits to halve its time</div>
       <div class="opt" data-why="Moves a write the agent needs, and it is only 5 ms; the audit copy is the write that can leave">Move the farm record write to a background worker</div>

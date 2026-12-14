@@ -5,7 +5,7 @@
 # %% [markdown]
 # # Lab 4.4 · The request path against its budget
 #
-# Day 4 · Session 4 (From photo to answer: the whole request path) · 25 min.
+# Day 4 · Session 4 (From photo to answer: the request path) · 25 min.
 #
 # A farm agent does not wait for Waraqa alone. The field app scales the photo, sends it over the
 # phone's link to the farm-office laptop, the laptop decodes and resizes it, Waraqa answers, the

@@ -754,11 +754,11 @@
           "summary": "Paired comparison of a compressed model with the original, overall and by group"
         },
         {
-          "title": "From photo to answer: the whole request path",
+          "title": "From photo to answer: the request path",
           "outcomes": [
             "Break a request's latency into stages and fix the largest stage first",
             "Resize inputs on the device and move writes the reply does not need off the request path",
-            "Order changes by measured impact against an end-to-end budget"
+            "Order changes by measured impact against a budget for the whole path"
           ],
           "lo": [
             "LO7"
@@ -974,10 +974,6 @@
     {
       "group": "Inference, compression and export",
       "items": [
-        {
-          "title": "Kwon et al.: Efficient memory management for large language model serving with PagedAttention (2023)",
-          "url": "https://arxiv.org/abs/2309.06180"
-        },
         {
           "title": "Han, Mao and Dally: Deep compression (2015)",
           "url": "https://arxiv.org/abs/1510.00149"

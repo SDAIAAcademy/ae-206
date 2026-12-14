@@ -34,7 +34,7 @@ Participants find out where time and memory go between raw data and a served pre
 | Day 1 | Measure first | Compute, memory and bandwidth; Timers, profilers and noise; Profiling a training step; Fixing an input-bound pipeline | [`slides/day1.html`](slides/day1.html) |
 | Day 2 | Memory and training efficiency | Where memory goes; Mixed precision; Accumulation and checkpointing; Compilation and fusion | [`slides/day2.html`](slides/day2.html) |
 | Day 3 | Inference and compression | Latency, throughput and dynamic batching; A small language model on the device; Quantisation; Pruning or a smaller model | [`slides/day3.html`](slides/day3.html) |
-| Day 4 | Export and benchmark | Export to a portable runtime; A benchmark you can trust; Quality must survive; From photo to answer: the whole request path | [`slides/day4.html`](slides/day4.html) |
+| Day 4 | Export and benchmark | Export to a portable runtime; A benchmark you can trust; Quality must survive; From photo to answer: the request path | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone: an optimisation study and its defence |  | [`slides/capstone.html`](slides/capstone.html) |
 <!-- /academy:units -->
 

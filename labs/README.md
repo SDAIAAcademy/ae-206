@@ -43,7 +43,7 @@ Run `00_setup_check.ipynb` once before Day 1. It checks every library, builds th
 | 4 | Export to a portable runtime | [`D4_1_export_parity.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_1_export_parity.ipynb) |
 | 4 | A benchmark you can trust | [`D4_2_benchmark.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_2_benchmark.ipynb) |
 | 4 | Quality must survive | [`D4_3_quality_by_crop.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_3_quality_by_crop.ipynb) |
-| 4 | From photo to answer: the whole request path | [`D4_4_request_path.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_request_path.ipynb) |
+| 4 | From photo to answer: the request path | [`D4_4_request_path.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_request_path.ipynb) |
 
 Exercises are marked **✏️ Exercise** and raise `NotImplementedError` until you fill them in; the cell after each one has a safety net, so the rest of the notebook still runs. Complete versions are in `solutions/`. Cells marked **✱ Stretch** are optional. Timings depend on your machine and on what else it is running: compare your numbers with your own earlier numbers, and write down the machine with every result.
 
