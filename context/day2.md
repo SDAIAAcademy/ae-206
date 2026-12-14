@@ -127,7 +127,7 @@ Lab 2.1 · 25 min
 
 Estimate, then measure, peak training memory of Waraqa for weights, activations and optimiser state at batch 16, 64 and 256.
 
-[D2_1_memory_budget.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D2_1_memory_budget.ipynb)
+[D2_1_memory_budget.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_1_memory_budget.ipynb)
 
 - [ ] Count weights, gradients and optimiser state (5 min)
 - [ ] Estimate activations by hand (6 min)
@@ -262,7 +262,7 @@ Lab 2.2 · 25 min
 
 Train Waraqa from a warm-start checkpoint with and without bfloat16 autocast and compare time per step and validation accuracy.
 
-[D2_2_mixed_precision.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D2_2_mixed_precision.ipynb)
+[D2_2_mixed_precision.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_2_mixed_precision.ipynb)
 
 - [ ] What this processor supports (3 min)
 - [ ] Train in 32-bit for a fixed number of steps (6 min)
@@ -362,7 +362,7 @@ Lab 2.3 · 25 min
 
 Fit an effective batch of 256 into Nama's training memory budget with gradient accumulation and activation checkpointing, and measure what each costs in time.
 
-[D2_3_accumulate_checkpoint.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D2_3_accumulate_checkpoint.ipynb)
+[D2_3_accumulate_checkpoint.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_3_accumulate_checkpoint.ipynb)
 
 - [ ] Batch 256 against the budget (4 min)
 - [ ] Accumulation: four micro-batches of 64 (6 min)
@@ -453,7 +453,7 @@ Lab 2.4 · 25 min
 
 Fold batch norm into Waraqa's convolutions by hand, compile the model where a compiler is available, and measure the first-call cost and the steady-state speed-up.
 
-[D2_4_compile_fusion.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D2_4_compile_fusion.ipynb)
+[D2_4_compile_fusion.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_4_compile_fusion.ipynb)
 
 - [ ] Eager baseline (4 min)
 - [ ] Fold batch norm into the convolution (7 min)

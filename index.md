@@ -35,22 +35,22 @@ Slides: https://sdaiaacademy.github.io/ae-206/slides/day1.md
   - Estimate the FLOPs and bytes moved of a layer
   - Place a layer on a roofline from its arithmetic intensity
   - Name the binding limit of a described workload
-  - [Lab 1.1: Two layers on the roofline (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D1_1_roofline.ipynb)
+  - [Lab 1.1: Two layers on the roofline (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_1_roofline.ipynb)
 - **Session 2: Timers, profilers and noise**
   - Time a call correctly with a monotonic clock and warm-up
   - Report a distribution with its median and tail percentiles
   - Show how background load changes the tail
-  - [Lab 1.2: Noise in one inference (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D1_2_timing_noise.ipynb)
+  - [Lab 1.2: Noise in one inference (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_2_timing_noise.ipynb)
 - **Session 3: Profiling a training step**
   - Split a training step into loading, forward, backward and optimiser time
   - Read a profiler table sorted by self time
   - Name the largest bottleneck from the measurements
-  - [Lab 1.3: Profile the engineer's training step (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D1_3_profile_step.ipynb)
+  - [Lab 1.3: Profile the engineer's training step (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_3_profile_step.ipynb)
 - **Session 4: Fixing an input-bound pipeline**
   - Tell an input-bound step from a compute-bound one
   - Add parallel loading and a cache of preprocessed data
   - Measure the speed-up and say which change bought it
-  - [Lab 1.4: Fix the input pipeline (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D1_4_input_pipeline.ipynb)
+  - [Lab 1.4: Fix the input pipeline (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_4_input_pipeline.ipynb)
 
 ### Day 2: Memory and training efficiency
 
@@ -60,22 +60,22 @@ Slides: https://sdaiaacademy.github.io/ae-206/slides/day2.md
   - Compute the bytes of weights, gradients and optimiser state
   - Estimate activation memory from layer shapes and batch size
   - Explain the gap between an estimate and a measured peak
-  - [Lab 2.1: Memory at three batch sizes (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D2_1_memory_budget.ipynb)
+  - [Lab 2.1: Memory at three batch sizes (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_1_memory_budget.ipynb)
 - **Session 2: Mixed precision**
   - Choose between float32, float16 and bfloat16 for a step
   - Train with autocast and compare time and accuracy
   - Read whether a processor has native support before expecting a speed-up
-  - [Lab 2.2: Reduced precision (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D2_2_mixed_precision.ipynb)
+  - [Lab 2.2: Reduced precision (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_2_mixed_precision.ipynb)
 - **Session 3: Accumulation and checkpointing**
   - Reach an effective batch with gradient accumulation
   - Trade recomputation for memory with activation checkpointing
   - Verify that a memory saving did not change the gradient
-  - [Lab 2.3: A large batch in fixed memory (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D2_3_accumulate_checkpoint.ipynb)
+  - [Lab 2.3: A large batch in fixed memory (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_3_accumulate_checkpoint.ipynb)
 - **Session 4: Compilation and fusion**
   - Fold a batch norm into the convolution before it
   - Measure a compiler's first-call cost against its steady-state gain
   - Complete a results table of time, memory and accuracy per setting
-  - [Lab 2.4: Compile and fuse (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D2_4_compile_fusion.ipynb)
+  - [Lab 2.4: Compile and fuse (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_4_compile_fusion.ipynb)
 
 ### Day 3: Inference and compression
 
@@ -85,22 +85,22 @@ Slides: https://sdaiaacademy.github.io/ae-206/slides/day3.md
   - Measure latency and throughput across batch sizes
   - Explain why batching raises throughput and latency together
   - Choose a batch size for a latency budget
-  - [Lab 3.1: Batch size against latency (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D3_1_batching.ipynb)
+  - [Lab 3.1: Batch size against latency (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_1_batching.ipynb)
 - **Session 2: Language model inference on a laptop**
   - Measure time to first token and tokens per second
   - Size a key-value cache from the model's shape
   - Route a question by its data classification
-  - [Lab 3.2: Hasad on a laptop (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D3_2_lm_inference.ipynb)
+  - [Lab 3.2: Hasad on a laptop (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_2_lm_inference.ipynb)
 - **Session 3: Quantisation**
   - Quantise a classifier to 8 bits with calibration data
   - Compare 8-bit and 4-bit language model files on size, speed and answers
   - Re-measure quality by group after every quantisation
-  - [Lab 3.3: Quantise Waraqa and Hasad (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D3_3_quantisation.ipynb)
+  - [Lab 3.3: Quantise Waraqa and Hasad (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_3_quantisation.ipynb)
 - **Session 4: Pruning or a smaller model**
   - Prune whole channels by an importance score
   - Recover accuracy with brief fine-tuning
   - Compare a pruned model with a smaller one trained from scratch
-  - [Lab 3.4: Prune or shrink (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D3_4_pruning.ipynb)
+  - [Lab 3.4: Prune or shrink (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_4_pruning.ipynb)
 
 ### Day 4: Export and benchmark
 
@@ -110,22 +110,22 @@ Slides: https://sdaiaacademy.github.io/ae-206/slides/day4.md
   - Export a model to an exchange format with a dynamic batch axis
   - Check runtime outputs against the original within a tolerance
   - Compare graph optimisation levels of a runtime
-  - [Lab 4.1: Export and check parity (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D4_1_export_parity.ipynb)
+  - [Lab 4.1: Export and check parity (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_1_export_parity.ipynb)
 - **Session 2: A benchmark you can trust**
   - Write a benchmark that controls warm-up, repetitions and input mix
   - Report percentiles with bootstrap confidence intervals
   - Re-run a benchmark and judge the agreement
-  - [Lab 4.2: A benchmark you can trust (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D4_2_benchmark.ipynb)
+  - [Lab 4.2: A benchmark you can trust (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_2_benchmark.ipynb)
 - **Session 3: Quality must survive**
   - Compare two models on the same items with a paired test
   - Put an interval on an accuracy difference
   - Accept or reject a variant on the quality floor by crop type
-  - [Lab 4.3: Quality by crop type (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D4_3_quality_by_crop.ipynb)
+  - [Lab 4.3: Quality by crop type (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_3_quality_by_crop.ipynb)
 - **Session 4: Budgets and trade-offs**
   - Choose the variant that meets a latency and memory budget
   - Estimate energy per 1,000 predictions
   - Order optimisation changes by measured impact
-  - [Lab 4.4: Choose under the budget (25 min)](https://sdaiaacademy.github.io/ae-206/labs/D4_4_budget_choice.ipynb)
+  - [Lab 4.4: Choose under the budget (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_budget_choice.ipynb)
 
 ### Capstone: Capstone: an optimisation study and its defence
 
@@ -220,4 +220,4 @@ An optimisation study on a model of the participant's choice, submitted as a pub
 
 SDAIA Academy · AI Engineering Track · Machine Learning Systems on One Machine
 
-Course version 2027.2.0 · engine 1.0.0 · built 2026-12-09 · commit a595089
+Course version 2027.2.0 · engine 1.0.2 · built 2026-12-14 · commit d572bd8

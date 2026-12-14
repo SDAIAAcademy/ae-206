@@ -133,7 +133,7 @@ Lab 4.1 · 25 min
 
 Export Waraqa to ONNX, find why the supplied export does not match, run it in ONNX Runtime and check that outputs agree within tolerance.
 
-[D4_1_export_parity.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D4_1_export_parity.ipynb)
+[D4_1_export_parity.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_1_export_parity.ipynb)
 
 - [ ] Run the supplied export (4 min)
 - [ ] Find why the outputs differ (6 min)
@@ -228,7 +228,7 @@ Lab 4.2 · 25 min
 
 Write a benchmark of two Waraqa variants with warm-up, repetitions and a fixed input mix, report percentiles with intervals, and re-run it.
 
-[D4_2_benchmark.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D4_2_benchmark.ipynb)
+[D4_2_benchmark.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_2_benchmark.ipynb)
 
 - [ ] Warm-up and repetitions (5 min)
 - [ ] A fixed input mix (4 min)
@@ -305,7 +305,7 @@ Lab 4.3 · 25 min
 
 Evaluate each compressed Waraqa on the held-out set against the original with a paired comparison, overall and by crop type.
 
-[D4_3_quality_by_crop.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D4_3_quality_by_crop.ipynb)
+[D4_3_quality_by_crop.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_3_quality_by_crop.ipynb)
 
 - [ ] Predictions of each variant (4 min)
 - [ ] Paired differences overall (6 min)
@@ -395,7 +395,7 @@ Lab 4.4 · 25 min
 
 From a supplied results table, choose the variant that meets the farm-office budget, justify it in one paragraph, and choose the capstone model.
 
-[D4_4_budget_choice.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D4_4_budget_choice.ipynb)
+[D4_4_budget_choice.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_budget_choice.ipynb)
 
 - [ ] Read the supplied results table (4 min)
 - [ ] Filter by the budget and the quality floor (5 min)

@@ -165,7 +165,7 @@ Lab 1.1 · 25 min
 
 Measure the laptop's peak compute and bandwidth, estimate the arithmetic intensity of a matrix product and an elementwise layer, predict which one is memory-bound, then time both and place them on a roofline.
 
-[D1_1_roofline.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D1_1_roofline.ipynb)
+[D1_1_roofline.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_1_roofline.ipynb)
 
 - [ ] Measure peak compute with a large matrix product (5 min)
 - [ ] Measure bandwidth with a large copy (4 min)
@@ -268,7 +268,7 @@ Lab 1.2 · 25 min
 
 Time one Waraqa inference 100 times, plot the distribution and show how the first calls and a busy machine change it.
 
-[D1_2_timing_noise.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D1_2_timing_noise.ipynb)
+[D1_2_timing_noise.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_2_timing_noise.ipynb)
 
 - [ ] Time one inference 100 times (5 min)
 - [ ] Plot the distribution and read its percentiles (5 min)
@@ -393,7 +393,7 @@ Lab 1.3 · 25 min
 
 Profile one step of the slow training script on the field app's PNG export and rank data loading, forward pass, backward pass and optimiser time.
 
-[D1_3_profile_step.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D1_3_profile_step.ipynb)
+[D1_3_profile_step.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_3_profile_step.ipynb)
 
 - [ ] Run the slow script and time its first steps (4 min)
 - [ ] Time each phase with timers (6 min)
@@ -489,7 +489,7 @@ Lab 1.4 · 25 min
 
 Add parallel loading, a cache of decoded images and a faster image format to the engineer's loader and measure the change in step time.
 
-[D1_4_input_pipeline.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D1_4_input_pipeline.ipynb)
+[D1_4_input_pipeline.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_4_input_pipeline.ipynb)
 
 - [ ] Baseline: step time and loader time (4 min)
 - [ ] Parallel workers (6 min)

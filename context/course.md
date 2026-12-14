@@ -182,7 +182,7 @@ Lab 1.1 · 25 min
 
 Measure the laptop's peak compute and bandwidth, estimate the arithmetic intensity of a matrix product and an elementwise layer, predict which one is memory-bound, then time both and place them on a roofline.
 
-[D1_1_roofline.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D1_1_roofline.ipynb)
+[D1_1_roofline.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_1_roofline.ipynb)
 
 - [ ] Measure peak compute with a large matrix product (5 min)
 - [ ] Measure bandwidth with a large copy (4 min)
@@ -285,7 +285,7 @@ Lab 1.2 · 25 min
 
 Time one Waraqa inference 100 times, plot the distribution and show how the first calls and a busy machine change it.
 
-[D1_2_timing_noise.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D1_2_timing_noise.ipynb)
+[D1_2_timing_noise.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_2_timing_noise.ipynb)
 
 - [ ] Time one inference 100 times (5 min)
 - [ ] Plot the distribution and read its percentiles (5 min)
@@ -410,7 +410,7 @@ Lab 1.3 · 25 min
 
 Profile one step of the slow training script on the field app's PNG export and rank data loading, forward pass, backward pass and optimiser time.
 
-[D1_3_profile_step.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D1_3_profile_step.ipynb)
+[D1_3_profile_step.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_3_profile_step.ipynb)
 
 - [ ] Run the slow script and time its first steps (4 min)
 - [ ] Time each phase with timers (6 min)
@@ -506,7 +506,7 @@ Lab 1.4 · 25 min
 
 Add parallel loading, a cache of decoded images and a faster image format to the engineer's loader and measure the change in step time.
 
-[D1_4_input_pipeline.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D1_4_input_pipeline.ipynb)
+[D1_4_input_pipeline.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_4_input_pipeline.ipynb)
 
 - [ ] Baseline: step time and loader time (4 min)
 - [ ] Parallel workers (6 min)
@@ -645,7 +645,7 @@ Lab 2.1 · 25 min
 
 Estimate, then measure, peak training memory of Waraqa for weights, activations and optimiser state at batch 16, 64 and 256.
 
-[D2_1_memory_budget.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D2_1_memory_budget.ipynb)
+[D2_1_memory_budget.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_1_memory_budget.ipynb)
 
 - [ ] Count weights, gradients and optimiser state (5 min)
 - [ ] Estimate activations by hand (6 min)
@@ -780,7 +780,7 @@ Lab 2.2 · 25 min
 
 Train Waraqa from a warm-start checkpoint with and without bfloat16 autocast and compare time per step and validation accuracy.
 
-[D2_2_mixed_precision.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D2_2_mixed_precision.ipynb)
+[D2_2_mixed_precision.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_2_mixed_precision.ipynb)
 
 - [ ] What this processor supports (3 min)
 - [ ] Train in 32-bit for a fixed number of steps (6 min)
@@ -880,7 +880,7 @@ Lab 2.3 · 25 min
 
 Fit an effective batch of 256 into Nama's training memory budget with gradient accumulation and activation checkpointing, and measure what each costs in time.
 
-[D2_3_accumulate_checkpoint.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D2_3_accumulate_checkpoint.ipynb)
+[D2_3_accumulate_checkpoint.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_3_accumulate_checkpoint.ipynb)
 
 - [ ] Batch 256 against the budget (4 min)
 - [ ] Accumulation: four micro-batches of 64 (6 min)
@@ -971,7 +971,7 @@ Lab 2.4 · 25 min
 
 Fold batch norm into Waraqa's convolutions by hand, compile the model where a compiler is available, and measure the first-call cost and the steady-state speed-up.
 
-[D2_4_compile_fusion.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D2_4_compile_fusion.ipynb)
+[D2_4_compile_fusion.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_4_compile_fusion.ipynb)
 
 - [ ] Eager baseline (4 min)
 - [ ] Fold batch norm into the convolution (7 min)
@@ -1094,7 +1094,7 @@ Lab 3.1 · 25 min
 
 Serve Waraqa at batch sizes from 1 to 64, plot latency against throughput and add the time a request waits for its batch.
 
-[D3_1_batching.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D3_1_batching.ipynb)
+[D3_1_batching.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_1_batching.ipynb)
 
 - [ ] Time batch sizes from 1 to 64 (6 min)
 - [ ] Throughput per batch size (4 min)
@@ -1204,7 +1204,7 @@ Lab 3.2 · 25 min
 
 Measure Hasad's time to first token and tokens per second at three context lengths, size its key-value cache, and route farmer questions to the device or a hosted model by data classification.
 
-[D3_2_lm_inference.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D3_2_lm_inference.ipynb)
+[D3_2_lm_inference.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_2_lm_inference.ipynb)
 
 - [ ] Time to first token at three context lengths (6 min)
 - [ ] Tokens per second while decoding (4 min)
@@ -1306,7 +1306,7 @@ Lab 3.3 · 25 min
 
 Quantise Waraqa to 8 bits, load the supplied 8-bit and 4-bit files of Hasad, and measure size, speed and quality loss on the fixed question set.
 
-[D3_3_quantisation.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D3_3_quantisation.ipynb)
+[D3_3_quantisation.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_3_quantisation.ipynb)
 
 - [ ] Calibrate and quantise Waraqa to 8 bits (6 min)
 - [ ] Size, latency and accuracy of both Waraqa files (5 min)
@@ -1384,7 +1384,7 @@ Lab 3.4 · 25 min
 
 Prune half of Waraqa's channels, fine-tune briefly and compare with Waraqa-S, the smaller architecture trained from scratch.
 
-[D3_4_pruning.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D3_4_pruning.ipynb)
+[D3_4_pruning.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_4_pruning.ipynb)
 
 - [ ] Score channels by their L1 norm (4 min)
 - [ ] Prune half and measure accuracy (5 min)
@@ -1529,7 +1529,7 @@ Lab 4.1 · 25 min
 
 Export Waraqa to ONNX, find why the supplied export does not match, run it in ONNX Runtime and check that outputs agree within tolerance.
 
-[D4_1_export_parity.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D4_1_export_parity.ipynb)
+[D4_1_export_parity.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_1_export_parity.ipynb)
 
 - [ ] Run the supplied export (4 min)
 - [ ] Find why the outputs differ (6 min)
@@ -1624,7 +1624,7 @@ Lab 4.2 · 25 min
 
 Write a benchmark of two Waraqa variants with warm-up, repetitions and a fixed input mix, report percentiles with intervals, and re-run it.
 
-[D4_2_benchmark.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D4_2_benchmark.ipynb)
+[D4_2_benchmark.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_2_benchmark.ipynb)
 
 - [ ] Warm-up and repetitions (5 min)
 - [ ] A fixed input mix (4 min)
@@ -1701,7 +1701,7 @@ Lab 4.3 · 25 min
 
 Evaluate each compressed Waraqa on the held-out set against the original with a paired comparison, overall and by crop type.
 
-[D4_3_quality_by_crop.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D4_3_quality_by_crop.ipynb)
+[D4_3_quality_by_crop.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_3_quality_by_crop.ipynb)
 
 - [ ] Predictions of each variant (4 min)
 - [ ] Paired differences overall (6 min)
@@ -1791,7 +1791,7 @@ Lab 4.4 · 25 min
 
 From a supplied results table, choose the variant that meets the farm-office budget, justify it in one paragraph, and choose the capstone model.
 
-[D4_4_budget_choice.ipynb](https://sdaiaacademy.github.io/ae-206/labs/D4_4_budget_choice.ipynb)
+[D4_4_budget_choice.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_budget_choice.ipynb)
 
 - [ ] Read the supplied results table (4 min)
 - [ ] Filter by the budget and the quality floor (5 min)
