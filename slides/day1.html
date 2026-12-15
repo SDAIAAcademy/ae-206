@@ -16,13 +16,13 @@
   <aside class="notes"><p>One sentence per day. Name the five capstone criteria (baseline profile 20, changes ordered by measured impact 25, quality re-evaluation 20, benchmark method 20, reproducibility 15) and say that each day builds one of them. Assessment: a supervised entry quiz and exit check without AI (20%), the capstone repository (60%), the live defence (20%); passing is 70% overall with at least 60% on the rubric and on the supervised check.</p></aside>
 </section>
 
-<section class="slide" data-label="Case study" id="nama-agritech">
+<section class="slide" data-label="Case study" id="case-study">
   <div class="kicker">One case study all week</div>
-  <h2>Nama Agritech: two models on old farm-office laptops</h2>
-  <p class="lead">A fictional farm-advisory company. Its agents visit farms with a laptop that is several years old, often offline.</p>
+  <h2>The case organisation: two models on old farm-office laptops</h2>
+  <p class="lead">A private farm-advisory company (fictional), called the advisory company from here on. Its agents visit farms with a laptop that is several years old, often offline.</p>
   <div class="cols cols-3 gap-s mt-s">
-    <div class="card c-teal flat"><h4>Waraqa <span class="ar">ورقة</span></h4><p class="small mb0">Classifies a photographed leaf into healthy or one of nine diseases, on tomato, cucumber, citrus and date palm.</p></div>
-    <div class="card c-cyan flat"><h4>Hasad <span class="ar">حصاد</span></h4><p class="small mb0">A small language model that answers farmers' questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English.</p></div>
+    <div class="card c-teal flat"><h4>The leaf classifier <span class="ar">مُصنِّف الأوراق</span></h4><p class="small mb0">Classifies a photographed leaf into healthy or one of nine diseases, on tomato, cucumber, citrus and date palm.</p></div>
+    <div class="card c-cyan flat"><h4>The questions model <span class="ar">نموذج الأسئلة</span></h4><p class="small mb0">A small language model that answers farmers' questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English.</p></div>
     <div class="card c-coral flat"><h4>The budget</h4><p class="small mb0">Fast enough per leaf, small enough to ship, light on memory, and no quality lost where farmers would notice.</p></div>
   </div>
   <aside class="notes"><p>The people, by role: the head of advisory products sets the budget; the machine learning engineer wrote the training script you profile today; the field support lead owns the laptops; the data protection officer decides which questions may leave a laptop (Day 3). Participants play the performance engineer. All data is synthetic and generated with a fixed seed: 20,000 leaf images and 2,000 farmer questions. Both models were trained by the course and ship in the repository: nothing is downloaded.</p></aside>
@@ -39,7 +39,7 @@
       <li>Its last line says whether this machine can compile models (Lab 2.4).</li>
     </ol>
     <div class="stack">
-      <div class="card c-teal flat"><h4>Quick mode</h4><p class="small mb0">Set <code>NAMA_QUICK=1</code> for smaller runs. Every solution finishes in minutes on a laptop processor.</p></div>
+      <div class="card c-teal flat"><h4>Quick mode</h4><p class="small mb0">Set <code>AE206_QUICK=1</code> for smaller runs. Every solution finishes in minutes on a laptop processor.</p></div>
       <div class="card c-coral flat"><h4>Write down your machine</h4><p class="small mb0">Every number this week is a number on a machine.</p></div>
     </div>
   </div>
@@ -129,7 +129,7 @@
     <div class="card c-purple flat"><h4>Neural accelerator</h4><p class="small mb0">Fixed-function units for matrix products in low precision, on many new laptops and phones. Needs a runtime that supports it.</p></div>
   </div>
   <div class="callout note mt"><b>Same roofline, different numbers.</b> Each has its own peak and bandwidth, so the same layer can bind differently on each.</div>
-  <aside class="notes"><p>Nama's laptops are processor-only, which is why the course measures on CPUs. The free Colab GPU is optional; on Day 2 participants who try it will see mixed precision behave very differently. Hardware figures go stale fast: keep them off slides and measure.</p></aside>
+  <aside class="notes"><p>The advisory company's laptops are processor-only, which is why the course measures on CPUs. The free Colab GPU is optional; on Day 2 participants who try it will see mixed precision behave very differently. Hardware figures go stale fast: keep them off slides and measure.</p></aside>
 </section>
 
 <section class="slide" data-label="Estimate first" id="analytical-model" data-lo="LO1">
@@ -189,7 +189,7 @@ for _ in range(100):
 </section>
 
 <section class="slide" data-label="Distribution" id="latency-distribution" data-lo="LO6">
-  <div class="kicker">Measured in Lab 1.2: one Waraqa inference, batch 1, 100 calls</div>
+  <div class="kicker">Measured in Lab 1.2: one leaf classifier inference, batch 1, 100 calls</div>
   <h2>Latency has a floor and a long right tail</h2>
   <div class="cols cols-3">
     <div class="stat"><div class="big">5.7 ms</div><div class="lbl">median</div></div>
@@ -256,7 +256,7 @@ for _ in range(100):
   <div class="kicker">Checkpoint</div>
   <h2>Which number goes in the budget?</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
-    <p class="lead">100 warm calls of Waraqa: mean 6.1 ms, median 5.2 ms, 95th percentile 9.8 ms, first call 140 ms. The budget from the head of advisory products says "per leaf, in the office". Which number do you compare with it?</p>
+    <p class="lead">100 warm calls of the leaf classifier: mean 6.1 ms, median 5.2 ms, 95th percentile 9.8 ms, first call 140 ms. The budget from the head of advisory products says "per leaf, in the office". Which number do you compare with it?</p>
     <div class="opts">
       <div class="opt" data-why="Uses the mean, which a few slow calls pull up and which hides how often a farmer waits long">The mean, 6.1 ms</div>
       <div class="opt" data-why="Uses the typical call and ignores the slow one in twenty that the farmer actually notices">The median, 5.2 ms</div>
@@ -294,7 +294,7 @@ for _ in range(100):
 <section class="slide" data-label="The training script" id="training-script" data-lo="LO2">
   <div class="kicker">The supplied slow script</div>
   <h2>The engineer's loader decodes a 224-pixel PNG and rotates it at full size, for every leaf, every epoch</h2>
-  <pre class="code s" data-file="nama.py · FieldExportSlow"><code class="language-python">img = Image.open(self.folder / name).convert("RGB")   # decode a PNG
+  <pre class="code s" data-file="advisory.py · FieldExportSlow"><code class="language-python">img = Image.open(self.folder / name).convert("RGB")   # decode a PNG
 img = img.rotate(angle, resample=Image.BILINEAR)       # augment at 224 px
 img = img.resize((64, 64), Image.BILINEAR)             # then shrink
 x = torch.tensor(np.array(img), dtype=torch.float32)   # one leaf at a time
@@ -305,7 +305,7 @@ x = torch.tensor(np.array(img), dtype=torch.float32)   # one leaf at a time
 <section class="slide" data-label="Timers" id="phase-timers" data-lo="LO2">
   <div class="kicker">Timers around phases</div>
   <h2>Four timers split the step; on a GPU, synchronise before each reading</h2>
-  <pre class="code s" data-file="retrain_waraqa.py · phase_step"><code class="language-python">t0 = time.perf_counter(); x, y = next(batches)
+  <pre class="code s" data-file="retrain_classifier.py · phase_step"><code class="language-python">t0 = time.perf_counter(); x, y = next(batches)
 t1 = time.perf_counter(); loss = F.cross_entropy(model(x), y)
 t2 = time.perf_counter(); loss.backward()
 t3 = time.perf_counter(); opt.step(); opt.zero_grad()
@@ -366,7 +366,7 @@ t4 = time.perf_counter()
       <li><b>memray</b> tracks every allocation (Linux and macOS only).</li>
     </ul>
     <pre class="code s" data-file="from labs/"><code class="language-bash">py-spy record -o artifacts/retrain.svg \
-  -- python retrain_waraqa.py --steps 10</code></pre>
+  -- python retrain_classifier.py --steps 10</code></pre>
   </div>
   <aside class="notes"><p>The stretch of Lab 1.3. On Linux py-spy may need sudo or --nonblocking; on Windows run it from a normal terminal. Tool names are examples of the slot "Python profilers and memory tools": name the capability first.</p></aside>
 </section>
@@ -431,7 +431,7 @@ t4 = time.perf_counter()
       <li>On Windows and macOS each worker is a fresh Python process: the first batch is slow.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The dataset class must be importable from a module for workers on Windows and macOS (spawned processes import it); that is why the loaders live in nama.py. In a script, put the training under if __name__ == "__main__".</p></aside>
+  <aside class="notes"><p>The dataset class must be importable from a module for workers on Windows and macOS (spawned processes import it); that is why the loaders live in advisory.py. In a script, put the training under if __name__ == "__main__".</p></aside>
 </section>
 
 <section class="slide" data-label="Cache" id="cache-preprocessed" data-lo="LO2">
@@ -497,6 +497,6 @@ t4 = time.perf_counter()
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-memory">
   <div class="kicker">Tomorrow · Day 2</div>
   <h2>Memory and training efficiency</h2>
-  <p class="lead">Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then test mixed precision, gradient accumulation, activation checkpointing and compilation on Waraqa. Bring your Lab 1.1 peak and bandwidth figures.</p>
+  <p class="lead">Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then test mixed precision, gradient accumulation, activation checkpointing and compilation on the leaf classifier. Bring your Lab 1.1 peak and bandwidth figures.</p>
   <aside class="notes"><p>Every Day 2 lab starts from a supplied checkpoint; nobody needs today's outputs. Ask participants to charge their laptops: Day 2 trains.</p></aside>
 </section>

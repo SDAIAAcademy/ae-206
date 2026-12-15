@@ -9,7 +9,7 @@
   <div class="kicker">Review of Day 2</div>
   <h2>Where did the memory go?</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">Waraqa's training peak at batch 256 is about 40 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch?</p>
+    <p class="lead">The leaf classifier's training peak at batch 256 is about 40 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch?</p>
     <div class="opts">
       <div class="opt" data-why="Optimiser state is a few megabytes here; activations are the bulk">Switching AdamW for SGD to drop the optimiser state</div>
       <div class="opt" data-ok>Accumulating four micro-batches of 64</div>
@@ -25,17 +25,17 @@
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
 <section class="slide" data-label="Two goals" id="latency-vs-throughput" data-lo="LO4 LO6">
-  <div class="kicker">Two kinds of work at Nama</div>
+  <div class="kicker">Two kinds of work at the advisory company</div>
   <h2>Latency is how long one request waits; throughput is how many finish per second</h2>
   <div class="cols cols-2">
     <div class="card c-teal"><h4>In the office: latency</h4><p class="small mb0">An agent photographs one leaf and waits. Budget: 15 ms at the 95th percentile.</p></div>
     <div class="card c-coral"><h4>At night: throughput</h4><p class="small mb0">The office re-scores the day's archive. Nobody waits for one leaf; the job must finish.</p></div>
   </div>
-  <aside class="notes"><p>Same model, two objectives. Most serving decisions (batch size, threads, replicas) trade one for the other.</p></aside>
+  <aside class="notes"><p>The advisory company is the case organisation, a private farm-advisory company. Same model, two objectives. Most serving decisions (batch size, threads, replicas) trade one for the other.</p></aside>
 </section>
 
 <section class="slide" data-label="Batching" id="batch-sweep" data-lo="LO4">
-  <div class="kicker">Measured in Lab 3.1: Waraqa in PyTorch, four threads</div>
+  <div class="kicker">Measured in Lab 3.1: the leaf classifier in PyTorch, four threads</div>
   <h2>Batching raises throughput until the cores are busy, and raises latency all the way</h2>
   <table class="t small">
     <tr><th>Batch</th><th class="num">Median ms per batch</th><th class="num">ms per leaf</th><th class="num">Leaves per s</th></tr>
@@ -119,18 +119,18 @@
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
-<section class="slide" data-label="Hasad" id="meet-hasad" data-lo="LO1 LO3">
+<section class="slide" data-label="Questions model" id="meet-questions-model" data-lo="LO1 LO3">
   <div class="kicker">The language model on the laptop</div>
-  <h2>Hasad: a small open-weight model the course trained, shipped in the repository</h2>
+  <h2>The questions model: a small open-weight model the course trained, shipped in the repository</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
       <li>A decoder-only transformer: 6 layers, width 128, 4 heads, a context of 512.</li>
       <li>1.27 million parameters; one token is one character.</li>
-      <li>Trained on Nama's synthetic advisory facts; it answers the farmer questions of the case.</li>
+      <li>Trained on the advisory company's synthetic facts; it answers the farmer questions of the case.</li>
     </ul>
     <div class="card c-teal"><h4>Why so small</h4><p class="small mb0">Every lab runs on a laptop processor and nothing is downloaded. The arithmetic of prefill, decode and the cache is the same at any size.</p></div>
   </div>
-  <aside class="notes"><p>Be honest with the room: Hasad is a teaching model, far smaller than any assistant they use. What transfers is the method and the formulas; the slide after the measurements scales them to a real model's shape. Runtimes such as llama.cpp and Ollama run real small models on laptops with the same two phases.</p></aside>
+  <aside class="notes"><p>Be honest with the room: the questions model is a teaching model, far smaller than any assistant they use. What transfers is the method and the formulas; the slide after the measurements scales them to a real model's shape. Runtimes such as llama.cpp and Ollama run real small models on laptops with the same two phases.</p></aside>
 </section>
 
 <section class="slide" data-label="Two phases" id="prefill-decode" data-lo="LO1">
@@ -148,7 +148,7 @@
   <aside class="notes"><p>Tie back to Lab 1.1: decode at batch 1 is layer A at batch 1, far below the ridge point. That is why quantised weights speed decoding up in runtimes built for it (Session 3).</p></aside>
 </section>
 
-<section class="slide" data-label="Measured" id="hasad-measured" data-lo="LO3">
+<section class="slide" data-label="Measured" id="lm-measured" data-lo="LO3">
   <div class="kicker">Measured in Lab 3.2: farm notes before the question</div>
   <h2>Time to first token grows with the context; decoding slows far less</h2>
   <table class="t">
@@ -164,7 +164,7 @@
   <div class="kicker">Every output token is one more decode step</div>
   <h2>The wait for a whole answer grows with its length</h2>
   <div class="cols cols-2">
-    <div class="card c-navy"><h4>answer time = TTFT + (output tokens - 1) / decode speed</h4><p class="small mb0">Hasad, 64 characters of notes: TTFT 13.9 ms, 233 tokens per second (Lab 3.2).</p></div>
+    <div class="card c-navy"><h4>answer time = TTFT + (output tokens - 1) / decode speed</h4><p class="small mb0">The questions model, 64 characters of notes: TTFT 13.9 ms, 233 tokens per second (Lab 3.2).</p></div>
     <table class="t small">
       <tr><th class="num">Output tokens</th><th class="num">Answer ms</th><th class="num">Share in decode</th></tr>
       <tr><td class="num">40</td><td class="num">181</td><td class="num">92%</td></tr>
@@ -193,7 +193,7 @@
   <div class="kicker">The key-value cache</div>
   <h2>The cache keeps each token's key and value in every layer, so decode never recomputes them</h2>
   <div class="cols cols-2">
-    <div class="card c-navy"><h4>bytes = 2 x layers x (heads x head size) x tokens x bytes per number</h4><p class="small mb0">Hasad: 2 x 6 x 128 x tokens x 4 = 6,144 bytes per token.</p></div>
+    <div class="card c-navy"><h4>bytes = 2 x layers x (heads x head size) x tokens x bytes per number</h4><p class="small mb0">The questions model: 2 x 6 x 128 x tokens x 4 = 6,144 bytes per token.</p></div>
     <table class="t small">
       <tr><th>Tokens</th><th class="num">Estimate</th><th class="num">Cache tensors</th></tr>
       <tr><td class="num">157</td><td class="num">964.6 kB</td><td class="num">964.6 kB</td></tr>
@@ -218,19 +218,19 @@
 
 <section class="slide" data-label="Classification" id="route-by-classification" data-lo="LO1">
   <div class="kicker">Which questions may leave the laptop</div>
-  <h2>Nama routes farmer questions by data classification before by speed</h2>
+  <h2>The advisory company routes farmer questions by data classification before by speed</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Nama applies the four levels of the <b>NDMO Data Classification Policy</b>: Top Secret, Secret, Restricted, Public.</li>
+      <li>The advisory company applies the four levels of the <b>NDMO Data Classification Policy</b>: Top Secret, Secret, Restricted, Public.</li>
       <li>The policy lists personally identifiable information (names, addresses, phone numbers, identity numbers) among its examples of Restricted data.</li>
       <li>The data protection officer's rule: Restricted questions are answered <b>on the device only</b>; Public ones may go to a hosted model.</li>
     </ul>
     <div class="trace s">
       <div class="ev user"><b>Restricted</b><span>a question with a mobile number or an identity number</span></div>
-      <div class="ev model"><b>Public</b><span>"How often do I water tomatoes in Qassim in summer?"</span></div>
+      <div class="ev model"><b>Public</b><span>"How often do I water tomatoes in Region A in summer?"</span></div>
     </div>
   </div>
-  <aside class="notes"><p>The policy applies to public entities; Nama, a private company, adopts its levels as its own rule, which is the case's assumption. Read in the policy: the four levels and the examples of personally identifiable information under Restricted. Sources: NDMO Data Classification Policy (sdaia.gov.sa). In the lab, 15% of the 2,000 synthetic questions carry personal data.</p></aside>
+  <aside class="notes"><p>The policy applies to public entities; the advisory company, a private company, adopts its levels as its own rule, which is the case's assumption. Read in the policy: the four levels and the examples of personally identifiable information under Restricted. Sources: NDMO Data Classification Policy (sdaia.gov.sa). In the lab, 15% of the 2,000 synthetic questions carry personal data.</p></aside>
 </section>
 
 <section class="slide" data-label="Routing" id="routing-result" data-lo="LO1">
@@ -249,8 +249,8 @@
   <div class="kicker">Why a small model on the device at all</div>
   <h2>A small model on the device answers when the network cannot, and without a round trip</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Offline</h4><p class="small mb0">Some farm offices lose their link for hours. A hosted model then answers nothing; Hasad on the laptop still does.</p></div>
-    <div class="card c-cyan"><h4>No round trip</h4><p class="small mb0">A hosted answer waits at least one network round trip before its first token. Hasad's first token came in 14 to 45 ms.</p></div>
+    <div class="card c-teal"><h4>Offline</h4><p class="small mb0">Some farm offices lose their link for hours. A hosted model then answers nothing; the questions model on the laptop still does.</p></div>
+    <div class="card c-cyan"><h4>No round trip</h4><p class="small mb0">A hosted answer waits at least one network round trip before its first token. The questions model's first token came in 14 to 45 ms.</p></div>
     <div class="card c-coral"><h4>The price</h4><p class="small mb0">A small model knows its narrow task only. Open questions go to the hosted model when the office is online and the question is Public.</p></div>
   </div>
   <aside class="notes"><p>The rule in Lab 3.2 step 4 has two tests in order: Restricted stays on the device; offline stays on the device; only then may a Public question go out. One round trip on the field link is about 110 ms at the median and 186 ms at the 95th percentile in the trace of Day 4, before the hosted model starts its own prefill.</p></aside>
@@ -316,25 +316,25 @@
         self.i += 16
         return out
 
-quantize_static("waraqa_pre.onnx", "waraqa_int8.onnx", Reader(x_cal),
+quantize_static("classifier_pre.onnx", "classifier_int8.onnx", Reader(x_cal),
                 quant_format=QuantFormat.QDQ, per_channel=True)</code></pre>
   <aside class="notes"><p>256 training leaves, shuffled across crops. Ask: what happens if the calibration leaves were all tomato? The ranges fit tomato and clip the others.</p></aside>
 </section>
 
-<section class="slide" data-label="Waraqa int8" id="waraqa-int8" data-lo="LO5">
+<section class="slide" data-label="Classifier int8" id="classifier-int8" data-lo="LO5">
   <div class="kicker">Measured in Lab 3.3: ONNX Runtime, batch 1, four threads</div>
   <h2>The 8-bit file is a quarter of the size and slightly faster, with the same accuracy overall</h2>
   <table class="t">
     <tr><th>File</th><th class="num">MB</th><th class="num">Median ms</th><th class="num">p95 ms</th><th class="num">Accuracy</th><th class="num">Date palm</th></tr>
-    <tr><td>Waraqa 32-bit</td><td class="num">1.16</td><td class="num">4.64</td><td class="num">9.84</td><td class="num">99.1%</td><td class="num">92.7%</td></tr>
-    <tr class="hl"><td>Waraqa 8-bit</td><td class="num">0.31</td><td class="num">3.98</td><td class="num">7.86</td><td class="num">99.1%</td><td class="num">93.8%</td></tr>
+    <tr><td>Classifier 32-bit</td><td class="num">1.16</td><td class="num">4.64</td><td class="num">9.84</td><td class="num">99.1%</td><td class="num">92.7%</td></tr>
+    <tr class="hl"><td>Classifier 8-bit</td><td class="num">0.31</td><td class="num">3.98</td><td class="num">7.86</td><td class="num">99.1%</td><td class="num">93.8%</td></tr>
   </table>
   <aside class="notes"><p>Numbers from the course's run of Lab 3.3 on the 2,000 held-out leaves. The speed gain depends on the processor's integer instructions: report what you measured. Day 4 puts intervals on the accuracy differences before anyone accepts the file.</p></aside>
 </section>
 
-<section class="slide" data-label="Hasad files" id="hasad-quantised" data-lo="LO5">
+<section class="slide" data-label="Questions model files" id="lm-quantised" data-lo="LO5">
   <div class="kicker">Measured in Lab 3.3 on 200 farmer questions</div>
-  <h2>Hasad in 8 and 4 bits: smaller files, and quality checked by language variety</h2>
+  <h2>The questions model in 8 and 4 bits: smaller files, and quality checked by language variety</h2>
   <table class="t small">
     <tr><th>File</th><th class="num">MB</th><th class="num">tokens/s</th><th class="num">Right</th><th class="num">MSA</th><th class="num">Gulf</th><th class="num">Mixed</th></tr>
     <tr><td>32-bit</td><td class="num">5.08</td><td class="num">159</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
@@ -342,7 +342,7 @@ quantize_static("waraqa_pre.onnx", "waraqa_int8.onnx", Reader(x_cal),
     <tr><td>4-bit, expanded once</td><td class="num">0.86</td><td class="num">221</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
     <tr><td>4-bit, expanded per call</td><td class="num">0.86</td><td class="num">51</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
   </table>
-  <aside class="notes"><p>Linear layers in groups of 32 weights with one 16-bit scale per group; the embedding table stays in 16 bits. "Once" turns the codes back into float32 at load: same speed and memory as float32, small file. "Per call" keeps codes in memory and expands each weight when used. llama.cpp's quantisation types (Q8_0, Q4_K_M and others) are block-wise in the same spirit, with kernels that compute on the blocks. Source: llama.cpp quantize README.</p><p>In the course run the three expanded files decoded at 159, 187 and 221 tokens per second on a busy machine. They do the same float32 arithmetic, so read those gaps as noise and re-run before claiming any of them; only the per-call row is slower for a reason. Hasad answered all 200 questions right in every file, so this table shows no loss; Waraqa's date palm row is where compression bites.</p></aside>
+  <aside class="notes"><p>Linear layers in groups of 32 weights with one 16-bit scale per group; the embedding table stays in 16 bits. "Once" turns the codes back into float32 at load: same speed and memory as float32, small file. "Per call" keeps codes in memory and expands each weight when used. llama.cpp's quantisation types (Q8_0, Q4_K_M and others) are block-wise in the same spirit, with kernels that compute on the blocks. Source: llama.cpp quantize README.</p><p>In the course run the three expanded files decoded at 159, 187 and 221 tokens per second on a busy machine. They do the same float32 arithmetic, so read those gaps as noise and re-run before claiming any of them; only the per-call row is slower for a reason. The questions model answered all 200 questions right in every file, so this table shows no loss; the leaf classifier's date palm row is where compression bites.</p></aside>
 </section>
 
 <section class="slide" data-label="Where speed comes from" id="quant-speed" data-lo="LO5">
@@ -373,7 +373,7 @@ quantize_static("waraqa_pre.onnx", "waraqa_int8.onnx", Reader(x_cal),
 </section>
 
 <section class="slide lab" id="lab-3-3" data-auto="lab" data-lab="3.3">
-  <aside class="notes"><p>AI-tutor: an assistant may explain the quantisation tool's options. Usual problems: a reader that returns the same batch forever (the tool never stops); quantising without pre-processing (fewer fusions, odd results); comparing accuracy on a different subset of leaves. Hasad's quality step generates answers for every question: in quick mode it uses 60.</p></aside>
+  <aside class="notes"><p>AI-tutor: an assistant may explain the quantisation tool's options. Usual problems: a reader that returns the same batch forever (the tool never stops); quantising without pre-processing (fewer fusions, odd results); comparing accuracy on a different subset of leaves. The questions model's quality step generates answers for every question: in quick mode it uses 60.</p></aside>
 </section>
 
 <!-- ======================= SESSION 4 ======================= -->
@@ -395,23 +395,23 @@ quantize_static("waraqa_pre.onnx", "waraqa_int8.onnx", Reader(x_cal),
   <pre class="code s" data-file="Lab 3.4"><code class="language-python">scores = U.channel_scores(base)           # one tensor per convolution
 keep = [torch.sort(torch.topk(s, len(s) // 2).indices).values
         for s in scores]
-pruned = U.prune_channels(base, keep)     # a smaller Waraqa, weights copied
+pruned = U.prune_channels(base, keep)     # a smaller leaf classifier, weights copied
 U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune</code></pre>
   <aside class="notes"><p>Removing an output channel of one convolution also removes the matching input channel of the next: prune_channels handles that. L1 norm is a cheap score; others use the batch norm's scale or the effect on the loss.</p></aside>
 </section>
 
 <section class="slide" data-label="Results" id="pruning-results" data-lo="LO5">
   <div class="kicker">Measured in Lab 3.4: batch 1, PyTorch, four threads</div>
-  <h2>Pruning breaks the model until it is fine-tuned; Waraqa-S, trained small, keeps the most accuracy</h2>
+  <h2>Pruning breaks the model until it is fine-tuned; the small classifier, trained small, keeps the most accuracy</h2>
   <table class="t small">
     <tr><th>Model</th><th class="num">Parameters</th><th class="num">MB</th><th class="num">Median ms</th><th class="num">Accuracy</th></tr>
-    <tr><td>Waraqa</td><td class="num">288,746</td><td class="num">1.17</td><td class="num">12.8</td><td class="num">99.1%</td></tr>
+    <tr><td>Leaf classifier</td><td class="num">288,746</td><td class="num">1.17</td><td class="num">12.8</td><td class="num">99.1%</td></tr>
     <tr><td>Pruned, no fine-tune</td><td class="num">72,954</td><td class="num">0.31</td><td class="num">7.5</td><td class="num">8.4%</td></tr>
     <tr><td>Pruned, 250 fine-tune steps</td><td class="num">72,954</td><td class="num">0.31</td><td class="num">7.8</td><td class="num">95.6%</td></tr>
-    <tr class="hl"><td>Waraqa-S, trained small</td><td class="num">72,954</td><td class="num">0.31</td><td class="num">8.4</td><td class="num">97.9%</td></tr>
+    <tr class="hl"><td>Small classifier, trained small</td><td class="num">72,954</td><td class="num">0.31</td><td class="num">8.4</td><td class="num">97.9%</td></tr>
     <tr><td>Pruned, one epoch (supplied)</td><td class="num">72,954</td><td class="num">0.31</td><td class="num">7.7</td><td class="num">95.0%</td></tr>
   </table>
-  <aside class="notes"><p>Numbers from the course's run of Lab 3.4 in full mode. Waraqa-S was trained from scratch for the same six epochs as Waraqa; the supplied pruned model was fine-tuned for one epoch.</p><p>The timings are from the lab's last step, which times all five models in turn, six rounds of 40 calls each, so that every model meets the same machine state; timed one after the other, with a fine-tune in between, the same models disagreed by up to six times between two runs. The laptop was shared and busy, so the absolute values are about twice Lab 1.2's quiet 5.7 ms: read the ratio, about 1.6 times faster with half the channels, and read Day 4's results table for speed in ONNX Runtime on a quiet machine (pruned 0.74 ms, Waraqa-S 1.00 ms, Waraqa 1.82 ms at the median). The four small models are the same architecture, so the differences among them are noise.</p></aside>
+  <aside class="notes"><p>Numbers from the course's run of Lab 3.4 in full mode. The small classifier was trained from scratch for the same six epochs as the leaf classifier; the supplied pruned model was fine-tuned for one epoch.</p><p>The timings are from the lab's last step, which times all five models in turn, six rounds of 40 calls each, so that every model meets the same machine state; timed one after the other, with a fine-tune in between, the same models disagreed by up to six times between two runs. The laptop was shared and busy, so the absolute values are about twice Lab 1.2's quiet 5.7 ms: read the ratio, about 1.6 times faster with half the channels, and read Day 4's results table for speed in ONNX Runtime on a quiet machine (pruned 0.74 ms, the small classifier 1.00 ms, the leaf classifier 1.82 ms at the median). The four small models are the same architecture, so the differences among them are noise.</p></aside>
 </section>
 
 <section class="slide" data-label="Distillation" id="distillation-concept" data-lo="LO5">
@@ -432,7 +432,7 @@ U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune</code></
   <div class="kicker">Checkpoint</div>
   <h2>Why is the masked model not faster?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
-    <p class="lead">You set half of Waraqa's convolution weights to zero by magnitude. Accuracy barely changes and latency does not change at all. Why?</p>
+    <p class="lead">You set half of the leaf classifier's convolution weights to zero by magnitude. Accuracy barely changes and latency does not change at all. Why?</p>
     <div class="opts">
       <div class="opt" data-why="Thinks the zeros were not applied; counting them would show they were">The pruning did not take effect</div>
       <div class="opt" data-ok>The dense kernels still multiply every weight, zero or not</div>
@@ -445,7 +445,7 @@ U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune</code></
 </section>
 
 <section class="slide lab" id="lab-3-4" data-auto="lab" data-lab="3.4">
-  <aside class="notes"><p>Usual problems: keeping indices unsorted (channels shuffle, accuracy collapses); fine-tuning at the original learning rate (the pruned model forgets); comparing with Waraqa-S on a different test subset. The supplied waraqa_pruned is the fallback for anyone whose fine-tune did not finish.</p></aside>
+  <aside class="notes"><p>Usual problems: keeping indices unsorted (channels shuffle, accuracy collapses); fine-tuning at the original learning rate (the pruned model forgets); comparing with the small classifier on a different test subset. The supplied classifier_pruned is the fallback for anyone whose fine-tune did not finish.</p></aside>
 </section>
 
 <!-- ======================= CLOSING ======================= -->
@@ -463,6 +463,6 @@ U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune</code></
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-export">
   <div class="kicker">Tomorrow · Day 4</div>
   <h2>Export and benchmark</h2>
-  <p class="lead">Tomorrow you export Waraqa to a portable runtime and prove it matches, write a benchmark someone else can re-run within 10%, put intervals on the quality of every compressed variant by crop, and check the whole path from the phone to the answer against Nama's budget. Then you choose your capstone model.</p>
-  <aside class="notes"><p>Ask participants to think about the capstone model tonight: Waraqa, Hasad or their own model that runs on a laptop processor or a free notebook GPU.</p></aside>
+  <p class="lead">Tomorrow you export the leaf classifier to a portable runtime and prove it matches, write a benchmark someone else can re-run within 10%, put intervals on the quality of every compressed variant by crop, and check the whole path from the phone to the answer against the advisory company's budget. Then you choose your capstone model.</p>
+  <aside class="notes"><p>Ask participants to think about the capstone model tonight: the leaf classifier, the questions model or their own model that runs on a laptop processor or a free notebook GPU.</p></aside>
 </section>

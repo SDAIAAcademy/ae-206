@@ -73,8 +73,8 @@
     }
   ],
   "case_study": {
-    "name": "Nama Agritech",
-    "summary": "Nama Agritech is a fictional farm-advisory company whose agents run two models on old farm-office laptops: Waraqa, a leaf-disease classifier trained on 20,000 synthetic leaf images in ten disease classes and four crops, and Hasad, a small language model the course trained to answer 2,000 synthetic Arabic farmer questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English. Participants measure, profile, estimate memory, compress, export and benchmark both against the budget Nama set for its laptops; all data is synthetic and generated with a fixed seed."
+    "name": "A private farm-advisory company",
+    "summary": "A private farm-advisory company (the case organisation, fictional; the advisory company below) has agents who run two models on old farm-office laptops: a leaf-disease classifier trained on 20,000 synthetic leaf images in ten disease classes and four crops (the leaf classifier), and a small language model the course trained to answer 2,000 synthetic Arabic farmer questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English (the questions model). Participants measure, profile, estimate memory, compress, export and benchmark both against the budget the advisory company set for its laptops; all data is synthetic and generated with a fixed seed."
   },
   "format": "intensive",
   "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -149,7 +149,7 @@
           "lab": {
             "id": "1.2",
             "title": "Noise in one inference",
-            "summary": "Time one Waraqa inference 100 times, plot the distribution and show how the first calls and a busy machine change it.",
+            "summary": "Time one leaf classifier inference 100 times, plot the distribution and show how the first calls and a busy machine change it.",
             "minutes": 25,
             "href": "D1_2_timing_noise.ipynb",
             "steps": [
@@ -285,7 +285,7 @@
           "lab": {
             "id": "2.1",
             "title": "Memory at three batch sizes",
-            "summary": "Estimate, then measure, peak training memory of Waraqa for weights, activations and optimiser state at batch 16, 64 and 256.",
+            "summary": "Estimate, then measure, peak training memory of the leaf classifier for weights, activations and optimiser state at batch 16, 64 and 256.",
             "minutes": 25,
             "href": "D2_1_memory_budget.ipynb",
             "steps": [
@@ -327,7 +327,7 @@
           "lab": {
             "id": "2.2",
             "title": "Reduced precision",
-            "summary": "Train Waraqa from a warm-start checkpoint with and without bfloat16 autocast and compare time per step and validation accuracy.",
+            "summary": "Train the leaf classifier from a warm-start checkpoint with and without bfloat16 autocast and compare time per step and validation accuracy.",
             "minutes": 25,
             "href": "D2_2_mixed_precision.ipynb",
             "steps": [
@@ -370,7 +370,7 @@
           "lab": {
             "id": "2.3",
             "title": "A large batch in fixed memory",
-            "summary": "Fit an effective batch of 256 into Nama's training memory budget with gradient accumulation and activation checkpointing, and measure what each costs in time.",
+            "summary": "Fit an effective batch of 256 into the advisory company's training memory budget with gradient accumulation and activation checkpointing, and measure what each costs in time.",
             "minutes": 25,
             "href": "D2_3_accumulate_checkpoint.ipynb",
             "steps": [
@@ -412,7 +412,7 @@
           "lab": {
             "id": "2.4",
             "title": "Compile and fuse",
-            "summary": "Fold batch norm into Waraqa's convolutions by hand, compile the model where a compiler is available, and measure the first-call cost and the steady-state speed-up.",
+            "summary": "Fold batch norm into the leaf classifier's convolutions by hand, compile the model where a compiler is available, and measure the first-call cost and the steady-state speed-up.",
             "minutes": 25,
             "href": "D2_4_compile_fusion.ipynb",
             "steps": [
@@ -464,7 +464,7 @@
           "lab": {
             "id": "3.1",
             "title": "Batch size against latency",
-            "summary": "Serve Waraqa at batch sizes from 1 to 64, add the time a request waits for a fixed batch, then write a dynamic batcher's rule and choose its maximum batch and maximum wait for a quiet office and a busy regional peak.",
+            "summary": "Serve the leaf classifier at batch sizes from 1 to 64, add the time a request waits for a fixed batch, then write a dynamic batcher's rule and choose its maximum batch and maximum wait for a quiet office and a busy regional peak.",
             "minutes": 25,
             "href": "D3_1_batching.ipynb",
             "steps": [
@@ -507,8 +507,8 @@
           ],
           "lab": {
             "id": "3.2",
-            "title": "Hasad on a laptop",
-            "summary": "Measure Hasad's time to first token and decode speed at three context lengths and its answer time under three output caps, size its key-value cache, and route farmer questions to the device or a hosted model by data classification and network.",
+            "title": "The questions model on a laptop",
+            "summary": "Measure the questions model's time to first token and decode speed at three context lengths and its answer time under three output caps, size its key-value cache, and route farmer questions to the device or a hosted model by data classification and network.",
             "minutes": 25,
             "href": "D3_2_lm_inference.ipynb",
             "steps": [
@@ -545,21 +545,21 @@
           ],
           "lab": {
             "id": "3.3",
-            "title": "Quantise Waraqa and Hasad",
-            "summary": "Quantise Waraqa to 8 bits, load the supplied 8-bit and 4-bit files of Hasad, and measure size, speed and quality loss on the fixed question set.",
+            "title": "Quantise the leaf classifier and the questions model",
+            "summary": "Quantise the leaf classifier to 8 bits, load the supplied 8-bit and 4-bit files of the questions model, and measure size, speed and quality loss on the fixed question set.",
             "minutes": 25,
             "href": "D3_3_quantisation.ipynb",
             "steps": [
               {
-                "text": "Calibrate and quantise Waraqa to 8 bits",
+                "text": "Calibrate and quantise the leaf classifier to 8 bits",
                 "minutes": 6
               },
               {
-                "text": "Size, latency and accuracy of both Waraqa files",
+                "text": "Size, latency and accuracy of both leaf classifier files",
                 "minutes": 5
               },
               {
-                "text": "Load Hasad's 8-bit and 4-bit files",
+                "text": "Load the questions model's 8-bit and 4-bit files",
                 "minutes": 4
               },
               {
@@ -571,7 +571,7 @@
                 "minutes": 4
               }
             ],
-            "stretch": "Quantise Waraqa dynamically instead and compare with the static file"
+            "stretch": "Quantise the leaf classifier dynamically instead and compare with the static file"
           },
           "summary": "Quantisation formats, scales and calibration, for a classifier and a language model"
         },
@@ -588,7 +588,7 @@
           "lab": {
             "id": "3.4",
             "title": "Prune or shrink",
-            "summary": "Prune half of Waraqa's channels, fine-tune briefly and compare with Waraqa-S, the smaller architecture trained from scratch.",
+            "summary": "Prune half of the leaf classifier's channels, fine-tune briefly and compare with the small classifier, the smaller architecture trained from scratch.",
             "minutes": 25,
             "href": "D3_4_pruning.ipynb",
             "steps": [
@@ -605,7 +605,7 @@
                 "minutes": 6
               },
               {
-                "text": "Compare with Waraqa-S",
+                "text": "Compare with the small classifier",
                 "minutes": 5
               },
               {
@@ -639,7 +639,7 @@
           "lab": {
             "id": "4.1",
             "title": "Export and check parity",
-            "summary": "Export Waraqa to ONNX, find why the supplied export does not match, run it in ONNX Runtime and check that outputs agree within tolerance.",
+            "summary": "Export the leaf classifier to ONNX, find why the supplied export does not match, run it in ONNX Runtime and check that outputs agree within tolerance.",
             "minutes": 25,
             "href": "D4_1_export_parity.ipynb",
             "steps": [
@@ -681,7 +681,7 @@
           "lab": {
             "id": "4.2",
             "title": "A benchmark you can trust",
-            "summary": "Write a benchmark of two Waraqa variants with warm-up, repetitions and a fixed input mix, report percentiles with intervals, and re-run it.",
+            "summary": "Write a benchmark of two leaf classifier variants with warm-up, repetitions and a fixed input mix, report percentiles with intervals, and re-run it.",
             "minutes": 25,
             "href": "D4_2_benchmark.ipynb",
             "steps": [
@@ -724,7 +724,7 @@
           "lab": {
             "id": "4.3",
             "title": "Quality by crop type",
-            "summary": "Evaluate each compressed Waraqa on the held-out set against the original with a paired comparison, overall and by crop type.",
+            "summary": "Evaluate each compressed leaf classifier on the held-out set against the original with a paired comparison, overall and by crop type.",
             "minutes": 25,
             "href": "D4_3_quality_by_crop.ipynb",
             "steps": [

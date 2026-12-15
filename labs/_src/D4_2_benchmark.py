@@ -7,7 +7,7 @@
 #
 # Day 4 · Session 2 (A benchmark you can trust) · 25 min.
 #
-# The head of advisory products will choose between the 32-bit and the 8-bit Waraqa from your
+# The head of advisory products will choose between the 32-bit and the 8-bit leaf classifier from your
 # numbers, and the field support lead will re-run your benchmark on a farm-office laptop. So the benchmark must control what it
 # can (warm-up, repetitions, the inputs, the batch, the threads), report what it cannot (the
 # machine and its load), give intervals instead of single numbers, and give the same answer when
@@ -42,9 +42,9 @@ sys.path.insert(0, os.getcwd())
 import json
 import time
 import numpy as np
-import nama as U
+import advisory as U
 
-VARIANTS = {"Waraqa 32-bit": U.MODELS / "waraqa.onnx", "Waraqa 8-bit": U.MODELS / "waraqa_int8.onnx"}
+VARIANTS = {"Classifier 32-bit": U.MODELS / "classifier.onnx", "Classifier 8-bit": U.MODELS / "classifier_int8.onnx"}
 x_test, y_test, crop_test = U.leaves("test", U.pick(2000, 600))
 REPS, WARMUP = U.pick(300, 100), U.pick(30, 10)
 print(f"mode {U.MODE}: {REPS} timed calls after {WARMUP} warm-up calls, batch 1, {U.THREADS} threads")
@@ -91,7 +91,7 @@ except NotImplementedError:
 # %% [markdown]
 # ## 2 · A fixed input mix
 #
-# A benchmark on one leaf measures one leaf. Nama's leaves come in four crops in known shares;
+# A benchmark on one leaf measures one leaf. The leaves of the advisory company (the case organisation, a private farm-advisory company) come in four crops in known shares;
 # the input mix is 40 held-out leaves with the crops in those shares, saved to a file so that
 # the field support lead's run uses the same ones.
 #
@@ -212,13 +212,13 @@ U.save_reference("d4_2_rerun", {"second": second, "gap": gap})
 # **Look at** what to do when a re-run lands outside 10%: check the machine's load at start
 # (`bench.py` records it), the power mode (a laptop on battery slows down), the threads, and
 # whether the inputs were the same file. The course's command-line version of this benchmark is
-# `bench.py`: `uv run bench.py data/models/waraqa_int8.onnx --inputs artifacts/mix.npy --out artifacts/b.json`.
+# `bench.py`: `uv run bench.py data/models/classifier_int8.onnx --inputs artifacts/mix.npy --out artifacts/b.json`.
 
 # %% [markdown]
 # ## ✱ Stretch · hyperfine
 #
 # `hyperfine` (a command-line benchmark tool) times whole commands with warm-up runs and
-# reports a mean and spread. Time `uv run bench.py data/models/waraqa.onnx --reps 50` with
+# reports a mean and spread. Time `uv run bench.py data/models/classifier.onnx --reps 50` with
 # `hyperfine --warmup 2 "<command>"`. What does it measure that `bench.py` does not (process
 # start, imports, opening the session), and when is that the right number?
 

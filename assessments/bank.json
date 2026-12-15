@@ -832,7 +832,7 @@
       "level": "apply",
       "pool": "practice",
       "weight": 1,
-      "slide": "nama-budget"
+      "slide": "case-budget"
     },
     {
       "id": "q-lo1-two-layers",
@@ -897,7 +897,7 @@
     {
       "id": "q-lo2-nightly-retrain",
       "type": "single",
-      "prompt": "The agritech company retrains a pest-image model every night on one workstation. The head of the agronomy team needs the run to finish within 6 hours, before the field app syncs in the morning. The run takes 50,000 steps. Phase timers give the median step:\nData loading: 180 ms;\nCopy to the graphics processor: 20 ms;\nForward pass: 90 ms;\nBackward pass: 170 ms;\nOptimiser: 40 ms.\nTwo changes are proposed. A faster graphics processor would halve the forward and backward passes and costs SAR 18,000. Four data-loader workers cut loading to 30 ms per step in a trial and cost nothing; the workstation has eight idle cores. The company approves spending only when a free change cannot meet the deadline. Which plan should the team follow?",
+      "prompt": "The advisory company retrains a pest-image model every night on one workstation. The head of the agronomy team needs the run to finish within 6 hours, before the field app syncs in the morning. The run takes 50,000 steps. Phase timers give the median step:\nData loading: 180 ms;\nCopy to the graphics processor: 20 ms;\nForward pass: 90 ms;\nBackward pass: 170 ms;\nOptimiser: 40 ms.\nTwo changes are proposed. A faster graphics processor would halve the forward and backward passes and costs SAR 18,000. Four data-loader workers cut loading to 30 ms per step in a trial and cost nothing; the workstation has eight idle cores. The company approves spending only when a free change cannot meet the deadline. Which plan should the team follow?",
       "options": [
         "Buy the faster graphics processor, since forward and backward are the model's own work and 52% of the step",
         "Add the four loader workers, since the step falls to 350 ms and the run to about 4.9 hours",
@@ -1168,7 +1168,7 @@
     {
       "id": "q-lo7-device-or-hosted",
       "type": "single",
-      "prompt": "The agritech company adds a question box to its farm-office app. Farmers ask about their own farms and about general practice. 15% of questions contain farm records that the company classifies as Restricted under the national data classification policy, and these must not leave the laptop. Farm offices are offline 25% of the time, at random. A small language model on each laptop answers in about 1 s. A hosted model answers general questions better but needs the network. The head of advisory products wants every question answered at once, online or not, and the hosted model used wherever it is allowed. Which routing rule meets these needs, and what share of questions will the laptop answer?",
+      "prompt": "The advisory company adds a question box to its farm-office app. Farmers ask about their own farms and about general practice. 15% of questions contain farm records that the company classifies as Restricted under the national data classification policy, and these must not leave the laptop. Farm offices are offline 25% of the time, at random. A small language model on each laptop answers in about 1 s. A hosted model answers general questions better but needs the network. The head of advisory products wants every question answered at once, online or not, and the hosted model used wherever it is allowed. Which routing rule meets these needs, and what share of questions will the laptop answer?",
       "options": [
         "Send every question to the hosted model, so the laptop answers none and every answer has the best quality",
         "Answer Restricted questions and every question asked offline on the laptop, which is about 36% of questions",
@@ -1198,7 +1198,7 @@
     {
       "id": "q-lo3-cache-conversations",
       "type": "single",
-      "prompt": "The agritech company wants a language model on each farm-office laptop for the advisory agents in that office. The model has 16 layers and 8 key-value heads of 64 numbers each, and stores its key-value cache in 16 bits. Its weights take 1.2 GB. Each laptop has 8 GB of memory; the operating system and other programs use 5 GB. A conversation may grow to 4,096 tokens of context, but the agents' conversations rarely pass 1,500 tokens. The head of the largest office wants 20 agents to use one laptop at the same time. How many full-length conversations fit, and what change would let 20 agents work at once?",
+      "prompt": "The advisory company wants a language model on each farm-office laptop for the advisory agents in that office. The model has 16 layers and 8 key-value heads of 64 numbers each, and stores its key-value cache in 16 bits. Its weights take 1.2 GB. Each laptop has 8 GB of memory; the operating system and other programs use 5 GB. A conversation may grow to 4,096 tokens of context, but the agents' conversations rarely pass 1,500 tokens. The head of the largest office wants 20 agents to use one laptop at the same time. How many full-length conversations fit, and what change would let 20 agents work at once?",
       "options": [
         "About 54 conversations fit, since each one needs about 33 MB, so no change is needed for 20 agents",
         "About 1 conversation fits, since each one needs about 1.2 GB like the weights, so a larger laptop is needed",

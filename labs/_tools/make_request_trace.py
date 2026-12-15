@@ -3,7 +3,7 @@
     cd labs && uv run python _tools/make_request_trace.py
 
 400 synthetic requests of one day: an agent photographs a leaf, the field app sends it to the
-farm-office laptop, Waraqa answers, the laptop writes the record and syncs an audit copy to
+farm-office laptop, the leaf classifier answers, the laptop writes the record and syncs an audit copy to
 head office, then replies. Every value is drawn from a fixed seed (206, 4400); the photo sizes
 are the real PNG bytes of held-out leaves 18,000 to 18,399 drawn at 224 pixels, the size the
 field app sends today. Stage times in milliseconds; the link speed in kilobits per second.
@@ -32,7 +32,7 @@ link_kbps = np.clip(lognormal(1600, 0.55, N), 250, 12000)   # the phone's uplink
 rtt_ms = lognormal(110, 0.35, N)                              # one network round trip
 phone_ms = lognormal(70, 0.20, N)                             # camera photo scaled to 224 px and encoded on the phone
 decode_ms = lognormal(9.3, 0.15, N)                           # laptop: decode the 224-px PNG and resize to 64
-model_ms = lognormal(1.2, 0.20, N)                            # Waraqa 8-bit in ONNX Runtime, batch 1
+model_ms = lognormal(1.2, 0.20, N)                            # Classifier 8-bit in ONNX Runtime, batch 1
 record_ms = lognormal(5.0, 0.40, N)                           # the farm record in the office database
 audit_ms = lognormal(280, 0.60, N)                            # synchronous audit copy to head office
 

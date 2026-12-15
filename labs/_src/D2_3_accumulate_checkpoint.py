@@ -43,7 +43,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint_sequential
-import nama as U
+import advisory as U
 
 BUDGET_MB = 400
 BATCH = 256
@@ -67,7 +67,7 @@ print(f"mode {U.MODE}: budget {BUDGET_MB} MB, effective batch {BATCH}")
 # ## 1 · Batch 256 against the budget
 
 # %%
-model = U.load_model("waraqa").train()
+model = U.load_model("classifier").train()
 opt = torch.optim.AdamW(model.parameters(), lr=1e-4)
 
 
@@ -124,7 +124,7 @@ measure("accumulation, 4 x 64", accum_step, model)
 # evaluation mode batch norm uses its stored statistics and the two must agree to rounding.
 
 # %%
-ref = U.load_model("waraqa").eval()
+ref = U.load_model("classifier").eval()
 F.cross_entropy(ref(xb), yb).backward()
 g_full = [p.grad.clone() for p in ref.parameters()]
 ref.zero_grad(set_to_none=True)
@@ -155,9 +155,9 @@ print(f"largest relative difference, training mode (batch norm per micro-batch):
 # Keep only the activations at a few boundaries during the forward pass and recompute the rest,
 # segment by segment, during the backward pass. It trades compute for memory.
 #
-# ✏️ **Exercise** · Return Waraqa's logits computed with `checkpoint_sequential` over
+# ✏️ **Exercise** · Return the leaf classifier's logits computed with `checkpoint_sequential` over
 # `model.features` in `segments` segments (`use_reentrant=False`), followed by the global
-# average and the head, as in `Waraqa.forward`.
+# average and the head, as in `LeafClassifier.forward`.
 
 # %%
 def forward_checkpointed(model, xs, segments):

@@ -3,22 +3,22 @@
 # dependencies = ["numpy>=2.0", "matplotlib>=3.9", "psutil>=6.0", "torch>=2.6", "pillow>=11.0", "onnx>=1.17", "onnxruntime>=1.21"]
 # ///
 # %% [markdown]
-# # Lab 3.3 · Quantise Waraqa and Hasad
+# # Lab 3.3 · Quantise the leaf classifier and the questions model
 #
 # Day 3 · Session 3 (Quantisation) · 25 min.
 #
-# Nama's budget allows a Waraqa file of at most 1 MB; the 32-bit file is larger. You quantise
-# Waraqa to 8-bit integers with a calibration set, then load the supplied 8-bit and 4-bit files
-# of Hasad. For each you measure size, speed and quality, and for Hasad quality by language
+# The budget of the advisory company (the case organisation, a private farm-advisory company) allows a leaf classifier file of at most 1 MB; the 32-bit file is larger. You quantise
+# the leaf classifier to 8-bit integers with a calibration set, then load the supplied 8-bit and 4-bit files
+# of the questions model. For each you measure size, speed and quality, and for the questions model quality by language
 # variety: a compressed model can lose more on one kind of question than on another.
 #
 # **Tasks**
-# - [ ] Calibrate and quantise Waraqa to 8 bits · 6 min
-# - [ ] Size, latency and accuracy of both Waraqa files · 5 min
-# - [ ] Load Hasad's 8-bit and 4-bit files · 4 min
+# - [ ] Calibrate and quantise the leaf classifier to 8 bits · 6 min
+# - [ ] Size, latency and accuracy of both leaf classifier files · 5 min
+# - [ ] Load the questions model's 8-bit and 4-bit files · 4 min
 # - [ ] Size, speed and right answers by language variety · 6 min
 # - [ ] One comparison table · 4 min
-# - [ ] ✱ Stretch · Quantise Waraqa dynamically instead and compare with the static file
+# - [ ] ✱ Stretch · Quantise the leaf classifier dynamically instead and compare with the static file
 #
 # AI policy for this lab: AI-tutor. An assistant may explain the quantisation tool's options and
 # its errors; the comparison and its reading are yours.
@@ -44,12 +44,12 @@ import numpy as np
 import torch
 from onnxruntime.quantization import (CalibrationDataReader, QuantFormat, QuantType,
                                       quant_pre_process, quantize_static)
-import nama as U
+import advisory as U
 
 OUT = U.ARTIFACTS / "d3_3"
 OUT.mkdir(parents=True, exist_ok=True)
-fp32_path = OUT / "waraqa_fp32.onnx"
-shutil.copy(U.MODELS / "waraqa.onnx", fp32_path)          # the supplied 32-bit export
+fp32_path = OUT / "classifier_fp32.onnx"
+shutil.copy(U.MODELS / "classifier.onnx", fp32_path)          # the supplied 32-bit export
 x_test, y_test, crop_test = U.leaves("test", U.pick(2000, 600))
 x_cal, _, _ = U.leaves("train", 256)
 qs = U.question_set(U.pick(200, 60))
@@ -58,7 +58,7 @@ table = []
 print(f"mode {U.MODE}: {len(x_test)} held-out leaves, {len(qs)} questions")
 
 # %% [markdown]
-# ## 1 · Calibrate and quantise Waraqa to 8 bits
+# ## 1 · Calibrate and quantise the leaf classifier to 8 bits
 #
 # Static quantisation stores weights **and** activations as 8-bit integers, each tensor with a
 # scale (and a zero point) that maps integers back to real values. Weights have known ranges;
@@ -98,20 +98,20 @@ try:
 except NotImplementedError:
     Reader = _Reader
 
-pre_path, int8_path = OUT / "waraqa_pre.onnx", OUT / "waraqa_int8.onnx"
+pre_path, int8_path = OUT / "classifier_pre.onnx", OUT / "classifier_int8.onnx"
 quant_pre_process(str(fp32_path), str(pre_path))
 quantize_static(str(pre_path), str(int8_path), Reader(x_cal), quant_format=QuantFormat.QDQ, per_channel=True,
                 activation_type=QuantType.QUInt8, weight_type=QuantType.QInt8)
 print(f"32-bit {U.file_mb(fp32_path):.3f} MB  ->  8-bit {U.file_mb(int8_path):.3f} MB")
 
 # %% [markdown]
-# ## 2 · Size, latency and accuracy of both Waraqa files
+# ## 2 · Size, latency and accuracy of both leaf classifier files
 #
 # The budget is per leaf in the office: batch 1, 95th percentile. Accuracy is measured again
 # after every change, on the same held-out leaves.
 
 # %%
-def waraqa_row(name, path):
+def classifier_row(name, path):
     sess = U.onnx_session(path)
     leaf = U.to_input(x_test[:1]).numpy()
     s = U.summarise(U.time_ms(lambda: sess.run(None, {"image": leaf}), n=N, warmup=10))
@@ -123,8 +123,8 @@ def waraqa_row(name, path):
     return row
 
 
-for name, path in (("Waraqa 32-bit", fp32_path), ("Waraqa 8-bit", int8_path)):
-    r = waraqa_row(name, path)
+for name, path in (("Classifier 32-bit", fp32_path), ("Classifier 8-bit", int8_path)):
+    r = classifier_row(name, path)
     print(f"{name:14s} {r['file_mb']:6.3f} MB   median {r['median_ms']:5.2f} ms   p95 {r['p95_ms']:5.2f} ms   accuracy {r['quality']:.3f}")
     print("   by crop:", {k: round(v, 3) for k, v in r["by_group"].items()})
 
@@ -136,27 +136,27 @@ for name, path in (("Waraqa 32-bit", fp32_path), ("Waraqa 8-bit", int8_path)):
 # before anyone accepts or rejects a file.
 
 # %% [markdown]
-# ## 3 · Load Hasad's 8-bit and 4-bit files
+# ## 3 · Load the questions model's 8-bit and 4-bit files
 #
-# The course quantised Hasad's linear layers in groups of 32 weights that share one 16-bit
+# The course quantised the questions model's linear layers in groups of 32 weights that share one 16-bit
 # scale: 8-bit codes in one file, 4-bit codes (two per byte) in the other. The embedding table
 # stays in 16 bits. Runtimes for small language models use the same idea of block-wise scales.
-# `U.load_hasad(bits, mode)` can turn the codes back into float32 **once** at load, or keep them
+# `U.load_lm(bits, mode)` can turn the codes back into float32 **once** at load, or keep them
 # in memory and expand each weight **per call**.
 
 # %%
 for bits in (32, 8, 4):
-    print(f"hasad_{bits}.pt: {U.file_mb(U.MODELS / f'hasad_{bits}.pt'):.2f} MB")
+    print(f"lm_{bits}.pt: {U.file_mb(U.MODELS / f'lm_{bits}.pt'):.2f} MB")
 
 # %% [markdown]
 # ## 4 · Size, speed and right answers by language variety
 #
-# ✏️ **Exercise** · For a loaded Hasad, return `(share right, {variety: share right},
+# ✏️ **Exercise** · For a loaded questions model, return `(share right, {variety: share right},
 # median decode tokens per second)` over the question set `qs`. A question is right when
 # `U.grade(answer, q["key"])` is true.
 
 # %%
-def hasad_quality(model):
+def lm_quality(model):
     # BEGIN SOLUTION
     ok, var, speed = [], {}, []
     for q in qs:
@@ -169,7 +169,7 @@ def hasad_quality(model):
     # END SOLUTION
 
 # %%
-def _hasad_quality(model):
+def _lm_quality(model):
     ok, var, speed = [], {}, []
     for q in qs:
         r = model.generate(U.prompt_for(q["question"]))
@@ -180,14 +180,14 @@ def _hasad_quality(model):
     return float(np.mean(ok)), {k: float(np.mean(v)) for k, v in var.items()}, float(np.median(speed))
 
 for bits, mode in ((32, "once"), (8, "once"), (4, "once"), (4, "per_call")):
-    m = U.load_hasad(bits, mode)
+    m = U.load_lm(bits, mode)
     m.generate(U.prompt_for(qs[0]["question"]))
     try:
-        acc, by_var, tps = hasad_quality(m)
+        acc, by_var, tps = lm_quality(m)
     except NotImplementedError:
-        acc, by_var, tps = _hasad_quality(m)
-    name = f"Hasad {bits}-bit" + (" (per call)" if mode == "per_call" else "")
-    table.append({"model": name, "file_mb": U.file_mb(U.MODELS / f"hasad_{bits}.pt"), "decode_tok_s": tps,
+        acc, by_var, tps = _lm_quality(m)
+    name = f"Questions model {bits}-bit" + (" (per call)" if mode == "per_call" else "")
+    table.append({"model": name, "file_mb": U.file_mb(U.MODELS / f"lm_{bits}.pt"), "decode_tok_s": tps,
                   "quality": acc, "by_group": by_var})
     print(f"{name:24s} right {acc:.3f}   {tps:5.0f} tokens/s   by variety {({k: round(v, 3) for k, v in by_var.items()})}")
 
@@ -213,7 +213,7 @@ U.save_reference("d3_3_quant", table)
 # ## ✱ Stretch · Dynamic quantisation
 #
 # `onnxruntime.quantization.quantize_dynamic` quantises weights ahead of time and computes each
-# activation's scale at run time: no calibration set. Quantise `waraqa_pre.onnx` dynamically
+# activation's scale at run time: no calibration set. Quantise `classifier_pre.onnx` dynamically
 # and compare size, latency and accuracy with the static file. Which convolutions does the
 # dynamic path cover on this runtime?
 

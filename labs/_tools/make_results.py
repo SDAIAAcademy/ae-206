@@ -1,4 +1,4 @@
-"""Measure every Waraqa variant on this machine and write data/supplied/results_table.csv,
+"""Measure every leaf classifier variant on this machine and write data/supplied/results_table.csv,
 the table Lab 4.4 starts from (run once by the course author, on a quiet machine).
 
     cd labs && uv run python _tools/make_results.py
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import torch
 
-import nama as U
+import advisory as U
 
 torch.set_num_threads(4)
 x, y, crop = U.leaves("test")
@@ -52,9 +52,9 @@ for i in range(100):
 """
 SERVE_TORCH = """
 import torch
-import nama as U
+import advisory as U
 torch.set_num_threads(4)
-m = U.load_model("waraqa")
+m = U.load_model("classifier")
 with torch.no_grad():
     for i in range(100):
         m(torch.from_numpy(mix[i % 40][None]))
@@ -91,17 +91,17 @@ def onnx_row(name, file):
 
 
 def torch_row():
-    path = U.MODELS / "waraqa.pt"
+    path = U.MODELS / "classifier.pt"
     peak = serving_peak_mb(SERVE_TORCH)
-    m = U.load_model("waraqa")
+    m = U.load_model("classifier")
     with torch.no_grad():
         med, p95, p95hi = timing(lambda a: m(torch.from_numpy(a)))
-    return {"variant": "Waraqa 32-bit", "runtime": "PyTorch eager", "file_mb": U.file_mb(path), "median_ms": med,
+    return {"variant": "Classifier 32-bit", "runtime": "PyTorch eager", "file_mb": U.file_mb(path), "median_ms": med,
             "p95_ms": p95, "p95_ci_high": p95hi, "peak_mb": peak, "right": U.predict(m, x) == y}
 
 
-rows = [torch_row(), onnx_row("Waraqa 32-bit", "waraqa.onnx"), onnx_row("Waraqa 8-bit", "waraqa_int8.onnx"),
-        onnx_row("Waraqa pruned", "waraqa_pruned.onnx"), onnx_row("Waraqa-S", "waraqa_s.onnx")]
+rows = [torch_row(), onnx_row("Classifier 32-bit", "classifier.onnx"), onnx_row("Classifier 8-bit", "classifier_int8.onnx"),
+        onnx_row("Classifier pruned", "classifier_pruned.onnx"), onnx_row("Small classifier", "classifier_s.onnx")]
 orig = rows[0]["right"]
 mach = U.machine()
 machine = f"{mach['cpu']}, {mach['threads_used']} threads, {mach['os'].split('-')[0]}"

@@ -7,7 +7,7 @@
 #
 # Day 2 · Session 1 (Where memory goes) · 25 min.
 #
-# The machine learning engineer wants to train Waraqa at batch 256 on a farm-office laptop "because larger batches are
+# The machine learning engineer wants to train the leaf classifier at batch 256 on a farm-office laptop "because larger batches are
 # faster". Before anyone tries, you estimate what a training step holds in memory (weights,
 # gradients, optimiser state and activations), then measure the peak at batch 16, 64 and 256
 # and explain every difference.
@@ -43,12 +43,12 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import nama as U
+import advisory as U
 
-model = U.load_model("waraqa").train()     # the supplied checkpoint
+model = U.load_model("classifier").train()     # the supplied checkpoint
 P = U.n_params(model)
 BATCHES = (16, 64, 256)
-print(f"mode {U.MODE}: Waraqa has {P:,} parameters")
+print(f"mode {U.MODE}: the leaf classifier has {P:,} parameters")
 
 # %% [markdown]
 # ## 1 · Count weights, gradients and optimiser state
@@ -84,7 +84,7 @@ print({k: f"{v / 1e6:.2f} MB" for k, v in static.items()}, f"total {sum(static.v
 # %% [markdown]
 # ## 2 · Estimate activations by hand
 #
-# The backward pass needs what the forward pass computed. Each convolution block of Waraqa
+# The backward pass needs what the forward pass computed. Each convolution block of the leaf classifier
 # (convolution, batch norm, ReLU) keeps about **two tensors the size of its output**: the batch
 # norm's input and the ReLU's output (the next convolution reuses that as its input). Below are
 # the output shapes of the six convolutions for one leaf.

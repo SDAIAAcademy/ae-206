@@ -2,7 +2,7 @@
 
     cd labs && uv run python _tools/fp16_underflow.py
 
-One backward pass of the finished Hasad model on 32 farmer questions (loss on the answer only,
+One backward pass of the finished questions model on 32 farmer questions (loss on the answer only,
 as in its training), run three ways on the same batch:
     float32                      the reference gradients
     float16 autocast, scale S    the loss multiplied by S before backward, the gradients
@@ -25,7 +25,7 @@ import torch.nn.functional as F
 
 LABS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LABS))
-import nama as U  # noqa: E402
+import advisory as U  # noqa: E402
 
 SCALES = [1, 2 ** 8, 2 ** 16, 2 ** 24, 2 ** 32]
 GROUPS = ["embeddings", "attention", "feed-forward", "norms"]
@@ -58,7 +58,7 @@ def batch(model, n: int = 32, seed: int = 206):
 
 def gradients(dtype, scale: float) -> tuple[float, dict]:
     """Loss and per-parameter gradients (divided back by the scale) of one backward pass."""
-    model = U.load_hasad(32)
+    model = U.load_lm(32)
     X, Y = batch(model)
     model.train()
     ctx = torch.autocast("cpu", dtype=dtype) if dtype else U._null()
@@ -72,7 +72,7 @@ def gradients(dtype, scale: float) -> tuple[float, dict]:
 def main():
     loss32, g32 = gradients(None, 1)
     ref = torch.cat(list(g32.values()))
-    out = {"model": "hasad_32", "questions": 32, "loss_float32": loss32, "runs": []}
+    out = {"model": "lm_32", "questions": 32, "loss_float32": loss32, "runs": []}
     for s in SCALES:
         loss16, g16 = gradients(torch.float16, s)
         groups = {k: {"entries": 0, "lost": 0} for k in GROUPS}
@@ -89,7 +89,7 @@ def main():
         entries = sum(G["entries"] for G in groups.values())
         out["runs"].append({"scale": s, "loss_float16": loss16, "lost": lost, "entries": entries,
                             "inf_or_nan": bad, "relative_error": rel, "groups": groups})
-    print(f"Hasad, one backward pass on 32 questions: loss float32 {loss32:.6f}")
+    print(f"The questions model, one backward pass on 32 questions: loss float32 {loss32:.6f}")
     print(f"{'scale':>12s} {'loss fp16':>10s} {'lost %':>7s} {'inf/NaN':>8s} {'rel err %':>9s}  "
           + "  ".join(f"{k} lost %" for k in GROUPS))
     for r in out["runs"]:

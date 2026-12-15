@@ -4,10 +4,10 @@
 # ///
 """The course's timing script: benchmark one ONNX model on this machine and write a JSON report.
 
-    uv run bench.py data/models/waraqa.onnx --inputs artifacts/mix.npy --batch 1 --reps 300
+    uv run bench.py data/models/classifier.onnx --inputs artifacts/mix.npy --batch 1 --reps 300
     uv run bench.py <model.onnx> --label "my variant" --out artifacts/bench_mine.json
 
-The input mix is a float32 .npy array whose first axis is the items (for Waraqa: N x 3 x 64 x
+The input mix is a float32 .npy array whose first axis is the items (for the leaf classifier: N x 3 x 64 x
 64, already preprocessed); the script cycles through it in a fixed order so that every run sees
 the same inputs. Without --inputs it uses random normal data of the model's input shape and says
 so in the report. It warms up, times each call with a monotonic clock, and reports the median,

@@ -7,7 +7,7 @@
 #
 # Day 1 · Session 2 (Timers, profilers and noise) · 25 min.
 #
-# The field support lead, who looks after Nama's farm-office laptops, says Waraqa "takes 5 ms".
+# The field support lead, who looks after the farm-office laptops of the advisory company (the case organisation, a private farm-advisory company), says the leaf classifier "takes 5 ms".
 # The head of advisory products, who sets the budget, asks: always? You time one inference 100 times,
 # look at the whole distribution, and show how the first calls and a busy machine change it.
 #
@@ -42,13 +42,13 @@ import time
 import numpy as np
 import torch
 import matplotlib.pyplot as plt
-import nama as U
+import advisory as U
 
-model = U.load_model("waraqa")                 # the supplied checkpoint
+model = U.load_model("classifier")                 # the supplied checkpoint
 x_test, y_test, crop_test = U.leaves("test", U.pick(2000, 600))
 leaf = U.to_input(x_test[:1])                   # one leaf, as the field app sends it
 N = 100
-print(f"mode {U.MODE}, {U.THREADS} threads, Waraqa with {U.n_params(model):,} parameters")
+print(f"mode {U.MODE}, {U.THREADS} threads, the leaf classifier with {U.n_params(model):,} parameters")
 
 # %% [markdown]
 # ## 1 · Time one inference 100 times
@@ -128,7 +128,7 @@ plt.show()
 # one-time work: memory allocation, choosing kernels, filling caches.
 
 # %%
-fresh = U.load_model("waraqa")
+fresh = U.load_model("classifier")
 fresh_leaf = U.to_input(x_test[1:2])
 
 

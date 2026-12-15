@@ -1,6 +1,6 @@
 <!-- ======================= OPENING ======================= -->
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Open with yesterday's lesson in one line: the step is only as fast as its largest phase. Once the pipeline is fixed the step is compute-bound, and the next limits are memory and arithmetic. Today trains Waraqa four ways and measures each.</p></aside>
+  <aside class="notes"><p>Open with yesterday's lesson in one line: the step is only as fast as its largest phase. Once the pipeline is fixed the step is compute-bound, and the next limits are memory and arithmetic. Today trains the leaf classifier four ways and measures each.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -34,7 +34,7 @@
     <div class="card c-coral"><h4>Activations</h4><p class="small mb0">What the forward pass keeps for the backward pass: grows with batch and image size.</p></div>
   </div>
   <div class="callout tip mt"><b>Rule of thumb.</b> 16 bytes per parameter before any activation, for float32 and AdamW.</div>
-  <aside class="notes"><p>Work the rule on a 1-billion-parameter model: 16 GB before activations. For Waraqa (about 290,000 parameters) it is under 5 MB. Ask: so where does Waraqa's memory go? The answer is the next slide.</p></aside>
+  <aside class="notes"><p>Work the rule on a 1-billion-parameter model: 16 GB before activations. For the leaf classifier (about 290,000 parameters) it is under 5 MB. Ask: so where does the leaf classifier's memory go? The answer is the next slide.</p></aside>
 </section>
 
 <section class="slide" data-label="Activations" id="activation-estimate" data-lo="LO3">
@@ -52,7 +52,7 @@
 </section>
 
 <section class="slide" data-label="Measured" id="memory-measured" data-lo="LO3">
-  <div class="kicker">Measured in Lab 2.1: one AdamW step of Waraqa</div>
+  <div class="kicker">Measured in Lab 2.1: one AdamW step of the leaf classifier</div>
   <h2>Activations dominate, and grow in proportion to the batch</h2>
   <table class="t">
     <tr><th>Batch</th><th class="num">Estimate MB</th><th class="num">Saved activations MB</th><th class="num">Measured peak MB</th></tr>
@@ -81,7 +81,7 @@
   <h2>For a language model, the fixed part is the problem before any batch</h2>
   <table class="t small">
     <tr><th>Model</th><th class="num">Weights, float32</th><th class="num">+ gradients + AdamW</th></tr>
-    <tr><td>Waraqa, 0.29 M parameters</td><td class="num">1.2 MB</td><td class="num">4.6 MB</td></tr>
+    <tr><td>Leaf classifier, 0.29 M parameters</td><td class="num">1.2 MB</td><td class="num">4.6 MB</td></tr>
     <tr><td>A 1 B parameter model</td><td class="num">4 GB</td><td class="num">16 GB</td></tr>
     <tr><td>A 7 B parameter model</td><td class="num">28 GB</td><td class="num">112 GB</td></tr>
   </table>
@@ -93,7 +93,7 @@
   <div class="kicker">Checkpoint</div>
   <h2>What happens at batch 512?</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">Waraqa's step peaks at 1,000 MB at batch 256, of which about 10 MB is weights, gradients and optimiser state. Predict the peak at batch 512.</p>
+    <p class="lead">The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 10 MB is weights, gradients and optimiser state. Predict the peak at batch 512.</p>
     <div class="opts">
       <div class="opt" data-why="Thinks the fixed part dominates; here it is 1% of the total">About 1,010 MB: only the batch's input grows</div>
       <div class="opt" data-why="Doubles twice, as if memory grew with the square of the batch">About 4,000 MB: memory grows with the square of the batch</div>
@@ -144,24 +144,24 @@ opt.step()                           # float32 master weights</code></pre>
 </section>
 
 <section class="slide" data-label="Underflow" id="fp16-underflow-signs" data-lo="LO4">
-  <div class="kicker">Measured: Hasad, one backward pass on 32 questions it already answers well</div>
-  <h2>float16 lost 2.9% of Hasad's gradients without a single error</h2>
+  <div class="kicker">Measured: the questions model, one backward pass on 32 questions it already answers well</div>
+  <h2>float16 lost 3.5% of the questions model's gradients without a single error</h2>
   <div class="cols cols-2">
     <table class="t small">
       <tr><th>Layer group</th><th class="num">Entries</th><th class="num">Zero in float16 only</th></tr>
-      <tr class="hl"><td>Embeddings</td><td class="num">26,496</td><td class="num">9.70%</td></tr>
-      <tr><td>Feed-forward</td><td class="num">790,272</td><td class="num">3.26%</td></tr>
-      <tr><td>Attention</td><td class="num">396,288</td><td class="num">1.83%</td></tr>
-      <tr><td>Norms</td><td class="num">3,328</td><td class="num">0.24%</td></tr>
-      <tr><td><b>All</b></td><td class="num">1,216,384</td><td class="num"><b>2.92%</b></td></tr>
+      <tr class="hl"><td>Embeddings</td><td class="num">27,008</td><td class="num">10.94%</td></tr>
+      <tr><td>Feed-forward</td><td class="num">790,272</td><td class="num">4.04%</td></tr>
+      <tr><td>Attention</td><td class="num">396,288</td><td class="num">2.05%</td></tr>
+      <tr><td>Norms</td><td class="num">3,328</td><td class="num">0.21%</td></tr>
+      <tr><td><b>All</b></td><td class="num">1,216,896</td><td class="num"><b>3.53%</b></td></tr>
     </table>
     <ul class="bullets small">
-      <li>Loss 0.000413 in both runs, no infinity or NaN: <b>not overflow</b>.</li>
+      <li>Loss 0.000357 in both runs, no infinity or NaN: <b>not overflow</b>.</li>
       <li>The same batch in float32 gives every one of these entries a nonzero gradient: <b>not the learning rate</b>.</li>
       <li>Gradients that are zero only in float16 fell below its smallest number, about 6e-8: <b>underflow</b>.</li>
     </ul>
   </div>
-  <aside class="notes"><p>How the numbers were made: labs/_tools/fp16_underflow.py runs one backward pass of the finished Hasad model on 32 farmer questions (loss on the answer only), once in float32 and once with float16 autocast on the same batch, and counts the entries that are nonzero in float32 and exactly zero in float16. The whole gradient differs from float32 by 12.14%. The loss is tiny because Hasad already answers these questions, which is exactly when gradients are small: late in training and on fine-tuning. Embeddings suffer most because most of their rows receive tiny gradients. Ask the room to read the table before the bullets appear: which column rules out overflow, which rules out the learning rate? Lab 2.2's stretch does the same on Waraqa.</p></aside>
+  <aside class="notes"><p>How the numbers were made: labs/_tools/fp16_underflow.py runs one backward pass of the finished questions model on 32 farmer questions (loss on the answer only), once in float32 and once with float16 autocast on the same batch, and counts the entries that are nonzero in float32 and exactly zero in float16. The whole gradient differs from float32 by 15.44%. The loss is tiny because the questions model already answers these questions, which is exactly when gradients are small: late in training and on fine-tuning. Embeddings suffer most because most of their rows receive tiny gradients. Ask the room to read the table before the bullets appear: which column rules out overflow, which rules out the learning rate? Lab 2.2's stretch does the same on the leaf classifier.</p></aside>
 </section>
 
 <section class="slide" data-label="Loss scaling" id="loss-scaling" data-lo="LO4">
@@ -170,10 +170,10 @@ opt.step()                           # float32 master weights</code></pre>
   <div class="cols cols-2">
     <table class="t small">
       <tr><th class="num">Loss scale</th><th class="num">Lost</th><th class="num">Inf or NaN</th><th class="num">Error vs float32</th></tr>
-      <tr><td class="num">1</td><td class="num">2.92%</td><td class="num">0</td><td class="num">12.14%</td></tr>
-      <tr><td class="num">256</td><td class="num">0.01%</td><td class="num">0</td><td class="num">0.34%</td></tr>
-      <tr class="hl"><td class="num">65,536</td><td class="num">0.00%</td><td class="num">0</td><td class="num">0.30%</td></tr>
-      <tr><td class="num">16.8 million</td><td class="num">0.00%</td><td class="num">0</td><td class="num">0.31%</td></tr>
+      <tr><td class="num">1</td><td class="num">3.53%</td><td class="num">0</td><td class="num">15.44%</td></tr>
+      <tr><td class="num">256</td><td class="num">0.01%</td><td class="num">0</td><td class="num">0.31%</td></tr>
+      <tr class="hl"><td class="num">65,536</td><td class="num">0.00%</td><td class="num">0</td><td class="num">0.29%</td></tr>
+      <tr><td class="num">16.8 million</td><td class="num">0.00%</td><td class="num">0</td><td class="num">0.29%</td></tr>
       <tr><td class="num">4.3 billion</td><td class="num">0.00%</td><td class="num">1.2 million</td><td class="num">unusable</td></tr>
     </table>
     <pre class="code s" data-file="float16 with a scaler"><code class="language-python">scaler = torch.amp.GradScaler("cuda")
@@ -186,7 +186,7 @@ scaler.step(opt)                # skipped on inf or NaN
 scaler.update()                 # adjust the scale</code></pre>
   </div>
   <p class="small mt">PyTorch's scaler starts at 65,536, halves the scale and skips the step when it finds inf or NaN, and doubles it after 2,000 clean steps.</p>
-  <aside class="notes"><p>Same batch and script as the previous slide, now with the loss multiplied by the scale before backward and the gradients divided by it afterwards. The 0.30% error that remains is float16's rounding, not lost entries. The scales are powers of two (2 to the 8, 16, 24 and 32), so multiplying and dividing is exact. At 4.3 billion nearly every gradient overflows: that is why the scaler backs off. Source: PyTorch 2.15, torch.amp.GradScaler (defaults init_scale 65536, growth_factor 2, backoff_factor 0.5, growth_interval 2000) and the AMP examples page (step skipped when gradients hold inf or NaN; unscale_ before clipping). bfloat16 keeps float32's range, so it needs no scaler: that is why Lab 2.2's main runs use none.</p></aside>
+  <aside class="notes"><p>Same batch and script as the previous slide, now with the loss multiplied by the scale before backward and the gradients divided by it afterwards. The 0.29% error that remains is float16's rounding, not lost entries. The scales are powers of two (2 to the 8, 16, 24 and 32), so multiplying and dividing is exact. At 4.3 billion nearly every gradient overflows: that is why the scaler backs off. Source: PyTorch 2.15, torch.amp.GradScaler (defaults init_scale 65536, growth_factor 2, backoff_factor 0.5, growth_interval 2000) and the AMP examples page (step skipped when gradients hold inf or NaN; unscale_ before clipping). bfloat16 keeps float32's range, so it needs no scaler: that is why Lab 2.2's main runs use none.</p></aside>
 </section>
 
 <section class="slide" data-label="Hardware" id="hardware-support" data-lo="LO4">
@@ -233,7 +233,7 @@ scaler.update()                 # adjust the scale</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>Why did bfloat16 not help here?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">On a laptop whose processor reports AVX2 only, bfloat16 autocast made Waraqa's training step slower with the same accuracy. What is the best explanation?</p>
+    <p class="lead">On a laptop whose processor reports AVX2 only, bfloat16 autocast made the leaf classifier's training step slower with the same accuracy. What is the best explanation?</p>
     <div class="opts">
       <div class="opt" data-why="Blames the model's size; the cost comes from converting formats, whatever the size">The model is too small to benefit from any optimisation</div>
       <div class="opt" data-why="Confuses precision with correctness; accuracy was the same">bfloat16 lost precision, so the step had to do more work</div>
@@ -246,7 +246,7 @@ scaler.update()                 # adjust the scale</code></pre>
 </section>
 
 <section class="slide lab" id="lab-2-2" data-auto="lab" data-lab="2.2">
-  <aside class="notes"><p>Both runs start from waraqa_warm.pt (one epoch of training), so they finish in minutes and accuracy has room to move. Usual problems: comparing runs with different seeds or batches; including the first two steps; evaluating the bfloat16 model inside autocast. In Colab with a GPU, the stretch shows float16 with a gradient scaler; a second stretch runs on any machine and asks which loss scale suits Waraqa (debrief it after the lab, not before: it is the Waraqa side of the Hasad table on loss-scaling).</p></aside>
+  <aside class="notes"><p>Both runs start from classifier_warm.pt (one epoch of training), so they finish in minutes and accuracy has room to move. Usual problems: comparing runs with different seeds or batches; including the first two steps; evaluating the bfloat16 model inside autocast. In Colab with a GPU, the stretch shows float16 with a gradient scaler; a second stretch runs on any machine and asks which loss scale suits the leaf classifier (debrief it after the lab, not before: it is the leaf classifier's side of the questions model's table on loss-scaling).</p></aside>
 </section>
 
 <!-- ======================= SESSION 3 ======================= -->
@@ -423,7 +423,7 @@ b_new = bn.bias - bn.running_mean * s</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>Is compilation worth it here?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">Compiling Waraqa costs 20 s on the first call and saves 2 ms per batch. The field app starts, classifies about 50 leaves, and closes. Should it compile at start-up?</p>
+    <p class="lead">Compiling the leaf classifier costs 20 s on the first call and saves 2 ms per batch. The field app starts, classifies about 50 leaves, and closes. Should it compile at start-up?</p>
     <div class="opts">
       <div class="opt" data-why="Looks at the per-call gain alone and ignores who pays the first call">Yes: 2 ms per batch is a 20% gain</div>
       <div class="opt" data-ok>No: 50 leaves save well under a second, and the agent waits 20 s at every start</div>
@@ -436,7 +436,7 @@ b_new = bn.bias - bn.running_mean * s</code></pre>
 </section>
 
 <section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4">
-  <aside class="notes"><p>AI-off for the folding formula. If compilation fails on a laptop, the lab falls back and labels the result; encourage those participants to repeat step 4 in Colab. Usual problems: folding a convolution that has its own bias (Waraqa's have none); checking parity on one leaf only; timing the first compiled call as steady state.</p></aside>
+  <aside class="notes"><p>AI-off for the folding formula. If compilation fails on a laptop, the lab falls back and labels the result; encourage those participants to repeat step 4 in Colab. Usual problems: folding a convolution that has its own bias (the leaf classifier's have none); checking parity on one leaf only; timing the first compiled call as steady state.</p></aside>
 </section>
 
 <!-- ======================= CLOSING ======================= -->
@@ -454,6 +454,6 @@ b_new = bn.bias - bn.running_mean * s</code></pre>
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-inference">
   <div class="kicker">Tomorrow · Day 3</div>
   <h2>Inference and compression</h2>
-  <p class="lead">Tomorrow you serve Waraqa at batch sizes from 1 to 64, run Hasad on the laptop and size its key-value cache, decide which farmer questions may leave the device, then quantise and prune both models and measure what each change costs in quality.</p>
+  <p class="lead">Tomorrow you serve the leaf classifier at batch sizes from 1 to 64, run the questions model on the laptop and size its key-value cache, decide which farmer questions may leave the device, then quantise and prune both models and measure what each change costs in quality.</p>
   <aside class="notes"><p>Every Day 3 lab starts from the supplied model files. Remind participants of the budget: per leaf, in the office, at the 95th percentile.</p></aside>
 </section>

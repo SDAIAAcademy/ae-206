@@ -40,7 +40,7 @@ Participants find out where time and memory go between raw data and a served pre
 
 ## Case study
 
-**Nama Agritech** is a fictional farm-advisory company whose field agents run two models on old farm-office laptops: Waraqa, a leaf-disease classifier for ten disease classes across four crops, and Hasad, a small Arabic language model that answers farmer questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English. All data is synthetic and generated with a fixed seed by [`labs/prepare_data.py`](labs/prepare_data.py): 20,000 leaf images and 2,000 farmer questions, about one in seven of which carries personal details that the Data Classification Policy places at Restricted. Hasad has 1.27 million parameters and was trained by the course, so nothing is downloaded beyond the Python packages.
+**A private farm-advisory company** (the case organisation, fictional; "the advisory company" below) has field agents who run two models on old farm-office laptops: a leaf-disease classifier for ten disease classes across four crops ("the leaf classifier"), and a small Arabic language model that answers farmer questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English ("the questions model"). All data is synthetic and generated with a fixed seed by [`labs/prepare_data.py`](labs/prepare_data.py): 20,000 leaf images and 2,000 farmer questions, about one in seven of which carries personal details that the Data Classification Policy places at Restricted. The questions model has 1.27 million parameters and was trained by the course, so nothing is downloaded beyond the Python packages.
 
 <!-- academy:labs -->
 ## Labs
@@ -58,8 +58,8 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 | 2.3 | Day 2 · Session 3 | A large batch in fixed memory | [`D2_3_accumulate_checkpoint.ipynb`](labs/D2_3_accumulate_checkpoint.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_3_accumulate_checkpoint.ipynb) |
 | 2.4 | Day 2 · Session 4 | Compile and fuse | [`D2_4_compile_fusion.ipynb`](labs/D2_4_compile_fusion.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_4_compile_fusion.ipynb) |
 | 3.1 | Day 3 · Session 1 | Batch size against latency | [`D3_1_batching.ipynb`](labs/D3_1_batching.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_1_batching.ipynb) |
-| 3.2 | Day 3 · Session 2 | Hasad on a laptop | [`D3_2_lm_inference.ipynb`](labs/D3_2_lm_inference.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_2_lm_inference.ipynb) |
-| 3.3 | Day 3 · Session 3 | Quantise Waraqa and Hasad | [`D3_3_quantisation.ipynb`](labs/D3_3_quantisation.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_3_quantisation.ipynb) |
+| 3.2 | Day 3 · Session 2 | The questions model on a laptop | [`D3_2_lm_inference.ipynb`](labs/D3_2_lm_inference.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_2_lm_inference.ipynb) |
+| 3.3 | Day 3 · Session 3 | Quantise the leaf classifier and the questions model | [`D3_3_quantisation.ipynb`](labs/D3_3_quantisation.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_3_quantisation.ipynb) |
 | 3.4 | Day 3 · Session 4 | Prune or shrink | [`D3_4_pruning.ipynb`](labs/D3_4_pruning.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_4_pruning.ipynb) |
 | 4.1 | Day 4 · Session 1 | Export and check parity | [`D4_1_export_parity.ipynb`](labs/D4_1_export_parity.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_1_export_parity.ipynb) |
 | 4.2 | Day 4 · Session 2 | A benchmark you can trust | [`D4_2_benchmark.ipynb`](labs/D4_2_benchmark.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_2_benchmark.ipynb) |
@@ -159,4 +159,4 @@ Each line is a capability; the examples are interchangeable.
 ### National references
 
 - SDAIA AI Ethics Principles: https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf (Fairness, used on Day 4 to report quality by crop; Social and Environmental Benefits, used for the energy estimate)
-- NDMO Data Classification Policy: https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf (Nama adopts it as its own rule: farmer questions with names, phone or ID numbers are Restricted and never leave the laptop, Day 3)
+- NDMO Data Classification Policy: https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf (the advisory company adopts it as its own rule: farmer questions with names, phone or ID numbers are Restricted and never leave the laptop, Day 3)

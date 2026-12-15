@@ -7,7 +7,7 @@
 #
 # Day 4 · Session 1 (Export to a portable runtime) · 25 min.
 #
-# The farm-office laptops will run Waraqa in ONNX Runtime, not in PyTorch: a smaller install,
+# The farm-office laptops will run the leaf classifier in ONNX Runtime, not in PyTorch: a smaller install,
 # no Python training stack, the same file on Windows, Linux and phones. The machine learning engineer wrote an export
 # and a runtime script and reports that "the ONNX model gives different answers". You find out
 # why, export properly, and prove that the runtime's outputs match PyTorch's within a stated
@@ -44,9 +44,9 @@ import numpy as np
 import onnx
 import onnxruntime as ort
 import torch
-import nama as U
+import advisory as U
 
-model = U.load_model("waraqa")
+model = U.load_model("classifier")
 x_test, y_test, _ = U.leaves("test", U.pick(2000, 600))
 OUT = U.ARTIFACTS / "d4_1"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -148,9 +148,9 @@ def export(model, path):
 
 # %%
 try:
-    path = export(model, OUT / "waraqa.onnx")
+    path = export(model, OUT / "classifier.onnx")
 except NotImplementedError:
-    path = U.export_onnx(model, OUT / "waraqa.onnx")
+    path = U.export_onnx(model, OUT / "classifier.onnx")
 onnx.checker.check_model(onnx.load(str(path)))
 sess = U.onnx_session(path)
 print("input shape in the file:", sess.get_inputs()[0].shape)
@@ -229,4 +229,4 @@ U.save_reference("d4_1_export", {"max_diff": max_diff, "same": same, "levels": l
 # ## Carry forward
 #
 # The exported file and its parity check are LO5's export evidence. The course supplies the
-# same export as `data/models/waraqa.onnx` for the next labs.
+# same export as `data/models/classifier.onnx` for the next labs.

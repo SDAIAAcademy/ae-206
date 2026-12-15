@@ -1,14 +1,14 @@
-"""Synthetic data of Nama Agritech, the case study of AE-206.
+"""Synthetic data of the case study of AE-206: a private farm-advisory company (the advisory company).
 
 Everything is computed from a fixed seed, so every machine gets the same images and questions:
 
 - leaf images: 20,000 photographs of single leaves, ten disease classes, four crops. Image i is
   drawn from its own random stream (seed 206, i), so any subset can be rebuilt alone.
   Indices 0-15,999 are the training split, 16,000-17,999 validation, 18,000-19,999 the held-out
-  evaluation set that Nama's quality floor is measured on.
+  evaluation set that the advisory company's quality floor is measured on.
 - the field export: the same leaves as 224-pixel PNG files, the format the field app uploads
   (the input-bound pipeline of Labs 1.3 and 1.4 reads these).
-- farmer questions: 2,000 synthetic Arabic questions to Hasad, in Modern Standard Arabic, Gulf
+- farmer questions: 2,000 synthetic Arabic questions to the questions model, in Modern Standard Arabic, Gulf
   dialect and mixed Arabic and English, with the expected answer, the key fact that grades it,
   and a data classification (some questions carry a phone or an identity number).
 
@@ -197,13 +197,14 @@ CROPS_AR = {"tomato": "الطماطم", "cucumber": "الخيار", "lemon": "ا
             "wheat": "القمح", "potato": "البطاطس", "pepper": "الفلفل", "alfalfa": "البرسيم"}
 CROPS_EN = {"tomato": "tomato", "cucumber": "cucumber", "lemon": "lemon", "date_palm": "palm",
             "wheat": "wheat", "potato": "potato", "pepper": "pepper", "alfalfa": "alfalfa"}
-REGIONS_AR = {"qassim": "القصيم", "ahsa": "الأحساء", "jazan": "جازان", "tabuk": "تبوك"}
+# coded labels, not real places: "Region A" to "Region D"
+REGIONS_AR = {"A": "المنطقة أ", "B": "المنطقة ب", "C": "المنطقة ج", "D": "المنطقة د"}
 VARIETIES = ["msa", "gulf", "mixed"]
 VARIETY_SHARE = [0.5, 0.35, 0.15]
 
 
 def facts() -> list[dict]:
-    """The advisory facts Hasad was trained on (synthetic agronomy, not advice)."""
+    """The advisory facts the questions model was trained on (synthetic agronomy, not advice)."""
     rng = np.random.default_rng([SEED, 9000])
     out = []
     for crop in CROPS_AR:
@@ -225,7 +226,7 @@ def facts() -> list[dict]:
 
 Q_TEMPLATES = {
     "irrigation": {
-        "msa": ["كم مرة أسقي {c} في {r} في الصيف؟", "ما الفترة المناسبة بين ريّ {c} في منطقة {r} صيفاً؟",
+        "msa": ["كم مرة أسقي {c} في {r} في الصيف؟", "ما الفترة المناسبة بين ريّ {c} في {r} صيفاً؟",
                 "متى أروي {c} في {r} خلال الصيف؟"],
         "gulf": ["كل كم يوم أسقي {c} في {r} بالصيف؟", "{c} عندي في {r}، كم يوم بين السقية والثانية بالصيف؟",
                  "ابي اعرف سقي {c} في {r} وقت الصيف كل كم؟"],
@@ -290,7 +291,7 @@ def farmer_questions() -> list[dict]:
 
 
 def main(argv):
-    quick = os.environ.get("NAMA_QUICK", "0") == "1"
+    quick = os.environ.get("AE206_QUICK", "0") == "1"
     n_test = 600 if quick else 2000
     leaf_arrays("test", n_test)
     farmer_questions()

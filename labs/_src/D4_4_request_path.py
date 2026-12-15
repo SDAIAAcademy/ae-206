@@ -7,12 +7,12 @@
 #
 # Day 4 · Session 4 (From photo to answer: the request path) · 25 min.
 #
-# A farm agent does not wait for Waraqa alone. The field app scales the photo, sends it over the
-# phone's link to the farm-office laptop, the laptop decodes and resizes it, Waraqa answers, the
+# A farm agent does not wait for the leaf classifier alone. The field app scales the photo, sends it over the
+# phone's link to the farm-office laptop, the laptop decodes and resizes it, the leaf classifier answers, the
 # laptop writes the farm record and sends an audit copy to head office, then the reply goes back.
 # The field app traced 400 requests of one day (`data/supplied/request_trace.csv`, synthetic).
 # You break the wait into stages, fix the largest stage first, move a write the reply does not
-# need off the path, and check the result against Nama's end-to-end budget. Then you choose your
+# need off the path, and check the result against the end-to-end budget of the advisory company (the case organisation, a private farm-advisory company). Then you choose your
 # capstone model and budget.
 #
 # **Tasks**
@@ -49,7 +49,7 @@ import threading
 import time
 import numpy as np
 from PIL import Image
-import nama as U
+import advisory as U
 
 BUDGET = json.loads((U.SUPPLIED / "budget.json").read_text(encoding="utf-8"))
 trace = U.request_trace()
@@ -99,14 +99,14 @@ largest = max(STAGES, key=lambda k: np.mean([s[k] for s in stages]))
 print("largest stage:", largest)
 
 # %% [markdown]
-# **Look at** the model's share. Waraqa is the part the week made faster, and it is about a
+# **Look at** the model's share. The leaf classifier is the part the week made faster, and it is about a
 # thousandth of the wait. Making it free would not move the total: as on Day 1, removing one
 # stage can never save more than that stage's own time.
 
 # %% [markdown]
 # ## 2 · Resize on the phone, and prove the model sees the same input
 #
-# Waraqa keeps 64 pixels; the laptop throws the rest away after the upload. If the phone resizes
+# The leaf classifier keeps 64 pixels; the laptop throws the rest away after the upload. If the phone resizes
 # to 64 pixels before it sends, the photo is much smaller. The model's input must not change: the
 # phone must use the **same** resizing filter as the laptop (bilinear), or the classes can move.
 #
@@ -121,7 +121,7 @@ def phone_resize(photo):
 
 # %%
 def laptop_input(png):
-    """What the laptop gives Waraqa: decode, convert to RGB, resize to 64 if larger."""
+    """What the laptop gives the leaf classifier: decode, convert to RGB, resize to 64 if larger."""
     img = Image.open(io.BytesIO(png)).convert("RGB")
     if img.size != (64, 64):
         img = img.resize((64, 64), Image.BILINEAR)
@@ -134,7 +134,7 @@ try:
 except NotImplementedError:
     resize = lambda photo: U.png_bytes(photo.resize((64, 64), Image.BILINEAR))
 
-sess = U.onnx_session(U.MODELS / "waraqa_int8.onnx")
+sess = U.onnx_session(U.MODELS / "classifier_int8.onnx")
 K = U.pick(40, 12)
 rows = []
 for r in trace[:K]:
@@ -259,7 +259,7 @@ print(f"p95 of the whole request after both changes: {np.percentile(total_both, 
 # %%
 with open(U.SUPPLIED / "results_table.csv", encoding="utf-8") as f:
     table = {(r["variant"], r["runtime"]): r for r in csv.DictReader(f)}
-model_saving = float(table[("Waraqa 32-bit", "ONNX Runtime")]["p95_ms"]) - float(table[("Waraqa 8-bit", "ONNX Runtime")]["p95_ms"])
+model_saving = float(table[("Classifier 32-bit", "ONNX Runtime")]["p95_ms"]) - float(table[("Classifier 8-bit", "ONNX Runtime")]["p95_ms"])
 p95 = lambda t: float(np.percentile(t, 95))
 changes = [("8-bit model file", model_saving),
            ("audit copy off the path", p95(total_resized) - p95(total_both)),
@@ -293,7 +293,7 @@ U.save_reference("d4_4_path", {"p95_before": p95(total), "p95_resized": p95(tota
 # %% [markdown]
 # ## 5 · Capstone model and budget
 #
-# Your capstone is an optimisation study on a model of your choice: Waraqa, Hasad, or a model
+# Your capstone is an optimisation study on a model of your choice: the leaf classifier, the questions model, or a model
 # of your own that runs on a laptop processor or a free notebook GPU. Fill in the plan; it is
 # saved to `artifacts/capstone_plan.md` and is the first file of your capstone repository
 # (the template is `capstone/README_template.md`). Name the whole path the user waits for, not
@@ -301,7 +301,7 @@ U.save_reference("d4_4_path", {"p95_before": p95(total), "p95_resized": p95(tota
 
 # %%
 PLAN = {
-    "model": "Hasad (small language model), 32-bit file",
+    "model": "Questions model (a small language model), 32-bit file",
     "target device": "my laptop: " + U.machine()["cpu"],
     "request path": "prompt built from the farm notes, prefill, decode up to an output cap, answer shown",
     "latency budget": "time to first token at most 50 ms and the whole answer within 1 s at a 256-character context",

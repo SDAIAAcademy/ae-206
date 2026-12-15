@@ -6,7 +6,7 @@
 # # Setup check
 #
 # Run this once before Day 1. It checks every library the labs use, builds the synthetic data
-# of Nama Agritech (about a minute), loads both supplied models and says whether this machine
+# of the case organisation, a private farm-advisory company (about a minute), loads both supplied models and says whether this machine
 # can compile models (Lab 2.4). Nothing downloads a model: both are in `labs/data/models/`.
 
 # %%
@@ -39,7 +39,7 @@ assert not missing, f"install: {missing} (locally: uv sync; in Colab: pip instal
 # %%
 import time
 import torch
-import nama as U
+import advisory as U
 
 print(U.machine())
 t0 = time.perf_counter()
@@ -47,12 +47,12 @@ x, y, crop = U.leaves("test", U.pick(2000, 600))
 qs = U.question_set()
 print(f"data: {len(x)} held-out leaves, {len(qs)} farmer questions, built in {time.perf_counter() - t0:.0f} s")
 
-waraqa = U.load_model("waraqa")
-acc = U.accuracy(waraqa, x, y)
-hasad = U.load_hasad(32)
-r = hasad.generate(U.prompt_for(qs[0]["question"]))
-print(f"Waraqa: {U.n_params(waraqa):,} parameters, held-out accuracy {acc:.3f}")
-print(f"Hasad: {U.n_params(hasad):,} parameters; first question answered: {U.grade(r['text'], qs[0]['key'])}")
+classifier = U.load_model("classifier")
+acc = U.accuracy(classifier, x, y)
+lm = U.load_lm(32)
+r = lm.generate(U.prompt_for(qs[0]["question"]))
+print(f"The leaf classifier: {U.n_params(classifier):,} parameters, held-out accuracy {acc:.3f}")
+print(f"The questions model: {U.n_params(lm):,} parameters; first question answered: {U.grade(r['text'], qs[0]['key'])}")
 assert acc > 0.8
 
 # %%

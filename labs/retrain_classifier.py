@@ -2,9 +2,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy>=2.0", "pillow>=11.0", "psutil>=6.0", "torch>=2.6"]
 # ///
-"""The machine learning engineer's training script for Waraqa, as she handed it over: it works, and it is slow.
+"""The machine learning engineer's training script for the leaf classifier, as she handed it over: it works, and it is slow.
 
-    uv run retrain_waraqa.py --steps 20          (from labs/; builds the PNG field export on first use)
+    uv run retrain_classifier.py --steps 20          (from labs/; builds the PNG field export on first use)
 
 It reads the field app's 224-pixel PNG export, rotates each leaf at full size, shrinks it to 64
 pixels and trains in the main process. Labs 1.3 and 1.4 profile and fix it; the functions below
@@ -18,7 +18,7 @@ import time
 import torch
 import torch.nn.functional as F
 
-import nama as U
+import advisory as U
 
 
 def make_loader(folder=None, batch: int = 64, workers: int = 0, dataset=None, seed: int = 0):
@@ -49,7 +49,7 @@ def phase_step(model, opt, batches) -> dict:
 def run(loader, steps: int, skip: int = 2, model=None):
     """Train for skip + steps steps; return the phase times of the last `steps` (the first ones
     pay for start-up: worker processes, caches, first allocations)."""
-    model = model or U.load_model("waraqa_warm").train()
+    model = model or U.load_model("classifier_warm").train()
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
     it = iter(loader)
     out = []

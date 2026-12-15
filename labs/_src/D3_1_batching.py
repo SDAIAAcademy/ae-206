@@ -7,10 +7,10 @@
 #
 # Day 3 · Session 1 (Latency, throughput and dynamic batching) · 25 min.
 #
-# Waraqa serves two kinds of work at Nama. In a farm office an agent photographs one leaf at a
+# The leaf classifier serves two kinds of work at the advisory company (the case organisation, a private farm-advisory company). In a farm office an agent photographs one leaf at a
 # time and waits for the answer: **latency**. In the spraying season the regional office answers
 # every agent of the region on one machine, about 150 leaves per second at the peak:
-# **throughput**, under a latency budget. You time Waraqa at batch sizes from 1 to 64, add the
+# **throughput**, under a latency budget. You time the leaf classifier at batch sizes from 1 to 64, add the
 # time a request waits for its batch, then put a dynamic batcher in front of the model and choose
 # its two settings: the maximum batch size and the maximum wait.
 #
@@ -43,12 +43,12 @@ sys.path.insert(0, os.getcwd())
 import numpy as np
 import torch
 import matplotlib.pyplot as plt
-import nama as U
+import advisory as U
 
-model = U.load_model("waraqa")
+model = U.load_model("classifier")
 x_test, _, _ = U.leaves("test", 64)
 SIZES = (1, 2, 4, 8, 16, 32, 64)
-BUDGET_P95_MS = 15          # Nama's latency budget for one leaf in a farm office
+BUDGET_P95_MS = 15          # the advisory company's latency budget for one leaf in a farm office
 REGION_BUDGET_P95_MS = 60   # the regional office's budget for one leaf at the seasonal peak
 N = U.pick(60, 20)
 print(f"mode {U.MODE}: {U.THREADS} threads, budget {BUDGET_P95_MS} ms at the 95th percentile")
@@ -57,7 +57,7 @@ print(f"mode {U.MODE}: {U.THREADS} threads, budget {BUDGET_P95_MS} ms at the 95t
 # ## 1 · Time batch sizes from 1 to 64
 #
 # ✏️ **Exercise** · For one batch size `b`, return the list of milliseconds of `N` calls of
-# Waraqa on the first `b` leaves, after a warm-up (use `U.time_ms` and `torch.no_grad()`).
+# the leaf classifier on the first `b` leaves, after a warm-up (use `U.time_ms` and `torch.no_grad()`).
 
 # %%
 def time_batch(b):

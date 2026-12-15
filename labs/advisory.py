@@ -1,10 +1,10 @@
-"""Helpers for the AE-206 labs: Nama Agritech's data, its two models, timers and memory meters.
+"""Helpers for the AE-206 labs: the data of the case organisation (a private farm-advisory company), its two models, timers and memory meters.
 
-import nama as U
+import advisory as U
 
 Data      U.leaves(split, n), U.to_input(x), U.field_export(n), U.farmer_questions()
-Models    U.Waraqa, U.WaraqaS, U.load_model(name), U.accuracy(model, x, y)
-          U.load_hasad(bits, mode), U.Hasad.generate(...), U.grade(answer, key)
+Models    U.LeafClassifier, U.SmallLeafClassifier, U.load_model(name), U.accuracy(model, x, y)
+          U.load_lm(bits, mode), U.QuestionsLM.generate(...), U.grade(answer, key)
 Timing    U.time_ms(fn, n, warmup), U.summarise(ms), U.bootstrap_ci(values, stat)
 Memory    U.peak_rss_mb(fn), U.saved_activation_mb(model, x, y), U.tensor_mb(...)
 Export    U.export_onnx(model, path), U.onnx_session(path, threads), U.onnx_predict(...)
@@ -12,7 +12,7 @@ Serving   U.arrivals_ms(rate, n), U.dynamic_batching(arrivals, batch_ms, max_bat
           U.request_trace(), U.field_photo(leaf, size), U.png_bytes(img)
 Others    U.pick(full, quick), U.reference(name), U.save_reference(name, obj), U.machine()
 
-Quick mode: set NAMA_QUICK=1 for smaller runs (fewer images, steps and repetitions).
+Quick mode: set AE206_QUICK=1 for smaller runs (fewer images, steps and repetitions).
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ import torch.nn.functional as F
 
 import prepare_data as P
 
-QUICK = os.environ.get("NAMA_QUICK", "0") == "1"
+QUICK = os.environ.get("AE206_QUICK", "0") == "1"
 MODE = "quick" if QUICK else "full"
 LABS = Path(__file__).resolve().parent
 DATA = LABS / "data"
@@ -133,7 +133,7 @@ def farmer_questions() -> list[dict]:
 
 
 def question_set(n: int | None = None) -> list[dict]:
-    """The fixed question set Hasad's quality is measured on: the first n of 2,000 (default 200)."""
+    """The fixed question set the questions model's quality is measured on: the first n of 2,000 (default 200)."""
     return farmer_questions()[: (n or 200)]
 
 # ------------------------------------------------------------------ the field-export loaders
@@ -183,14 +183,14 @@ class CachedLeaves(torch.utils.data.Dataset):
         t = torch.from_numpy(np.array(a)).permute(2, 0, 1).float()
         return (t / 255 - MEAN) / STD, int(self.labels[i])
 
-# ------------------------------------------------------------------ Waraqa, the leaf classifier
+# ------------------------------------------------------------------ the leaf classifier
 
 
 def _block(cin, cout):
     return [nn.Conv2d(cin, cout, 3, padding=1, bias=False), nn.BatchNorm2d(cout), nn.ReLU()]
 
 
-class Waraqa(nn.Module):
+class LeafClassifier(nn.Module):
     """A small convolutional network for 64-pixel leaves: six 3x3 convolutions with batch norm."""
 
     def __init__(self, widths=(32, 32, 64, 64, 128, 128), n_classes=10):
@@ -207,7 +207,7 @@ class Waraqa(nn.Module):
         return self.head(self.features(x).mean(dim=(2, 3)))
 
 
-class WaraqaS(Waraqa):
+class SmallLeafClassifier(LeafClassifier):
     """The smaller architecture: half the channels in every layer."""
 
     def __init__(self, n_classes=10):
@@ -215,21 +215,21 @@ class WaraqaS(Waraqa):
 
 
 def build(name: str) -> nn.Module:
-    if name.startswith("waraqa_s"):
-        return WaraqaS()
-    return Waraqa()
+    if name.startswith("classifier_s"):
+        return SmallLeafClassifier()
+    return LeafClassifier()
 
 
-def load_model(name: str = "waraqa") -> nn.Module:
+def load_model(name: str = "classifier") -> nn.Module:
     """A supplied checkpoint from data/models/<name>.pt, in evaluation mode."""
     state = torch.load(MODELS / f"{name}.pt", map_location="cpu", weights_only=True)
     widths = state.pop("_widths", None)
-    model = Waraqa(widths=tuple(int(v) for v in widths)) if widths is not None else build(name)
+    model = LeafClassifier(widths=tuple(int(v) for v in widths)) if widths is not None else build(name)
     model.load_state_dict(state)
     return model.eval()
 
 
-def save_model(model: Waraqa, path: Path) -> Path:
+def save_model(model: LeafClassifier, path: Path) -> Path:
     state = {k: v for k, v in model.state_dict().items()}
     state["_widths"] = torch.tensor(model.widths)
     torch.save(state, path)
@@ -365,7 +365,7 @@ def tensor_mb(*tensors) -> float:
     return sum(t.numel() * t.element_size() for t in tensors) / 1e6
 
 
-def fresh_peak_mb(batch, model="waraqa_warm", lr=1e-4):
+def fresh_peak_mb(batch, model="classifier_warm", lr=1e-4):
     """Peak memory (MB above the start) of one training step at this batch, in a fresh process.
 
     Memory freed by an earlier step often stays with the process, so a second measurement in
@@ -373,7 +373,7 @@ def fresh_peak_mb(batch, model="waraqa_warm", lr=1e-4):
     one step of two leaves so the optimiser state exists, then measures one step of `batch`."""
     import subprocess
     code = (
-        "import json, torch, torch.nn.functional as F, nama as U\n"
+        "import json, torch, torch.nn.functional as F, advisory as U\n"
         f"m = U.load_model({model!r}); m.train()\n"
         f"opt = torch.optim.AdamW(m.parameters(), lr={lr})\n"
         f"x, y, _ = U.leaves('val', {int(batch)})\n"
@@ -539,7 +539,7 @@ def onnx_logits(sess, x: np.ndarray, batch: int = 256) -> np.ndarray:
 def onnx_predict(sess, x: np.ndarray) -> np.ndarray:
     return onnx_logits(sess, x).argmax(1)
 
-# ------------------------------------------------------------------ Hasad, the small language model
+# ------------------------------------------------------------------ the questions model, a small language model
 # A character-level decoder-only transformer trained by the course (_tools/train_models.py) on
 # the synthetic advisory facts. One token is one character.
 
@@ -625,7 +625,7 @@ class Block(nn.Module):
         return x + self.fc2(F.gelu(self.fc1(self.ln2(x))))
 
 
-class Hasad(nn.Module):
+class QuestionsLM(nn.Module):
     def __init__(self, vocab: int, d: int = 128, n_layer: int = 6, n_head: int = 4, ctx: int = 512):
         super().__init__()
         self.cfg = {"vocab": vocab, "d": d, "n_layer": n_layer, "n_head": n_head, "ctx": ctx}
@@ -679,7 +679,7 @@ class Hasad(nn.Module):
 
 
 def prompt_for(question: str, notes: str = "") -> str:
-    """Hasad's prompt format: optional farm notes, then the question and the answer marker."""
+    """The questions model's prompt format: optional farm notes, then the question and the answer marker."""
     return (f"ملاحظات: {notes}\n" if notes else "") + f"س: {question}\nج: "
 
 
@@ -694,15 +694,15 @@ def farm_notes(n_chars: int, seed: int = 0) -> str:
     return s[:n_chars]
 
 
-def load_hasad(bits: int = 32, mode: str = "once") -> Hasad:
-    """Load Hasad from data/models/hasad_<bits>.pt.
+def load_lm(bits: int = 32, mode: str = "once") -> QuestionsLM:
+    """Load the questions model from data/models/lm_<bits>.pt.
 
     bits 32: float32 weights. bits 8 or 4: the quantised file. mode "once" turns every weight
     back into float32 at load (small file, same memory and speed as float32); mode "per_call"
     keeps the codes in memory and expands each weight when it is used (small memory, slower)."""
-    blob = torch.load(MODELS / f"hasad_{bits}.pt", map_location="cpu", weights_only=False)
+    blob = torch.load(MODELS / f"lm_{bits}.pt", map_location="cpu", weights_only=False)
     cfg, chars = blob["cfg"], blob["chars"]
-    model = Hasad(**cfg)
+    model = QuestionsLM(**cfg)
     if bits == 32:
         model.load_state_dict(blob["state"])
     else:
@@ -721,7 +721,7 @@ def load_hasad(bits: int = 32, mode: str = "once") -> Hasad:
     return model.eval()
 
 
-def save_hasad_quantised(model: Hasad, bits: int, path: Path, group: int = 32) -> Path:
+def save_lm_quantised(model: QuestionsLM, bits: int, path: Path, group: int = 32) -> Path:
     """Write the quantised file: every Linear weight in `bits`, the rest in float16."""
     quant, state = {}, {}
     for name, t in model.state_dict().items():
@@ -752,22 +752,22 @@ def energy_per_1000(ms_per_prediction: float, watts: float) -> float:
 # ------------------------------------------------------------------ structured pruning
 
 
-def conv_layers(model: Waraqa):
-    """The (conv, batch norm) pairs of Waraqa, in order."""
+def conv_layers(model: LeafClassifier):
+    """The (conv, batch norm) pairs of the leaf classifier, in order."""
     mods = list(model.features)
     return [(mods[i], mods[i + 1]) for i in range(len(mods)) if isinstance(mods[i], nn.Conv2d)]
 
 
-def channel_scores(model: Waraqa) -> list[torch.Tensor]:
+def channel_scores(model: LeafClassifier) -> list[torch.Tensor]:
     """L1 norm of each output filter of each convolution: a cheap importance score."""
     return [c.weight.detach().abs().sum(dim=(1, 2, 3)) for c, _ in conv_layers(model)]
 
 
-def prune_channels(model: Waraqa, keep: list[torch.Tensor]) -> Waraqa:
-    """A smaller Waraqa that keeps, in each convolution, the output channels listed in keep[i].
+def prune_channels(model: LeafClassifier, keep: list[torch.Tensor]) -> LeafClassifier:
+    """A smaller leaf classifier that keeps, in each convolution, the output channels listed in keep[i].
     Weights are copied, so the result works before any fine-tuning."""
     widths = tuple(len(k) for k in keep)
-    small = Waraqa(widths=widths)
+    small = LeafClassifier(widths=widths)
     old, new = conv_layers(model), conv_layers(small)
     prev = torch.arange(3)
     for (c0, b0), (c1, b1), k in zip(old, new, keep):

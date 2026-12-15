@@ -7,10 +7,10 @@
 #
 # Day 4 · Session 3 (Quality must survive) · 25 min.
 #
-# Nama's quality floor: a variant may lose at most **1 point** of accuracy on the held-out set
+# The quality floor of the advisory company (the case organisation, a private farm-advisory company): a variant may lose at most **1 point** of accuracy on the held-out set
 # overall and at most **2 points** on any crop. Compression changes errors unevenly, so the
 # check is per crop, and because the held-out set is finite each difference gets an interval.
-# You compare three compressed Waraqa variants with the original on the same leaves.
+# You compare three compressed leaf classifier variants with the original on the same leaves.
 #
 # **Tasks**
 # - [ ] Predictions of each variant · 4 min
@@ -40,11 +40,11 @@ sys.path.insert(0, os.getcwd())
 
 import numpy as np
 from scipy.stats import binomtest
-import nama as U
+import advisory as U
 
 x, y, crop = U.leaves("test", U.pick(2000, 600))
 FLOOR_ALL, FLOOR_CROP = 0.01, 0.02
-VARIANTS = {"8-bit": "waraqa_int8.onnx", "pruned": "waraqa_pruned.onnx", "Waraqa-S": "waraqa_s.onnx"}
+VARIANTS = {"8-bit": "classifier_int8.onnx", "pruned": "classifier_pruned.onnx", "small": "classifier_s.onnx"}
 print(f"mode {U.MODE}: {len(y)} held-out leaves; crops {dict(zip(U.CROPS, np.bincount(crop, minlength=4).tolist()))}")
 
 # %% [markdown]
@@ -54,7 +54,7 @@ print(f"mode {U.MODE}: {len(y)} held-out leaves; crops {dict(zip(U.CROPS, np.bin
 # a paired comparison compares the two models leaf by leaf.
 
 # %%
-right = {"original": U.onnx_predict(U.onnx_session(U.MODELS / "waraqa.onnx"), x) == y}
+right = {"original": U.onnx_predict(U.onnx_session(U.MODELS / "classifier.onnx"), x) == y}
 for name, f in VARIANTS.items():
     right[name] = U.onnx_predict(U.onnx_session(U.MODELS / f), x) == y
 for k, v in right.items():
@@ -185,7 +185,7 @@ U.save_reference("d4_3_quality", {"overall": overall, "by_crop": by_crop, "verdi
 
 # %% [markdown]
 # **Look at** an "uncertain" verdict: it is a request for more evidence (more date-palm leaves
-# in the evaluation set), not a pass. Write in one line what Nama should collect before
+# in the evaluation set), not a pass. Write in one line what the advisory company should collect before
 # deciding.
 
 # %% [markdown]
@@ -206,7 +206,7 @@ U.save_reference("d4_3_quality", {"overall": overall, "by_crop": by_crop, "verdi
 #
 # 1. Both models see the same leaves, so the leaves' difficulty cancels out; only the leaves
 #    they disagree on matter.
-# 2. Not yet by Nama's rule: the point estimate passes the 1-point floor but the interval
+# 2. Not yet by the advisory company's rule: the point estimate passes the 1-point floor but the interval
 #    reaches below it: uncertain.
 # 3. It has the fewest leaves in the held-out set (about one in ten).
 # </details>

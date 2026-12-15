@@ -7,7 +7,7 @@
 #
 # Day 1 · Session 1 (Compute, memory and bandwidth) · 25 min.
 #
-# Before Nama's models are touched, you measure the machine. Two numbers describe it for this
+# Before the models of the advisory company (the case organisation, a private farm-advisory company) are touched, you measure the machine. Two numbers describe it for this
 # course: how many floating-point operations per second it can do (**peak compute**) and how
 # many bytes per second it can move from memory (**bandwidth**). Then you take two layers,
 # estimate by hand how much they compute and how much they move, predict which limit binds
@@ -44,7 +44,7 @@ import numpy as np
 import torch
 import matplotlib
 import matplotlib.pyplot as plt
-import nama as U
+import advisory as U
 
 print(f"mode {U.MODE}, {U.THREADS} threads")
 print(U.machine())

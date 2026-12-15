@@ -43,8 +43,8 @@ import time
 import numpy as np
 import torch
 from PIL import Image
-import nama as U
-import retrain_waraqa as L
+import advisory as U
+import retrain_classifier as L
 
 folder = U.field_export()             # the same 224-pixel PNG export as Lab 1.3
 labels = np.array([int(r.split(",")[1]) for r in (folder / "labels.csv").read_text().splitlines()[1:]])

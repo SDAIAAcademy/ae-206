@@ -7,16 +7,16 @@
 #
 # Day 3 · Session 4 (Pruning or a smaller model) · 25 min.
 #
-# Two ways to a model with half the channels: prune the trained Waraqa (remove the least
-# important filters of every convolution, then fine-tune briefly), or train Waraqa-S, the same
-# architecture at half the width, from scratch. Nama supplies Waraqa-S, trained with the same
-# budget as Waraqa. You prune, fine-tune and compare.
+# Two ways to a model with half the channels: prune the trained leaf classifier (remove the least
+# important filters of every convolution, then fine-tune briefly), or train the small classifier, the same
+# architecture at half the width, from scratch. The advisory company (the case organisation, a private farm-advisory company) supplies the small classifier, trained with the same
+# budget as the leaf classifier. You prune, fine-tune and compare.
 #
 # **Tasks**
 # - [ ] Score channels by their L1 norm · 4 min
 # - [ ] Prune half and measure accuracy · 5 min
 # - [ ] Fine-tune briefly · 6 min
-# - [ ] Compare with Waraqa-S · 5 min
+# - [ ] Compare with the small classifier · 5 min
 # - [ ] Size, latency and accuracy table · 5 min
 # - [ ] ✱ Stretch · Mask half the weights without removing channels: does it run faster?
 #
@@ -40,9 +40,9 @@ sys.path.insert(0, os.getcwd())
 
 import numpy as np
 import torch
-import nama as U
+import advisory as U
 
-base = U.load_model("waraqa")
+base = U.load_model("classifier")
 x_tr, y_tr, _ = U.leaves("train", U.pick(8000, 2000))
 x_test, y_test, _ = U.leaves("test", U.pick(2000, 600))
 OUT = U.ARTIFACTS / "d3_4"
@@ -64,7 +64,7 @@ def row(name, m):
 
 
 print(f"mode {U.MODE}")
-row("Waraqa", base)
+row("Leaf classifier", base)
 
 # %% [markdown]
 # ## 1 · Score channels by their L1 norm
@@ -130,19 +130,19 @@ r_tuned = row(f"pruned + {STEPS} steps", tuned)
 assert r_tuned["accuracy"] >= r_pruned["accuracy"] - 0.02
 
 # %% [markdown]
-# ## 4 · Compare with Waraqa-S
+# ## 4 · Compare with the small classifier
 #
-# Waraqa-S has the same widths as the pruned model and was trained from scratch for as many
-# epochs as Waraqa. The course also supplies the pruned model it fine-tuned for a full epoch
-# (`waraqa_pruned`).
+# The small classifier has the same widths as the pruned model and was trained from scratch for as many
+# epochs as the leaf classifier. The course also supplies the pruned model it fine-tuned for a full epoch
+# (`classifier_pruned`).
 
 # %%
-row("Waraqa-S (from scratch)", U.load_model("waraqa_s"))
-row("pruned + 1 epoch (supplied)", U.load_model("waraqa_pruned"))
+row("Small classifier (from scratch)", U.load_model("classifier_s"))
+row("pruned + 1 epoch (supplied)", U.load_model("classifier_pruned"))
 
 # %% [markdown]
 # **Look at** the price of each route. Pruning starts from a trained model and needs only a
-# short fine-tune; training Waraqa-S cost a full training run. Distillation is a third route:
+# short fine-tune; training the small classifier cost a full training run. Distillation is a third route:
 # train the small model to match the large model's output probabilities instead of the labels
 # alone, so it learns which wrong classes are "nearly right".
 
@@ -180,7 +180,7 @@ U.save_reference("d3_4_prune", rows)
 # %% [markdown]
 # ## Check yourself
 #
-# 1. Why does removing channels speed Waraqa up while zeroing half its weights does not?
+# 1. Why does removing channels speed the leaf classifier up while zeroing half its weights does not?
 # 2. The pruned model lost 10 points before fine-tuning and recovered them. What happened?
 # 3. When would you prefer a smaller architecture trained from scratch?
 #
@@ -196,5 +196,5 @@ U.save_reference("d3_4_prune", rows)
 #
 # ## Carry forward
 #
-# The pruned and small models are both supplied (`data/models/waraqa_pruned.*`,
-# `waraqa_s.*`); Day 4 evaluates them against the quality floor.
+# The pruned and small models are both supplied (`data/models/classifier_pruned.*`,
+# `classifier_s.*`); Day 4 evaluates them against the quality floor.

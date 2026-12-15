@@ -7,8 +7,8 @@
 #
 # Day 1 · Session 3 (Profiling a training step) · 25 min.
 #
-# Nama's machine learning engineer retrains Waraqa every month on the leaves the field app uploads. Her script,
-# `retrain_waraqa.py`, reads the app's 224-pixel PNG export and "takes all night". Before anyone
+# The machine learning engineer of the advisory company (the case organisation, a private farm-advisory company) retrains the leaf classifier every month on the leaves the field app uploads. Her script,
+# `retrain_classifier.py`, reads the app's 224-pixel PNG export and "takes all night". Before anyone
 # buys a GPU, you find out where a step's time goes: data loading, forward pass, backward pass
 # or optimiser.
 #
@@ -44,8 +44,8 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 import matplotlib.pyplot as plt
-import nama as U
-import retrain_waraqa as L
+import advisory as U
+import retrain_classifier as L
 
 t0 = time.perf_counter()
 folder = U.field_export()          # builds the PNG export on first use (about a minute)
@@ -55,7 +55,7 @@ STEPS = U.pick(12, 6)
 # %% [markdown]
 # ## 1 · Run the slow script and time its first steps
 #
-# `L.run(loader, steps)` trains Waraqa from its warm-start checkpoint and returns, for each
+# `L.run(loader, steps)` trains the leaf classifier from its warm-start checkpoint and returns, for each
 # step, the seconds of each phase. It skips the first two steps, which pay for start-up.
 
 # %%
@@ -99,7 +99,7 @@ for k, v in med.items():
 # %%
 from torch.profiler import profile, record_function, ProfilerActivity
 
-model = U.load_model("waraqa_warm").train()
+model = U.load_model("classifier_warm").train()
 opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
 it = iter(L.make_loader(folder, seed=1))
 L.phase_step(model, opt, it)   # warm-up
@@ -162,7 +162,7 @@ plt.show()
 # ## 5 · Name the largest bottleneck
 #
 # Write the diagnosis in one sentence: which phase, its share, and what in it costs the time
-# (look at the loader in `nama.FieldExportSlow`: what does it do to each leaf, in which order,
+# (look at the loader in `advisory.FieldExportSlow`: what does it do to each leaf, in which order,
 # and in which process?). Then predict how fast a step could be if that phase cost nothing.
 
 # %%
@@ -187,7 +187,7 @@ print(DIAGNOSIS)
 # A sampling profiler looks at the whole Python program, including Pillow and the loader.
 # Install it (`uv add py-spy` locally, `pip install py-spy` in Colab) and run, from `labs/`:
 #
-# `py-spy record -o artifacts/retrain.svg -- python retrain_waraqa.py --steps 10`
+# `py-spy record -o artifacts/retrain.svg -- python retrain_classifier.py --steps 10`
 #
 # Open the SVG in a browser. The widest towers are where the time goes. On Linux you may need
 # `sudo` or `--nonblocking`; on Windows run it from a normal terminal.

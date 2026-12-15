@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import nama as U
+import advisory as U
 
 p22 = json.loads((U.ARTIFACTS / "d2_2_precision.json").read_text(encoding="utf-8"))
 p23 = json.loads((U.ARTIFACTS / "d2_3_fit.json").read_text(encoding="utf-8"))

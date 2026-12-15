@@ -7,7 +7,7 @@
 #
 # Day 2 · Session 4 (Compilation and fusion) · 25 min.
 #
-# Waraqa runs each layer as a separate operation: convolution, then batch norm, then ReLU, each
+# The leaf classifier runs each layer as a separate operation: convolution, then batch norm, then ReLU, each
 # reading and writing a whole activation. Fusion merges operations so the data is touched once;
 # a compiler does it for a whole graph. You do one fusion by hand (batch norm into the
 # convolution before it), then let a compiler try, and measure the first-call cost against the
@@ -47,9 +47,9 @@ import time
 import numpy as np
 import torch
 import torch.nn as nn
-import nama as U
+import advisory as U
 
-model = U.load_model("waraqa")
+model = U.load_model("classifier")
 x_test, y_test, _ = U.leaves("test", U.pick(2000, 600))
 BATCH = 32
 xb = U.to_input(x_test[:BATCH])
@@ -84,7 +84,7 @@ bench("eager", model)
 # `z = W * x`. Both are linear, so they combine into one convolution with
 #
 # - weight `W' = W * s` per output channel, where `s = gamma / sqrt(var + eps)`
-# - bias `b' = beta - mean * s` (Waraqa's convolutions have no bias of their own)
+# - bias `b' = beta - mean * s` (the leaf classifier's convolutions have no bias of their own)
 #
 # ✏️ **Exercise** · Return a new `nn.Conv2d` equal to `bn(conv(x))` (on paper first: AI-off).
 
@@ -115,7 +115,7 @@ except NotImplementedError:
 
 
 def fold_all(m):
-    """A copy of Waraqa with every batch norm folded into its convolution."""
+    """A copy of the leaf classifier with every batch norm folded into its convolution."""
     m = copy.deepcopy(m).eval()
     mods = list(m.features)
     for i in range(len(mods) - 1):

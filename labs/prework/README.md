@@ -17,7 +17,7 @@ spreadsheet and nothing else.
 
 ## 2. The machine
 
-Nama Agritech's farm-office laptop, with round figures for the exercise (Lab 1.1 measures the
+A farm-office laptop of the case organisation, a private farm-advisory company, with round figures for the exercise (Lab 1.1 measures the
 real ones on your own laptop):
 
 | | |

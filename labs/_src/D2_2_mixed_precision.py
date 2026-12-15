@@ -41,7 +41,7 @@ sys.path.insert(0, os.getcwd())
 
 import numpy as np
 import torch
-import nama as U
+import advisory as U
 
 x_tr, y_tr, _ = U.leaves("train", U.pick(4000, 1500))
 x_val, y_val, _ = U.leaves("val", U.pick(2000, 600))
@@ -74,7 +74,7 @@ print("CUDA GPU:", torch.cuda.is_available())
 # returns seconds per step. Both runs start from the same checkpoint and see the same batches.
 
 # %%
-m32 = U.load_model("waraqa_warm")
+m32 = U.load_model("classifier_warm")
 t32 = U.train_steps(m32, x_tr, y_tr, STEPS, seed=7)
 print(f"float32: median {np.median(t32[2:]) * 1000:.0f} ms per step")
 
@@ -91,7 +91,7 @@ print(f"float32: median {np.median(t32[2:]) * 1000:.0f} ms per step")
 # %%
 def train_bf16(steps):
     # BEGIN SOLUTION
-    m = U.load_model("waraqa_warm")
+    m = U.load_model("classifier_warm")
     return m, U.train_steps(m, x_tr, y_tr, steps, seed=7, autocast_dtype=torch.bfloat16)
     # END SOLUTION
 
@@ -100,7 +100,7 @@ def train_bf16(steps):
 try:
     m16, t16 = train_bf16(STEPS)
 except NotImplementedError:
-    m16 = U.load_model("waraqa_warm")
+    m16 = U.load_model("classifier_warm")
     t16 = U.train_steps(m16, x_tr, y_tr, STEPS, seed=7, autocast_dtype=torch.bfloat16)
 assert len(t16) == STEPS
 print(f"bfloat16 autocast: median {np.median(t16[2:]) * 1000:.0f} ms per step")
@@ -125,7 +125,7 @@ try:
     acc32, acc16 = val_accuracy(m32), val_accuracy(m16)
 except NotImplementedError:
     acc32, acc16 = U.accuracy(m32, x_val, y_val), U.accuracy(m16, x_val, y_val)
-start = U.accuracy(U.load_model("waraqa_warm"), x_val, y_val)
+start = U.accuracy(U.load_model("classifier_warm"), x_val, y_val)
 print(f"validation accuracy: start {start:.3f}, float32 {acc32:.3f}, bfloat16 {acc16:.3f}")
 
 # %% [markdown]
@@ -139,7 +139,7 @@ print(f"validation accuracy: start {start:.3f}, float32 {acc32:.3f}, bfloat16 {a
 # %%
 for name, t, acc, dt in (("float32", t32, acc32, None), ("bfloat16 autocast", t16, acc16, torch.bfloat16)):
     ms = float(np.median(t[2:]) * 1000)
-    m = U.load_model("waraqa_warm")
+    m = U.load_model("classifier_warm")
     U.train_steps(m, x_tr, y_tr, 1, autocast_dtype=dt)            # optimiser state exists before measuring
     _, peak = U.peak_rss_mb(lambda: U.train_steps(m, x_tr, y_tr, 1, autocast_dtype=dt))
     results[name] = {"ms_per_step": ms, "leaves_per_s": 64 / ms * 1000, "peak_mb": peak, "val_accuracy": acc}
@@ -162,7 +162,7 @@ U.save_reference("d2_2_precision", {"capability": cap, "results": results})
 # %%
 if torch.cuda.is_available():
     dev = torch.device("cuda")
-    g = U.load_model("waraqa_warm").to(dev)
+    g = U.load_model("classifier_warm").to(dev)
     opt = torch.optim.AdamW(g.parameters(), lr=1e-3)
     scaler = torch.amp.GradScaler("cuda")
     xb, yb = U.to_input(x_tr[:64]).to(dev), torch.from_numpy(y_tr[:64]).long().to(dev)
@@ -179,10 +179,10 @@ else:
     print("no GPU here: run this cell in a Colab GPU runtime")
 
 # %% [markdown]
-# ## ✱ Stretch · Which loss scale for Waraqa, on any machine
+# ## ✱ Stretch · Which loss scale for the leaf classifier, on any machine
 #
 # float16 autocast also runs on a processor (slowly), which is enough to see what it does to
-# gradients. One backward pass of the finished Waraqa on one batch, in float32 and then in
+# gradients. One backward pass of the finished leaf classifier on one batch, in float32 and then in
 # float16 autocast with the loss multiplied by a scale and the gradients divided back. Count the
 # entries that are nonzero in float32 and zero in float16 (lost), the entries that are infinite
 # or NaN, and the relative error of the whole gradient. This takes a few minutes.
@@ -195,7 +195,7 @@ xs, ys = U.to_input(x_tr[:64]), torch.from_numpy(y_tr[:64]).long()   # the same 
 
 
 def flat_grads(dtype=None, scale=1.0):
-    m = U.load_model("waraqa")
+    m = U.load_model("classifier")
     m.train()
     with (torch.autocast("cpu", dtype=dtype) if dtype else U._null()):
         out = m(xs)
@@ -232,10 +232,10 @@ if rows:
         print(f"{s:10d} {100 * lost:8.3f} {bad:8d} {100 * err:8.2f}")
     assert rows[1][1] == 0 and rows[2 ** 16][1] == 0, "no overflow expected at scales 1 and 65,536"
     assert rows[2 ** 16][2] < rows[1][2], "scaling should bring the gradient closer to float32"
-    assert rows[2 ** 24][1] > 0, "a scale of 2**24 should overflow Waraqa's largest gradients"
+    assert rows[2 ** 24][1] > 0, "a scale of 2**24 should overflow the leaf classifier's largest gradients"
 
 # %% [markdown]
-# **Look at** the table. Which scales are safe for Waraqa, and why does Waraqa overflow at a
+# **Look at** the table. Which scales are safe for the leaf classifier, and why does the leaf classifier overflow at a
 # smaller scale than a model whose gradients are tiny? Write the scale you would start a
 # gradient scaler at.
 
@@ -244,7 +244,7 @@ if rows:
 #
 # 1. bfloat16 and float16 both use 16 bits. What does each give up?
 # 2. Why are the weights kept in float32 during mixed-precision training?
-# 3. bfloat16 was slower on your laptop. Is mixed precision then useless for Nama?
+# 3. bfloat16 was slower on your laptop. Is mixed precision then useless for the advisory company (the case organisation, a private farm-advisory company)?
 # 4. Stretch: a float16 run shows a finite loss, no inf or NaN, and gradients that are zero only
 #    in float16. What is wrong, and what is the fix?
 #
@@ -259,8 +259,8 @@ if rows:
 #    a rule.
 # 4. Underflow: those gradients fell below float16's smallest number. Scale the loss before
 #    backward and divide the gradients before the step, at a scale that brings the error down
-#    without any inf or NaN. In this course's run, Waraqa was safe at 256 and 65,536 and
-#    overflowed at 2**24, because its largest gradients are much larger than Hasad's.
+#    without any inf or NaN. In this course's run, the leaf classifier was safe at 256 and 65,536 and
+#    overflowed at 2**24, because its largest gradients are much larger than the questions model's.
 # </details>
 #
 # ## Carry forward
