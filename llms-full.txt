@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.2.0"
+version: "2027.3.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -12,11 +12,11 @@ source: "https://sdaiaacademy.github.io/ae-206/"
 
 Find where time and memory go on one machine, fix the largest cost first, and prove each speed-up kept its quality
 
-Participants find out where time and memory go between raw data and a served prediction, and fix the largest cost first. For a fictional agritech company they profile a data pipeline and a training step, estimate memory from weights, activations, optimiser state and the key-value cache, apply mixed precision, batching, quantisation and pruning, export a model to a portable runtime, and benchmark latency, throughput and quality with repeated runs and intervals. Labs run on a laptop CPU, with an optional free notebook GPU, and every speed-up must be measured and checked for loss of quality.
+Participants find out where time and memory go between raw data and a served prediction, and fix the largest cost first. For a fictional agritech company they profile a data pipeline and a training step, estimate memory from weights, activations, optimiser state and the key-value cache, apply mixed precision, dynamic batching, output caps, quantisation and pruning, export a model to a portable runtime, benchmark latency, throughput and quality with repeated runs and intervals, and break a field request into stages to fix the largest one. Labs run on a laptop CPU, with an optional free notebook GPU, and every speed-up must be measured and checked for loss of quality.
 
 - **Audience:** Practitioners. Graduates and early-career developers who have completed the FN courses or passed the placement test, and software engineers moving into AI work.
 - **Prerequisites:** AE-202 Deep Learning and Generative AI Fundamentals; Trains a small neural network with a hand-written training loop; Reads a histogram and computes a percentile; Setup: a laptop with uv (any recent processor, 8 GB of memory), or Google Colab, where a free GPU runtime is optional. Nothing downloads a model: both models are in the repository. Run 00_setup_check before Day 1; see labs/README.md.
-- **Case study:** Nama Agritech: Nama Agritech is a fictional farm-advisory company whose agents run two models on old farm-office laptops: Waraqa, a leaf-disease classifier trained on 20,000 synthetic leaf images in ten disease classes and four crops, and Hasad, a small language model the course trained to answer 2,000 synthetic Arabic farmer questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English. Participants measure, profile, estimate memory, compress, export and benchmark both against the budget Nama set for its laptops; all data is synthetic and generated with a fixed seed.
+- **Case study:** A private farm-advisory company: A private farm-advisory company (the case organisation, fictional; the advisory company below) has agents who run two models on old farm-office laptops: a leaf-disease classifier trained on 20,000 synthetic leaf images in ten disease classes and four crops (the leaf classifier), and a small language model the course trained to answer 2,000 synthetic Arabic farmer questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English (the questions model). Participants measure, profile, estimate memory, compress, export and benchmark both against the budget the advisory company set for its laptops; all data is synthetic and generated with a fixed seed.
 
 ## Outcomes
 
@@ -26,7 +26,7 @@ Participants find out where time and memory go between raw data and a served pre
 - LO4 (Applied): Apply mixed precision, batching and compilation and report their effect on speed, memory and accuracy, given the training and inference scripts and a fixed test set
 - LO5 (Applied): Apply post-training quantisation and pruning, export the model to a portable runtime and compare size, latency and quality with the original, given the trained classifier, a small language model and a held-out evaluation set
 - LO6 (Applied): Prepare a benchmark that controls warm-up, repetitions, batch size and input mix, and report percentiles with confidence intervals, given two model variants and a target laptop
-- LO7 (Performance): Optimise a model and its serving path to meet a stated latency and memory budget on a target device while keeping quality within an agreed tolerance, given a budget set by the company for its farm-office laptops and a quality floor on the held-out set
+- LO7 (Performance): Optimise a model and its request path, from the input on the device to the reply, to meet a stated latency and memory budget on a target device while keeping quality within an agreed tolerance, given a budget set by the company for its farm-office laptops and a quality floor on the held-out set
 
 ## Day 1: Measure first
 
@@ -51,14 +51,14 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 > **Day 5 · Capstone.** An optimisation study on a model you choose, in a public repository, defended in eight minutes with a live re-run of your benchmark.
 
-#### [day1#nama-agritech] Nama Agritech: two models on old farm-office laptops
+#### [day1#case-study] The case organisation: two models on old farm-office laptops
 
 *One case study all week*
 
-A fictional farm-advisory company. Its agents visit farms with a laptop that is several years old, often offline.
+A private farm-advisory company (fictional), called the advisory company from here on. Its agents visit farms with a laptop that is several years old, often offline.
 
-- **Waraqa ورقة.** Classifies a photographed leaf into healthy or one of nine diseases, on tomato, cucumber, citrus and date palm.
-- **Hasad حصاد.** A small language model that answers farmers' questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English.
+- **The leaf classifier مُصنِّف الأوراق.** Classifies a photographed leaf into healthy or one of nine diseases, on tomato, cucumber, citrus and date palm.
+- **The questions model نموذج الأسئلة.** A small language model that answers farmers' questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English.
 - **The budget.** Fast enough per leaf, small enough to ship, light on memory, and no quality lost where farmers would notice.
 
 #### [day1#setup-check] Run the setup check now: it builds the data and loads both models
@@ -70,7 +70,7 @@ A fictional farm-advisory company. Its agents visit farms with a laptop that is 
 3. The check prints your processor, threads and memory, builds the held-out leaves and answers one farmer question.
 4. Its last line says whether this machine can compile models (Lab 2.4).
 
-- **Quick mode.** Set `NAMA_QUICK=1` for smaller runs. Every solution finishes in minutes on a laptop processor.
+- **Quick mode.** Set `AE206_QUICK=1` for smaller runs. Every solution finishes in minutes on a laptop processor.
 - **Write down your machine.** Every number this week is a number on a machine.
 
 #### [day1#agenda] Measure first
@@ -221,7 +221,7 @@ for _ in range(100):
 
 #### [day1#latency-distribution] Latency has a floor and a long right tail
 
-*Measured in Lab 1.2: one Waraqa inference, batch 1, 100 calls*
+*Measured in Lab 1.2: one leaf classifier inference, batch 1, 100 calls*
 
 - **5.7 ms** median
 - **7.4 ms** 95th percentile
@@ -272,7 +272,7 @@ A farm-office laptop runs a browser, a sync client and an antivirus scan. Write 
 
 *Checkpoint*
 
-**Question:** 100 warm calls of Waraqa: mean 6.1 ms, median 5.2 ms, 95th percentile 9.8 ms, first call 140 ms. The budget from the head of advisory products says "per leaf, in the office". Which number do you compare with it?
+**Question:** 100 warm calls of the leaf classifier: mean 6.1 ms, median 5.2 ms, 95th percentile 9.8 ms, first call 140 ms. The budget from the head of advisory products says "per leaf, in the office". Which number do you compare with it?
 
 - A. The mean, 6.1 ms
 - B. The median, 5.2 ms
@@ -283,7 +283,7 @@ A farm-office laptop runs a browser, a sync client and an antivirus scan. Write 
 
 Lab 1.2 · 25 min
 
-Time one Waraqa inference 100 times, plot the distribution and show how the first calls and a busy machine change it.
+Time one leaf classifier inference 100 times, plot the distribution and show how the first calls and a busy machine change it.
 
 [D1_2_timing_noise.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_2_timing_noise.ipynb)
 
@@ -320,7 +320,7 @@ Time one Waraqa inference 100 times, plot the distribution and show how the firs
 *The supplied slow script*
 
 ```python
-# file: nama.py · FieldExportSlow
+# file: advisory.py · FieldExportSlow
 img = Image.open(self.folder / name).convert("RGB")   # decode a PNG
 img = img.rotate(angle, resample=Image.BILINEAR)       # augment at 224 px
 img = img.resize((64, 64), Image.BILINEAR)             # then shrink
@@ -333,7 +333,7 @@ x = torch.tensor(np.array(img), dtype=torch.float32)   # one leaf at a time
 *Timers around phases*
 
 ```python
-# file: retrain_waraqa.py · phase_step
+# file: retrain_classifier.py · phase_step
 t0 = time.perf_counter(); x, y = next(batches)
 t1 = time.perf_counter(); loss = F.cross_entropy(model(x), y)
 t2 = time.perf_counter(); loss.backward()
@@ -390,7 +390,7 @@ One step: 2,142 ms. One epoch of 16,000 leaves at this rate: about 9 minutes.
 ```bash
 # file: from labs/
 py-spy record -o artifacts/retrain.svg \
-  -- python retrain_waraqa.py --steps 10
+  -- python retrain_classifier.py --steps 10
 ```
 
 #### [day1#checkpoint-3] What do you fix first?
@@ -527,7 +527,7 @@ Add parallel loading, a cache of decoded images and a faster image format to the
 
 *Tomorrow · Day 2*
 
-Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then test mixed precision, gradient accumulation, activation checkpointing and compilation on Waraqa. Bring your Lab 1.1 peak and bandwidth figures.
+Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then test mixed precision, gradient accumulation, activation checkpointing and compilation on the leaf classifier. Bring your Lab 1.1 peak and bandwidth figures.
 
 ## Day 2: Memory and training efficiency
 
@@ -596,7 +596,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 #### [day2#memory-measured] Activations dominate, and grow in proportion to the batch
 
-*Measured in Lab 2.1: one AdamW step of Waraqa*
+*Measured in Lab 2.1: one AdamW step of the leaf classifier*
 
 | Batch | Estimate MB | Saved activations MB | Measured peak MB |
 | --- | --- | --- | --- |
@@ -622,7 +622,7 @@ Saved activations are counted exactly by autograd hooks; the peak is the process
 
 | Model | Weights, float32 | + gradients + AdamW |
 | --- | --- | --- |
-| Waraqa, 0.29 M parameters | 1.2 MB | 4.6 MB |
+| Leaf classifier, 0.29 M parameters | 1.2 MB | 4.6 MB |
 | A 1 B parameter model | 4 GB | 16 GB |
 | A 7 B parameter model | 28 GB | 112 GB |
 
@@ -632,7 +632,7 @@ That is why language models are trained in reduced precision with sharded optimi
 
 *Checkpoint*
 
-**Question:** Waraqa's step peaks at 1,000 MB at batch 256, of which about 10 MB is weights, gradients and optimiser state. Predict the peak at batch 512.
+**Question:** The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 10 MB is weights, gradients and optimiser state. Predict the peak at batch 512.
 
 - A. About 1,010 MB: only the batch's input grows
 - B. About 4,000 MB: memory grows with the square of the batch
@@ -643,7 +643,7 @@ That is why language models are trained in reduced precision with sharded optimi
 
 Lab 2.1 · 25 min
 
-Estimate, then measure, peak training memory of Waraqa for weights, activations and optimiser state at batch 16, 64 and 256.
+Estimate, then measure, peak training memory of the leaf classifier for weights, activations and optimiser state at batch 16, 64 and 256.
 
 [D2_1_memory_budget.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_1_memory_budget.ipynb)
 
@@ -692,19 +692,19 @@ opt.step()                           # float32 master weights
 - On a CPU, autocast defaults to bfloat16; on a GPU to float16.
 - float16 needs a **gradient scaler** to keep small gradients from underflowing.
 
-#### [day2#fp16-underflow-signs] float16 lost 2.9% of Hasad's gradients without a single error
+#### [day2#fp16-underflow-signs] float16 lost 3.5% of the questions model's gradients without a single error
 
-*Measured: Hasad, one backward pass on 32 questions it already answers well*
+*Measured: the questions model, one backward pass on 32 questions it already answers well*
 
 | Layer group | Entries | Zero in float16 only |
 | --- | --- | --- |
-| Embeddings | 26,496 | 9.70% |
-| Feed-forward | 790,272 | 3.26% |
-| Attention | 396,288 | 1.83% |
-| Norms | 3,328 | 0.24% |
-| **All** | 1,216,384 | **2.92%** |
+| Embeddings | 27,008 | 10.94% |
+| Feed-forward | 790,272 | 4.04% |
+| Attention | 396,288 | 2.05% |
+| Norms | 3,328 | 0.21% |
+| **All** | 1,216,896 | **3.53%** |
 
-- Loss 0.000413 in both runs, no infinity or NaN: **not overflow**.
+- Loss 0.000357 in both runs, no infinity or NaN: **not overflow**.
 - The same batch in float32 gives every one of these entries a nonzero gradient: **not the learning rate**.
 - Gradients that are zero only in float16 fell below its smallest number, about 6e-8: **underflow**.
 
@@ -714,10 +714,10 @@ opt.step()                           # float32 master weights
 
 | Loss scale | Lost | Inf or NaN | Error vs float32 |
 | --- | --- | --- | --- |
-| 1 | 2.92% | 0 | 12.14% |
-| 256 | 0.01% | 0 | 0.34% |
-| 65,536 | 0.00% | 0 | 0.30% |
-| 16.8 million | 0.00% | 0 | 0.31% |
+| 1 | 3.53% | 0 | 15.44% |
+| 256 | 0.01% | 0 | 0.31% |
+| 65,536 | 0.00% | 0 | 0.29% |
+| 16.8 million | 0.00% | 0 | 0.29% |
 | 4.3 billion | 0.00% | 1.2 million | unusable |
 
 ```python
@@ -767,7 +767,7 @@ The blog post's "twice as fast" may hold on its hardware. On this one, the measu
 
 *Checkpoint*
 
-**Question:** On a laptop whose processor reports AVX2 only, bfloat16 autocast made Waraqa's training step slower with the same accuracy. What is the best explanation?
+**Question:** On a laptop whose processor reports AVX2 only, bfloat16 autocast made the leaf classifier's training step slower with the same accuracy. What is the best explanation?
 
 - A. The model is too small to benefit from any optimisation
 - B. bfloat16 lost precision, so the step had to do more work
@@ -778,7 +778,7 @@ The blog post's "twice as fast" may hold on its hardware. On this one, the measu
 
 Lab 2.2 · 25 min
 
-Train Waraqa from a warm-start checkpoint with and without bfloat16 autocast and compare time per step and validation accuracy.
+Train the leaf classifier from a warm-start checkpoint with and without bfloat16 autocast and compare time per step and validation accuracy.
 
 [D2_2_mixed_precision.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_2_mixed_precision.ipynb)
 
@@ -878,7 +878,7 @@ logits = model.head(feats.mean(dim=(2, 3)))
 
 Lab 2.3 · 25 min
 
-Fit an effective batch of 256 into Nama's training memory budget with gradient accumulation and activation checkpointing, and measure what each costs in time.
+Fit an effective batch of 256 into the advisory company's training memory budget with gradient accumulation and activation checkpointing, and measure what each costs in time.
 
 [D2_3_accumulate_checkpoint.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_3_accumulate_checkpoint.ipynb)
 
@@ -958,7 +958,7 @@ First call with compilation: 13.0 s (backend aot_eager).
 
 *Checkpoint*
 
-**Question:** Compiling Waraqa costs 20 s on the first call and saves 2 ms per batch. The field app starts, classifies about 50 leaves, and closes. Should it compile at start-up?
+**Question:** Compiling the leaf classifier costs 20 s on the first call and saves 2 ms per batch. The field app starts, classifies about 50 leaves, and closes. Should it compile at start-up?
 
 - A. Yes: 2 ms per batch is a 20% gain
 - B. No: 50 leaves save well under a second, and the agent waits 20 s at every start
@@ -969,7 +969,7 @@ First call with compilation: 13.0 s (backend aot_eager).
 
 Lab 2.4 · 25 min
 
-Fold batch norm into Waraqa's convolutions by hand, compile the model where a compiler is available, and measure the first-call cost and the steady-state speed-up.
+Fold batch norm into the leaf classifier's convolutions by hand, compile the model where a compiler is available, and measure the first-call cost and the steady-state speed-up.
 
 [D2_4_compile_fusion.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_4_compile_fusion.ipynb)
 
@@ -992,7 +992,7 @@ Fold batch norm into Waraqa's convolutions by hand, compile the model where a co
 
 *Tomorrow · Day 3*
 
-Tomorrow you serve Waraqa at batch sizes from 1 to 64, run Hasad on the laptop and size its key-value cache, decide which farmer questions may leave the device, then quantise and prune both models and measure what each change costs in quality.
+Tomorrow you serve the leaf classifier at batch sizes from 1 to 64, run the questions model on the laptop and size its key-value cache, decide which farmer questions may leave the device, then quantise and prune both models and measure what each change costs in quality.
 
 ## Day 3: Inference and compression
 
@@ -1010,8 +1010,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Today*
 
-- **Session 1 · Latency, throughput and batching**: Latency against throughput, batching and the queue that batching creates
-- **Session 2 · Language model inference on a laptop**: Prefill and decode, the key-value cache and its arithmetic, and which questions may leave the device
+- **Session 1 · Latency, throughput and dynamic batching**: Latency against throughput, the wait a fixed batch creates, and a dynamic batcher that batches the requests in flight
+- **Session 2 · A small language model on the device**: Prefill and decode, the time every output token adds, the key-value cache, and which questions are answered on the device
 - **Session 3 · Quantisation**: Quantisation formats, scales and calibration, for a classifier and a language model
 - **Session 4 · Pruning or a smaller model**: Unstructured and structured pruning, a smaller architecture, and distillation as an idea
 
@@ -1019,33 +1019,33 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Review of Day 2*
 
-**Question:** Waraqa's training peak at batch 256 is about 40 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch?
+**Question:** The leaf classifier's training peak at batch 256 is about 40 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch?
 
 - A. Switching AdamW for SGD to drop the optimiser state
 - B. Accumulating four micro-batches of 64
 - C. Storing the weights in 16 bits
 - D. Folding batch norm into the convolutions
 
-### Session 1: Latency, throughput and batching
+### Session 1: Latency, throughput and dynamic batching
 
-#### [day3#s1] Latency, throughput and batching
+#### [day3#s1] Latency, throughput and dynamic batching
 
 *Session 1*
 
 - Measure latency and throughput across batch sizes
 - Explain why batching raises throughput and latency together
-- Choose a batch size for a latency budget
+- Choose a dynamic batcher's maximum batch and maximum wait for a latency budget
 
 #### [day3#latency-vs-throughput] Latency is how long one request waits; throughput is how many finish per second
 
-*Two kinds of work at Nama*
+*Two kinds of work at the advisory company*
 
 - **In the office: latency.** An agent photographs one leaf and waits. Budget: 15 ms at the 95th percentile.
 - **At night: throughput.** The office re-scores the day's archive. Nobody waits for one leaf; the job must finish.
 
 #### [day3#batch-sweep] Batching raises throughput until the cores are busy, and raises latency all the way
 
-*Measured in Lab 3.1: Waraqa in PyTorch, four threads*
+*Measured in Lab 3.1: the leaf classifier in PyTorch, four threads*
 
 | Batch | Median ms per batch | ms per leaf | Leaves per s |
 | --- | --- | --- | --- |
@@ -1065,61 +1065,75 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 - Office, 2 leaves per second: batch 1 is the only batch that meets the budget.
 - Night archive, 200 per second: larger batches fill fast and serve more.
-- Servers batch **dynamically**: up to b requests or t milliseconds, whichever comes first.
+- A fixed batch size waits for its last request, however long that takes.
 
-#### [day3#goodput] Count only the requests served within the objective
+#### [day3#dynamic-batcher] A dynamic batcher starts a batch when it is full or when the oldest request has waited long enough
 
-*Goodput against a service objective*
+*Batching the requests already in flight*
 
-**500 x 50% = 250** leaves per second of goodput, for a server that answers 500 per second with half of them late
+1. **Queue** requests arrive one by one, at random
+2. **Rule** start at *max batch* requests, or after *max wait* ms
+3. **Worker** one pass over the batch, when it is free
 
-- Throughput counts everything; goodput counts what the user accepts.
-- A larger batch can raise throughput and lower goodput.
-- Load tests of a real service measure it: AE-205 does that under load.
+- **Max wait** caps the extra latency a request can pay for company.
+- **Max batch** caps the memory and the time of one pass.
+- On a graphics processor, batch 1 leaves most of the device idle: batching buys even more there.
 
-#### [day3#checkpoint-1] Which batch size for the office?
+#### [day3#dynamic-batcher-sim] At the regional peak the batcher keeps up; in a quiet office its wait is pure cost
+
+*Simulated in Lab 3.1 with the batch times of the course's run*
+
+| Traffic | Setting | Median ms | p95 ms | Mean batch |
+| --- | --- | --- | --- | --- |
+| 150 leaves per second | one leaf at a time | 4,149 | 7,902 | 1.0 |
+| 150 leaves per second | max batch 8, max wait 2 ms | 21.9 | 48.9 | 2.3 |
+| 150 leaves per second | max batch 8, max wait 10 ms | 26.8 | 53.0 | 3.1 |
+| 2 leaves per second | one leaf at a time | 7.9 | 7.9 | 1.0 |
+| 2 leaves per second | max batch 8, max wait 10 ms | 17.9 | 17.9 | 1.0 |
+
+#### [day3#checkpoint-1] Which setting for the regional peak?
 
 *Checkpoint*
 
-**Question:** Waraqa serves more leaves per second at batch 16 than at batch 1 (Lab 3.1). In the office, an agent sends one leaf about every two seconds. Which batch size should the office app use?
+**Question:** 140 leaves arrive per second. One leaf takes 9 ms; a batch of 4 takes 22 ms. Budget: 60 ms at the 95th percentile. What should serve the peak?
 
-- A. 16, for the throughput
-- B. 4, a compromise
-- C. 1: requests are rare, so any larger batch adds seconds of waiting
-- D. 64, the cheapest per leaf
+- A. One leaf at a time, so no leaf waits
+- B. A fixed batch of 64, the cheapest per leaf
+- C. A dynamic batcher with a maximum batch of 8 and a maximum wait of 2 ms
+- D. A dynamic batcher with a maximum wait of 200 ms
 
 #### [day3#lab-3-1] Batch size against latency
 
 Lab 3.1 · 25 min
 
-Serve Waraqa at batch sizes from 1 to 64, plot latency against throughput and add the time a request waits for its batch.
+Serve the leaf classifier at batch sizes from 1 to 64, add the time a request waits for a fixed batch, then write a dynamic batcher's rule and choose its maximum batch and maximum wait for a quiet office and a busy regional peak.
 
 [D3_1_batching.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_1_batching.ipynb)
 
 - [ ] Time batch sizes from 1 to 64 (6 min)
-- [ ] Throughput per batch size (4 min)
-- [ ] Plot latency against throughput (5 min)
-- [ ] Add the wait for the batch to fill (6 min)
-- [ ] Pick the batch size for the farm office (4 min)
-- [ ] ✱ Stretch: Simulate dynamic batching with a timeout and find its tail latency
+- [ ] Throughput per batch size, and the plot (4 min)
+- [ ] Add the wait for a fixed batch to fill (5 min)
+- [ ] A dynamic batcher: maximum batch and maximum wait (6 min)
+- [ ] Settings for the office and for the regional peak (4 min)
+- [ ] ✱ Stretch: Double the regional peak: which setting still meets the budget?
 
-### Session 2: Language model inference on a laptop
+### Session 2: A small language model on the device
 
-#### [day3#s2] Language model inference on a laptop
+#### [day3#s2] A small language model on the device
 
 *Session 2*
 
-- Measure time to first token and tokens per second
+- Measure time to first token, decode speed and the answer time under an output cap
 - Size a key-value cache from the model's shape
-- Route a question by its data classification
+- Decide which questions are answered on the device: data classification, no network, latency
 
-#### [day3#meet-hasad] Hasad: a small open-weight model the course trained, shipped in the repository
+#### [day3#meet-questions-model] The questions model: a small open-weight model the course trained, shipped in the repository
 
 *The language model on the laptop*
 
 - A decoder-only transformer: 6 layers, width 128, 4 heads, a context of 512.
 - 1.27 million parameters; one token is one character.
-- Trained on Nama's synthetic advisory facts; it answers the farmer questions of the case.
+- Trained on the advisory company's synthetic facts; it answers the farmer questions of the case.
 
 - **Why so small.** Every lab runs on a laptop processor and nothing is downloaded. The arithmetic of prefill, decode and the cache is the same at any size.
 
@@ -1133,7 +1147,7 @@ Serve Waraqa at batch sizes from 1 to 64, plot latency against throughput and ad
 - **Time to first token.** What the farmer feels before anything appears. Grows with the prompt.
 - **Tokens per second.** How fast the answer streams. Depends on bytes read per token.
 
-#### [day3#hasad-measured] Time to first token grows with the context; decoding slows far less
+#### [day3#lm-measured] Time to first token grows with the context; decoding slows far less
 
 *Measured in Lab 3.2: farm notes before the question*
 
@@ -1143,11 +1157,33 @@ Serve Waraqa at batch sizes from 1 to 64, plot latency against throughput and ad
 | 256 | 328 | 30.3 | 220 |
 | 448 | 432 | 45.1 | 163 |
 
+#### [day3#output-cost] The wait for a whole answer grows with its length
+
+*Every output token is one more decode step*
+
+- **answer time = TTFT + (output tokens - 1) / decode speed.** The questions model, 64 characters of notes: TTFT 13.9 ms, 233 tokens per second (Lab 3.2).
+
+| Output tokens | Answer ms | Share in decode |
+| --- | --- | --- |
+| 40 | 181 | 92% |
+| 120 | 525 | 97% |
+| 240 | 1,040 | 99% |
+
+#### [day3#output-cap] Cap the output and ask for short answers; a faster prefill cannot save a long answer
+
+*The most direct lever on a long wait*
+
+- Set a maximum number of output tokens in the runtime or the API call.
+- Ask for the length the farmer needs: one sentence and the number.
+- A capped answer can stop mid-sentence: the application checks why generation stopped (AE-203).
+
+- **At a real model's size.** 4 GB of weights read per token at the laptop's 33.7 GB/s (Day 1): at most about 8 tokens per second. 300 tokens take over 35 s; 80 tokens about 10 s.
+
 #### [day3#kv-cache] The cache keeps each token's key and value in every layer, so decode never recomputes them
 
 *The key-value cache*
 
-- **bytes = 2 x layers x (heads x head size) x tokens x bytes per number.** Hasad: 2 x 6 x 128 x tokens x 4 = 6,144 bytes per token.
+- **bytes = 2 x layers x (heads x head size) x tokens x bytes per number.** The questions model: 2 x 6 x 128 x tokens x 4 = 6,144 bytes per token.
 
 | Tokens | Estimate | Cache tensors |
 | --- | --- | --- |
@@ -1164,18 +1200,18 @@ Serve Waraqa at batch sizes from 1 to 64, plot latency against throughput and ad
 | 16 layers, 8 key-value heads of 64 | 4,096 | 134 MB |
 | 32 layers, 8 key-value heads of 128 | 8,000 | 1.05 GB |
 
-Serving systems page the cache into blocks so that conversations share memory without fragmenting it (PagedAttention).
+On one laptop, cap the context and the number of open conversations; how a serving engine shares this memory across many conversations is AE-401's subject.
 
-#### [day3#route-by-classification] Nama routes farmer questions by data classification before by speed
+#### [day3#route-by-classification] The advisory company routes farmer questions by data classification before by speed
 
 *Which questions may leave the laptop*
 
-- Nama applies the four levels of the **NDMO Data Classification Policy**: Top Secret, Secret, Restricted, Public.
+- The advisory company applies the four levels of the **NDMO Data Classification Policy**: Top Secret, Secret, Restricted, Public.
 - The policy lists personally identifiable information (names, addresses, phone numbers, identity numbers) among its examples of Restricted data.
 - The data protection officer's rule: Restricted questions are answered **on the device only**; Public ones may go to a hosted model.
 
 - Restricted: a question with a mobile number or an identity number
-- Public: "How often do I water tomatoes in Qassim in summer?"
+- Public: "How often do I water tomatoes in Region A in summer?"
 
 #### [day3#routing-result] A router must never leak; keeping a Public question local only costs speed
 
@@ -1186,6 +1222,14 @@ Serving systems page the cache into blocks so that conversations share memory wi
 - **0** Public questions kept on the device
 
 > **Patterns catch the formats they know.** A phone number written in words passes. A router is a control to test, not a guarantee.
+
+#### [day3#on-device-offline] A small model on the device answers when the network cannot, and without a round trip
+
+*Why a small model on the device at all*
+
+- **Offline.** Some farm offices lose their link for hours. A hosted model then answers nothing; the questions model on the laptop still does.
+- **No round trip.** A hosted answer waits at least one network round trip before its first token. The questions model's first token came in 14 to 45 ms.
+- **The price.** A small model knows its narrow task only. Open questions go to the hosted model when the office is online and the question is Public.
 
 #### [day3#checkpoint-2] What grows with the context?
 
@@ -1198,19 +1242,18 @@ Serving systems page the cache into blocks so that conversations share memory wi
 - C. The number of tokens in the answer
 - D. The time to first token and the size of the key-value cache
 
-#### [day3#lab-3-2] Hasad on a laptop
+#### [day3#lab-3-2] The questions model on a laptop
 
 Lab 3.2 · 25 min
 
-Measure Hasad's time to first token and tokens per second at three context lengths, size its key-value cache, and route farmer questions to the device or a hosted model by data classification.
+Measure the questions model's time to first token and decode speed at three context lengths and its answer time under three output caps, size its key-value cache, and route farmer questions to the device or a hosted model by data classification and network.
 
 [D3_2_lm_inference.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_2_lm_inference.ipynb)
 
-- [ ] Time to first token at three context lengths (6 min)
-- [ ] Tokens per second while decoding (4 min)
-- [ ] Size the key-value cache by hand (5 min)
-- [ ] Check the estimate against the cache tensors (4 min)
-- [ ] Route questions by classification (6 min)
+- [ ] Time to first token and decode speed at three context lengths (7 min)
+- [ ] Answer time under three output caps (5 min)
+- [ ] Size the key-value cache by hand and check it (6 min)
+- [ ] Device or hosted: classification, then the network (7 min)
 - [ ] ✱ Stretch: Decode without the cache and measure what it costs
 
 ### Session 3: Quantisation
@@ -1257,20 +1300,20 @@ class Reader(CalibrationDataReader):
         self.i += 16
         return out
 
-quantize_static("waraqa_pre.onnx", "waraqa_int8.onnx", Reader(x_cal),
+quantize_static("classifier_pre.onnx", "classifier_int8.onnx", Reader(x_cal),
                 quant_format=QuantFormat.QDQ, per_channel=True)
 ```
 
-#### [day3#waraqa-int8] The 8-bit file is a quarter of the size and slightly faster, with the same accuracy overall
+#### [day3#classifier-int8] The 8-bit file is a quarter of the size and slightly faster, with the same accuracy overall
 
 *Measured in Lab 3.3: ONNX Runtime, batch 1, four threads*
 
 | File | MB | Median ms | p95 ms | Accuracy | Date palm |
 | --- | --- | --- | --- | --- | --- |
-| Waraqa 32-bit | 1.16 | 4.64 | 9.84 | 99.1% | 92.7% |
-| Waraqa 8-bit | 0.31 | 3.98 | 7.86 | 99.1% | 93.8% |
+| Classifier 32-bit | 1.16 | 4.64 | 9.84 | 99.1% | 92.7% |
+| Classifier 8-bit | 0.31 | 3.98 | 7.86 | 99.1% | 93.8% |
 
-#### [day3#hasad-quantised] Hasad in 8 and 4 bits: smaller files, and quality checked by language variety
+#### [day3#lm-quantised] The questions model in 8 and 4 bits: smaller files, and quality checked by language variety
 
 *Measured in Lab 3.3 on 200 farmer questions*
 
@@ -1300,20 +1343,20 @@ quantize_static("waraqa_pre.onnx", "waraqa_int8.onnx", Reader(x_cal),
 - C. Reject it: any crop that loses is unacceptable
 - D. Recalibrate with twice as many leaves and ship that
 
-#### [day3#lab-3-3] Quantise Waraqa and Hasad
+#### [day3#lab-3-3] Quantise the leaf classifier and the questions model
 
 Lab 3.3 · 25 min
 
-Quantise Waraqa to 8 bits, load the supplied 8-bit and 4-bit files of Hasad, and measure size, speed and quality loss on the fixed question set.
+Quantise the leaf classifier to 8 bits, load the supplied 8-bit and 4-bit files of the questions model, and measure size, speed and quality loss on the fixed question set.
 
 [D3_3_quantisation.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_3_quantisation.ipynb)
 
-- [ ] Calibrate and quantise Waraqa to 8 bits (6 min)
-- [ ] Size, latency and accuracy of both Waraqa files (5 min)
-- [ ] Load Hasad's 8-bit and 4-bit files (4 min)
+- [ ] Calibrate and quantise the leaf classifier to 8 bits (6 min)
+- [ ] Size, latency and accuracy of both leaf classifier files (5 min)
+- [ ] Load the questions model's 8-bit and 4-bit files (4 min)
 - [ ] Size, speed and right answers by language variety (6 min)
 - [ ] One comparison table (4 min)
-- [ ] ✱ Stretch: Quantise Waraqa dynamically instead and compare with the static file
+- [ ] ✱ Stretch: Quantise the leaf classifier dynamically instead and compare with the static file
 
 ### Session 4: Pruning or a smaller model
 
@@ -1341,20 +1384,20 @@ Quantise Waraqa to 8 bits, load the supplied 8-bit and 4-bit files of Hasad, and
 scores = U.channel_scores(base)           # one tensor per convolution
 keep = [torch.sort(torch.topk(s, len(s) // 2).indices).values
         for s in scores]
-pruned = U.prune_channels(base, keep)     # a smaller Waraqa, weights copied
+pruned = U.prune_channels(base, keep)     # a smaller leaf classifier, weights copied
 U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune
 ```
 
-#### [day3#pruning-results] Pruning breaks the model until it is fine-tuned; Waraqa-S, trained small, keeps the most accuracy
+#### [day3#pruning-results] Pruning breaks the model until it is fine-tuned; the small classifier, trained small, keeps the most accuracy
 
 *Measured in Lab 3.4: batch 1, PyTorch, four threads*
 
 | Model | Parameters | MB | Median ms | Accuracy |
 | --- | --- | --- | --- | --- |
-| Waraqa | 288,746 | 1.17 | 12.8 | 99.1% |
+| Leaf classifier | 288,746 | 1.17 | 12.8 | 99.1% |
 | Pruned, no fine-tune | 72,954 | 0.31 | 7.5 | 8.4% |
 | Pruned, 250 fine-tune steps | 72,954 | 0.31 | 7.8 | 95.6% |
-| Waraqa-S, trained small | 72,954 | 0.31 | 8.4 | 97.9% |
+| Small classifier, trained small | 72,954 | 0.31 | 8.4 | 97.9% |
 | Pruned, one epoch (supplied) | 72,954 | 0.31 | 7.7 | 95.0% |
 
 #### [day3#distillation-concept] Distillation trains the small model to imitate the large one's probabilities
@@ -1371,7 +1414,7 @@ U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune
 
 *Checkpoint*
 
-**Question:** You set half of Waraqa's convolution weights to zero by magnitude. Accuracy barely changes and latency does not change at all. Why?
+**Question:** You set half of the leaf classifier's convolution weights to zero by magnitude. Accuracy barely changes and latency does not change at all. Why?
 
 - A. The pruning did not take effect
 - B. The dense kernels still multiply every weight, zero or not
@@ -1382,14 +1425,14 @@ U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune
 
 Lab 3.4 · 25 min
 
-Prune half of Waraqa's channels, fine-tune briefly and compare with Waraqa-S, the smaller architecture trained from scratch.
+Prune half of the leaf classifier's channels, fine-tune briefly and compare with the small classifier, the smaller architecture trained from scratch.
 
 [D3_4_pruning.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_4_pruning.ipynb)
 
 - [ ] Score channels by their L1 norm (4 min)
 - [ ] Prune half and measure accuracy (5 min)
 - [ ] Fine-tune briefly (6 min)
-- [ ] Compare with Waraqa-S (5 min)
+- [ ] Compare with the small classifier (5 min)
 - [ ] Size, latency and accuracy table (5 min)
 - [ ] ✱ Stretch: Mask half the weights without removing channels: does it run faster?
 
@@ -1397,25 +1440,25 @@ Prune half of Waraqa's channels, fine-tune briefly and compare with Waraqa-S, th
 
 *Day 3 recap*
 
-- **Batching is a trade.** Throughput for latency, and only when requests arrive fast enough.
-- **Cache arithmetic.** 2 x layers x width x tokens x bytes, per conversation, on top of the weights.
+- **Batching is a trade.** Throughput for latency; a dynamic batcher pays only where requests overlap.
+- **Tokens cost time and memory.** Each output token is a decode step; each token in the cache is 2 x layers x width x bytes.
 - **Compression is lossy.** Smaller is not faster without the right kernels, and quality moves unevenly.
 
 #### [day3#tomorrow-export] Export and benchmark
 
 *Tomorrow · Day 4*
 
-Tomorrow you export Waraqa to a portable runtime and prove it matches, write a benchmark someone else can re-run within 10%, put intervals on the quality of every compressed variant by crop, and choose the one that meets Nama's budget. Then you choose your capstone model.
+Tomorrow you export the leaf classifier to a portable runtime and prove it matches, write a benchmark someone else can re-run within 10%, put intervals on the quality of every compressed variant by crop, and check the whole path from the phone to the answer against the advisory company's budget. Then you choose your capstone model.
 
 ## Day 4: Export and benchmark
 
-A portable file, an honest benchmark, quality that survives, a choice
+A portable file, an honest benchmark, quality that survives, a path that meets its budget
 
 #### [day4#title] Export and benchmark
 
 *SDAIA Academy · Machine Learning Systems on One Machine*
 
-Day 4: A portable file, an honest benchmark, quality that survives, a choice
+Day 4: A portable file, an honest benchmark, quality that survives, a path that meets its budget
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-206
 
@@ -1426,13 +1469,13 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Session 1 · Export to a portable runtime**: Exchange formats, graph optimisation and runtimes for processors, edge devices and small language models
 - **Session 2 · A benchmark you can trust**: Benchmark design: warm-up, repetitions, a fixed input mix, intervals and a re-run
 - **Session 3 · Quality must survive**: Paired comparison of a compressed model with the original, overall and by group
-- **Session 4 · Budgets and trade-offs**: Budgets, ordering changes by measured impact, energy per prediction and the capstone brief
+- **Session 4 · From photo to answer: the request path**: A request's latency by stage, the largest stage fixed first, inputs resized on the device, writes moved off the path, and the capstone brief
 
 #### [day4#review-day-3] Why was the 4-bit file not faster?
 
 *Review of Day 3*
 
-**Question:** Hasad's 4-bit file is about a sixth of the 32-bit file's size. Loaded with "expand once", it decodes no faster than the 32-bit model once the machine is quiet. Why?
+**Question:** The questions model's 4-bit file is about a sixth of the 32-bit file's size. Loaded with "expand once", it decodes no faster than the 32-bit model once the machine is quiet. Why?
 
 - A. The 4-bit file holds the same bytes as the 32-bit one
 - B. At load the weights became float32 again, so each decode step reads as many bytes as before
@@ -1484,7 +1527,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 ```python
 # file: Lab 4.1
 model.eval()
-torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), "waraqa.onnx",
+torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), "classifier.onnx",
                   input_names=["image"], output_names=["logits"],
                   opset_version=18, dynamo=False,
                   dynamic_axes={"image": {0: "batch"}, "logits": {0: "batch"}})
@@ -1516,7 +1559,7 @@ The engineer's file was traced with one leaf: batch 8 fails at run time. The nig
 
 *Checkpoint*
 
-**Question:** The exported Waraqa gives different classes from PyTorch on field photos. Feeding both the identical input tensor, their logits agree within 1e-6. Where is the fault?
+**Question:** The exported leaf classifier gives different classes from PyTorch on field photos. Feeding both the identical input tensor, their logits agree within 1e-6. Where is the fault?
 
 - A. In the exported file: re-export with another opset
 - B. In the preprocessing: the two pipelines build different tensors from the same photo
@@ -1527,7 +1570,7 @@ The engineer's file was traced with one leaf: batch 8 fails at run time. The nig
 
 Lab 4.1 · 25 min
 
-Export Waraqa to ONNX, find why the supplied export does not match, run it in ONNX Runtime and check that outputs agree within tolerance.
+Export the leaf classifier to ONNX, find why the supplied export does not match, run it in ONNX Runtime and check that outputs agree within tolerance.
 
 [D4_1_export_parity.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_1_export_parity.ipynb)
 
@@ -1594,8 +1637,8 @@ low, high = np.percentile(boots, [2.5, 97.5])
 
 | Variant | Median ms [95% interval] | p95 ms [95% interval] | MB |
 | --- | --- | --- | --- |
-| Waraqa 32-bit | 4.18 [4.08, 4.37] | 7.99 [7.60, 9.02] | 1.16 |
-| Waraqa 8-bit | 2.17 [2.06, 2.30] | 5.15 [4.25, 5.76] | 0.31 |
+| Classifier 32-bit | 4.18 [4.08, 4.37] | 7.99 [7.60, 9.02] | 1.16 |
+| Classifier 8-bit | 2.17 [2.06, 2.30] | 5.15 [4.25, 5.76] | 0.31 |
 
 Re-run on the same laptop: medians moved +7.5% (32-bit) and +8.6% (8-bit), both within 10%.
 
@@ -1622,7 +1665,7 @@ Re-run on the same laptop: medians moved +7.5% (32-bit) and +8.6% (8-bit), both 
 
 Lab 4.2 · 25 min
 
-Write a benchmark of two Waraqa variants with warm-up, repetitions and a fixed input mix, report percentiles with intervals, and re-run it.
+Write a benchmark of two leaf classifier variants with warm-up, repetitions and a fixed input mix, report percentiles with intervals, and re-run it.
 
 [D4_2_benchmark.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_2_benchmark.ipynb)
 
@@ -1645,10 +1688,10 @@ Write a benchmark of two Waraqa variants with warm-up, repetitions and a fixed i
 
 #### [day4#quality-floor] At most 1 point lost overall and 2 points on any crop
 
-*Nama's quality floor*
+*The advisory company's quality floor*
 
 - Compression changes errors **unevenly**: faint lesions, narrow leaflets, the rarest crop.
-- So every variant is checked overall and per crop, and Hasad per language variety (Lab 3.3).
+- So every variant is checked overall and per crop, and the questions model per language variety (Lab 3.3).
 - Fairness, the first of SDAIA's AI Ethics Principles, shows up here as a per-group check.
 
 - **The farmers behind a group.** Date palm is one leaf in ten in the data and the main crop of many farms in some regions.
@@ -1672,7 +1715,7 @@ Difference in accuracy = (c - b) / n. McNemar's exact test asks whether b and c 
 | --- | --- | --- | --- | --- | --- | --- |
 | 8-bit | +0.0 [-0.1, +0.3] | +0.0 [+0.0, +0.0] | +0.0 [+0.0, +0.0] | -0.2 [-0.6, +0.0] | +1.0 [+0.0, +2.6] | accept |
 | Pruned | -4.1 [-5.0, -3.2] | -1.4 [-2.4, -0.6] | -1.0 [-1.8, -0.3] | -4.0 [-5.7, -2.4] | -23.3 [-30.1, -17.1] | reject |
-| Waraqa-S | -1.2 [-1.7, -0.6] | -0.4 [-1.0, +0.0] | -0.2 [-0.5, +0.0] | +0.0 [+0.0, +0.0] | -9.8 [-15.0, -5.2] | reject |
+| Small classifier | -1.2 [-1.7, -0.6] | -0.4 [-1.0, +0.0] | -0.2 [-0.5, +0.0] | +0.0 [+0.0, +0.0] | -9.8 [-15.0, -5.2] | reject |
 
 #### [day4#uncertain-verdict] An uncertain verdict is a request for evidence, not a pass
 
@@ -1680,7 +1723,7 @@ Difference in accuracy = (c - b) / n. McNemar's exact test asks whether b and c 
 
 - About 200 date-palm leaves: one leaf is half a point.
 - The interval says how many more leaves would settle it.
-- Ask Nama for more labelled date-palm leaves before shipping, or keep the larger model for that crop.
+- Ask the advisory company for more labelled date-palm leaves before shipping, or keep the larger model for that crop.
 
 - **LO5 evidence.** A comparison table of size, median and tail latency, and quality loss with an interval.
 
@@ -1699,7 +1742,7 @@ Difference in accuracy = (c - b) / n. McNemar's exact test asks whether b and c 
 
 Lab 4.3 · 25 min
 
-Evaluate each compressed Waraqa on the held-out set against the original with a paired comparison, overall and by crop type.
+Evaluate each compressed leaf classifier on the held-out set against the original with a paired comparison, overall and by crop type.
 
 [D4_3_quality_by_crop.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_3_quality_by_crop.ipynb)
 
@@ -1710,101 +1753,160 @@ Evaluate each compressed Waraqa on the held-out set against the original with a 
 - [ ] Accept or reject each variant (4 min)
 - [ ] ✱ Stretch: Which leaves flip from right to wrong? Look at twelve of them
 
-### Session 4: Budgets and trade-offs
+### Session 4: From photo to answer: the request path
 
-#### [day4#s4] Budgets and trade-offs
+#### [day4#s4] From photo to answer: the request path
 
 *Session 4*
 
-- Choose the variant that meets a latency and memory budget
-- Estimate energy per 1,000 predictions
-- Order optimisation changes by measured impact
+- Break a request's latency into stages and fix the largest stage first
+- Resize inputs on the device and move writes the reply does not need off the request path
+- Order changes by measured impact against a budget for the whole path
 
-#### [day4#nama-budget] Five lines, each measured, each with its margin
+#### [day4#request-path] The agent waits for the whole path, not for the model
 
-*The budget for Waraqa on a farm-office laptop*
+*From photo to answer*
+
+1. **Phone** scale the photo, encode it
+2. **Network** round trip and upload
+3. **Laptop** decode, resize, the classifier
+4. **Writes** farm record, audit copy to head office
+
+The field app traced every stage of 400 requests of one day. Lab 4.4 starts from that trace.
+
+#### [day4#stage-table] The upload is half of the wait; the model is a thousandth
+
+*Measured in Lab 4.4 on the 400 traced requests*
+
+| Stage | Median ms | p95 ms | Share of the wait |
+| --- | --- | --- | --- |
+| Phone | 69.6 | 93.2 | 5.9% |
+| Round trip | 108.4 | 186.0 | 9.5% |
+| Upload | 552.8 | 1,448.0 | 55.2% |
+| Decode and resize | 9.3 | 11.4 | 0.8% |
+| Model (8-bit file) | 1.2 | 1.7 | 0.1% |
+| Record write | 5.1 | 10.3 | 0.5% |
+| Audit copy to head office | 279.0 | 703.9 | 28.0% |
+| **Whole request** | 1,098 | 2,067 | 100% |
+
+#### [day4#resize-on-phone] Resize on the phone to the leaf classifier's 64 pixels: the photo is 17 times smaller
+
+*Fix 1: send only what the model keeps*
+
+- **118.8 kB** median photo the app sends today, 224 pixels
+- **6.8 kB** the same leaf resized on the phone to 64 pixels
+- **2,067 → 943** milliseconds at p95 for the whole request
+
+The laptop also decodes less: under 1 ms instead of 15 to 20 ms per photo on the course laptop.
+
+#### [day4#same-filter] The phone must resize with the laptop's filter, or the classes move
+
+*Parity again, this time on the phone*
+
+| Resizing on the phone | Largest pixel difference | Same class as today |
+| --- | --- | --- |
+| Bilinear, as the laptop does | 0 | 40 of 40 leaves |
+| Nearest neighbour | 116 | 18 of 40 leaves |
+
+Moving a preprocessing step to another device is an export: check parity on many inputs.
+
+#### [day4#writes-off-path] Writes the agent does not need leave the request path through an outbox
+
+*Fix 2: the reply does not wait for every write*
+
+- **Stays on the path.** The farm record: the agent must not leave the farm without it. 5 ms at the median.
+- **Leaves the path.** The audit copy for head office: put in an outbox at once; a worker sends it in the background. 279 ms at the median.
+
+> **Nothing may be lost.** The outbox is a table written in the same transaction as the record, so a restart keeps it. AE-204 treats durable queues and retries.
+
+#### [day4#path-after] Two changes take the tail from 2,067 ms to 311 ms, inside the 800 ms budget
+
+*Measured in Lab 4.4: p95 of the whole request*
+
+| Item | Value |
+| --- | --- |
+| Today | 2,067 ms |
+| Resized on the phone | 943 ms |
+| And audit copy off the path | 311 ms |
+
+The first fix alone still missed the budget. After it, the audit copy became the largest stage.
+
+#### [day4#case-budget] Six lines, each measured, each with its margin
+
+*The budget for the leaf classifier on a farm-office laptop*
 
 | Line | Limit |
 | --- | --- |
-| Latency | at most 15 ms at the 95th percentile, batch 1, four threads |
+| End to end | at most 800 ms at the 95th percentile, from the photo to the answer |
+| Model latency | at most 15 ms at the 95th percentile, batch 1, four threads |
 | Model file | at most 1 MB |
 | Memory | at most 150 MB peak for the whole serving process |
 | Quality overall | within 1 point of the 32-bit model on the held-out set |
 | Quality per crop | within 2 points of the 32-bit model on every crop |
 
-#### [day4#results-table] Only the 8-bit file meets every line; the faster pruned model fails on date palm
+#### [day4#results-table] Only the 8-bit file meets every model line; the faster pruned model fails on date palm
 
 *Supplied to Lab 4.4: every variant on one laptop*
 
 | Variant | Runtime | MB | p95 ms | Peak MB | Accuracy | Worst crop | Budget |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Waraqa 32-bit | PyTorch eager | 1.17 | 12.0 | 227 | 99.1% | none | fails: file, memory |
-| Waraqa 32-bit | ONNX Runtime | 1.16 | 2.4 | 68 | 99.1% | none | fails: file |
-| Waraqa 8-bit | ONNX Runtime | 0.31 | 1.6 | 66 | 99.1% | citrus, -0.2 points | meets every line |
-| Waraqa pruned | ONNX Runtime | 0.29 | 1.1 | 65 | 95.0% | date palm, -23.3 points | fails: quality, date palm |
-| Waraqa-S | ONNX Runtime | 0.29 | 1.2 | 65 | 97.9% | date palm, -9.8 points | fails: quality, date palm |
+| Classifier 32-bit | PyTorch eager | 1.17 | 12.0 | 227 | 99.1% | none | fails: file, memory |
+| Classifier 32-bit | ONNX Runtime | 1.16 | 2.4 | 68 | 99.1% | none | fails: file |
+| Classifier 8-bit | ONNX Runtime | 0.31 | 1.6 | 66 | 99.1% | citrus, -0.2 points | meets every line |
+| Classifier pruned | ONNX Runtime | 0.29 | 1.1 | 65 | 95.0% | date palm, -23.3 points | fails: quality, date palm |
+| Small classifier | ONNX Runtime | 0.29 | 1.2 | 65 | 97.9% | date palm, -9.8 points | fails: quality, date palm |
 
-#### [day4#energy-estimate] Time per prediction times an assumed power, with the assumption written next to it
-
-*Energy per prediction, as an estimate*
-
-- **Wh per 1,000 = watts x seconds per prediction x 1,000 / 3,600.** The course assumes 15 W for a thin laptop's processor under load; use your laptop's specification if you know it.
-
-- No power meter in the room: this is an estimate, and says so.
-- Proportions between variants are meaningful; absolute numbers are rough.
-- Social and environmental benefit, one of SDAIA's AI Ethics Principles, enters the trade-off as a number.
-
-#### [day4#order-by-impact] List changes by measured impact, largest first, each with its quality check
+#### [day4#order-by-impact] List changes by measured impact, largest first, each with its check
 
 *The optimisation log*
 
-| # | Change | Measured effect | Quality |
+| # | Change | p95 saved | Check |
 | --- | --- | --- | --- |
-| 1 | The change that moved the binding limit most | before and after, with intervals | paired, per group |
-| 2 | The next one, measured after change 1 | before and after | paired, per group |
-| … | Changes that did nothing stay in the log | "no measurable effect" |  |
+| 1 | Resize on the phone, same filter | 1,124 ms | pixel parity on 40 leaves |
+| 2 | Audit copy through an outbox | 632 ms | every copy sent |
+| 3 | 8-bit model file | 0.8 ms | paired, per crop (Session 3) |
 
-#### [day4#capstone-brief] Your optimisation study: a model, a device, a budget, a repository
+#### [day4#capstone-brief] Your optimisation study: a model, its path, a device, a budget, a repository
 
 *Capstone kickoff*
 
-- A model of your choice: Waraqa, Hasad, or your own that runs on a laptop processor or a free notebook GPU.
+- A model of your choice: the leaf classifier, the questions model, or your own that runs on a laptop processor or a free notebook GPU.
 - A public repository whose README follows `labs/capstone/README_template.md`.
-- Baseline profile, changes ordered by measured impact, final latency, memory and quality against your budget, with intervals and the hardware.
+- Baseline profile of the whole path, changes ordered by measured impact, final latency, memory and quality against your budget, with intervals and the hardware.
 
 - **The defence.** Eight minutes and four of questions. You re-run your benchmark live, predict the effect of a change the assessor proposes, then measure it.
 
-#### [day4#checkpoint-4] Which variant do you recommend?
+#### [day4#checkpoint-4] What do you change first?
 
 *Checkpoint*
 
-**Question:** Variant A is the fastest but fails the quality floor on date palm. Variant B meets every line, with a p95 of 14.9 ms against a 15 ms budget, measured on the course laptop. What do you recommend?
+**Question:** Another field app's trace, medians per request: upload 520 ms, audit copy 260 ms, round trip 100 ms, phone 70 ms, record write 5 ms, model 2 ms. The budget for the whole request is missed. Which change comes first?
 
-- A. A, because speed matters most in the field
-- B. B, with no further condition
-- C. Neither: keep the 32-bit model until something is faster
-- D. B, with its margin stated and a re-run on a farm-office laptop before it ships
+- A. Quantise the model to 4 bits to halve its time
+- B. Move the farm record write to a background worker
+- C. Add a second laptop to share the requests
+- D. Resize the photo on the phone to the size the model keeps, with the same filter
 
-#### [day4#lab-4-4] Choose under the budget
+#### [day4#lab-4-4] The request path against its budget
 
 Lab 4.4 · 25 min
 
-From a supplied results table, choose the variant that meets the farm-office budget, justify it in one paragraph, and choose the capstone model.
+From the field app's trace of 400 requests, break the wait into stages, resize the photo on the phone with a parity check, move the audit copy into an outbox, check the end-to-end budget and choose the capstone model.
 
-[D4_4_budget_choice.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_budget_choice.ipynb)
+[D4_4_request_path.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_request_path.ipynb)
 
-- [ ] Read the supplied results table (4 min)
-- [ ] Filter by the budget and the quality floor (5 min)
-- [ ] Energy per 1,000 predictions (5 min)
-- [ ] The one-paragraph justification (6 min)
-- [ ] Capstone model and budget (5 min)
-- [ ] ✱ Stretch: Tighten the latency budget by a third: what is left?
+- [ ] Break each request into stages (4 min)
+- [ ] Resize on the phone, and prove the model sees the same input (7 min)
+- [ ] Move the audit copy off the request path (5 min)
+- [ ] The end-to-end budget and the order of the changes (5 min)
+- [ ] Capstone model and budget (4 min)
+- [ ] ✱ Stretch: Energy per 1,000 predictions, with its assumption
 
 #### [day4#day-4-recap] Three things to keep from the course
 
 *Day 4 recap*
 
-- **Measure first.** Profile, find the binding limit, fix the largest cost, measure again.
+- **Measure first.** Profile the whole path, fix the largest stage, measure again.
 - **Honest numbers.** Warm-up, repetitions, fixed inputs, intervals, the machine, a re-run within 10%.
 - **Quality must survive.** Every speed-up is checked, paired and per group, against a floor set in advance.
 

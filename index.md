@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.2.0"
+version: "2027.3.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-206/index.html"
@@ -15,7 +15,7 @@ AI Engineering Track · 4 teaching days + capstone day · 26 hours · Level 200
 
 Find where time and memory go on one machine, fix the largest cost first, and prove each speed-up kept its quality
 
-Participants find out where time and memory go between raw data and a served prediction, and fix the largest cost first. For a fictional agritech company they profile a data pipeline and a training step, estimate memory from weights, activations, optimiser state and the key-value cache, apply mixed precision, batching, quantisation and pruning, export a model to a portable runtime, and benchmark latency, throughput and quality with repeated runs and intervals. Labs run on a laptop CPU, with an optional free notebook GPU, and every speed-up must be measured and checked for loss of quality.
+Participants find out where time and memory go between raw data and a served prediction, and fix the largest cost first. For a fictional agritech company they profile a data pipeline and a training step, estimate memory from weights, activations, optimiser state and the key-value cache, apply mixed precision, dynamic batching, output caps, quantisation and pruning, export a model to a portable runtime, benchmark latency, throughput and quality with repeated runs and intervals, and break a field request into stages to fix the largest one. Labs run on a laptop CPU, with an optional free notebook GPU, and every speed-up must be measured and checked for loss of quality.
 
 **Who it is for:** Practitioners. Graduates and early-career developers who have completed the FN courses or passed the placement test, and software engineers moving into AI work.
 
@@ -23,7 +23,7 @@ Participants find out where time and memory go between raw data and a served pre
 
 ## The case study
 
-**Nama Agritech.** Nama Agritech is a fictional farm-advisory company whose agents run two models on old farm-office laptops: Waraqa, a leaf-disease classifier trained on 20,000 synthetic leaf images in ten disease classes and four crops, and Hasad, a small language model the course trained to answer 2,000 synthetic Arabic farmer questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English. Participants measure, profile, estimate memory, compress, export and benchmark both against the budget Nama set for its laptops; all data is synthetic and generated with a fixed seed.
+**A private farm-advisory company.** A private farm-advisory company (the case organisation, fictional; the advisory company below) has agents who run two models on old farm-office laptops: a leaf-disease classifier trained on 20,000 synthetic leaf images in ten disease classes and four crops (the leaf classifier), and a small language model the course trained to answer 2,000 synthetic Arabic farmer questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English (the questions model). Participants measure, profile, estimate memory, compress, export and benchmark both against the budget the advisory company set for its laptops; all data is synthetic and generated with a fixed seed.
 
 ## The course
 
@@ -81,21 +81,21 @@ Slides: https://sdaiaacademy.github.io/ae-206/slides/day2.md
 
 Slides: https://sdaiaacademy.github.io/ae-206/slides/day3.md
 
-- **Session 1: Latency, throughput and batching**
+- **Session 1: Latency, throughput and dynamic batching**
   - Measure latency and throughput across batch sizes
   - Explain why batching raises throughput and latency together
-  - Choose a batch size for a latency budget
+  - Choose a dynamic batcher's maximum batch and maximum wait for a latency budget
   - [Lab 3.1: Batch size against latency (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_1_batching.ipynb)
-- **Session 2: Language model inference on a laptop**
-  - Measure time to first token and tokens per second
+- **Session 2: A small language model on the device**
+  - Measure time to first token, decode speed and the answer time under an output cap
   - Size a key-value cache from the model's shape
-  - Route a question by its data classification
-  - [Lab 3.2: Hasad on a laptop (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_2_lm_inference.ipynb)
+  - Decide which questions are answered on the device: data classification, no network, latency
+  - [Lab 3.2: The questions model on a laptop (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_2_lm_inference.ipynb)
 - **Session 3: Quantisation**
   - Quantise a classifier to 8 bits with calibration data
   - Compare 8-bit and 4-bit language model files on size, speed and answers
   - Re-measure quality by group after every quantisation
-  - [Lab 3.3: Quantise Waraqa and Hasad (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_3_quantisation.ipynb)
+  - [Lab 3.3: Quantise the leaf classifier and the questions model (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D3_3_quantisation.ipynb)
 - **Session 4: Pruning or a smaller model**
   - Prune whole channels by an importance score
   - Recover accuracy with brief fine-tuning
@@ -121,11 +121,11 @@ Slides: https://sdaiaacademy.github.io/ae-206/slides/day4.md
   - Put an interval on an accuracy difference
   - Accept or reject a variant on the quality floor by crop type
   - [Lab 4.3: Quality by crop type (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_3_quality_by_crop.ipynb)
-- **Session 4: Budgets and trade-offs**
-  - Choose the variant that meets a latency and memory budget
-  - Estimate energy per 1,000 predictions
-  - Order optimisation changes by measured impact
-  - [Lab 4.4: Choose under the budget (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_budget_choice.ipynb)
+- **Session 4: From photo to answer: the request path**
+  - Break a request's latency into stages and fix the largest stage first
+  - Resize inputs on the device and move writes the reply does not need off the request path
+  - Order changes by measured impact against a budget for the whole path
+  - [Lab 4.4: The request path against its budget (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_request_path.ipynb)
 
 ### Capstone: Capstone: an optimisation study and its defence
 
@@ -153,7 +153,7 @@ An optimisation study on a model of the participant's choice, submitted as a pub
 - **LO4** Apply mixed precision, batching and compilation and report their effect on speed, memory and accuracy, given the training and inference scripts and a fixed test set (Applied) Evidence: a results table with time per step, throughput, peak memory and accuracy for each setting
 - **LO5** Apply post-training quantisation and pruning, export the model to a portable runtime and compare size, latency and quality with the original, given the trained classifier, a small language model and a held-out evaluation set (Applied) Evidence: a comparison table of size, median and tail latency and quality loss with an interval
 - **LO6** Prepare a benchmark that controls warm-up, repetitions, batch size and input mix, and report percentiles with confidence intervals, given two model variants and a target laptop (Applied) Evidence: a benchmark script and report that another participant re-runs within 10% of the reported median
-- **LO7** Optimise a model and its serving path to meet a stated latency and memory budget on a target device while keeping quality within an agreed tolerance, given a budget set by the company for its farm-office laptops and a quality floor on the held-out set (Performance) Evidence: an optimisation log ordered by measured impact and a final benchmark that meets the budget or explains the gap
+- **LO7** Optimise a model and its request path, from the input on the device to the reply, to meet a stated latency and memory budget on a target device while keeping quality within an agreed tolerance, given a budget set by the company for its farm-office laptops and a quality floor on the held-out set (Performance) Evidence: an optimisation log of the model and its request path, ordered by measured impact, and a final benchmark that meets the budget or explains the gap
 
 ## Tools
 
@@ -199,7 +199,6 @@ An optimisation study on a model of the participant's choice, submitted as a pub
 
 ### Inference, compression and export
 
-- [Kwon et al.: Efficient memory management for large language model serving with PagedAttention (2023)](https://arxiv.org/abs/2309.06180)
 - [Han, Mao and Dally: Deep compression (2015)](https://arxiv.org/abs/1510.00149)
 - [Hinton, Vinyals and Dean: Distilling the knowledge in a neural network (2015)](https://arxiv.org/abs/1503.02531)
 - [ONNX Runtime: quantising ONNX models](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html)
@@ -210,6 +209,8 @@ An optimisation study on a model of the participant's choice, submitted as a pub
 - [llama.cpp](https://github.com/ggml-org/llama.cpp)
 - [llama.cpp: quantize tool and quantisation types](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md)
 - [Ollama](https://ollama.com/)
+- [NVIDIA Triton Inference Server: dynamic batcher](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html)
+- [TorchServe: batch inference](https://docs.pytorch.org/serve/batch_inference_with_ts.html)
 
 ### National references
 
@@ -220,4 +221,4 @@ An optimisation study on a model of the participant's choice, submitted as a pub
 
 SDAIA Academy · AI Engineering Track · Machine Learning Systems on One Machine
 
-Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit d572bd8
+Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit ea4fa22

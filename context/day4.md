@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -13,13 +13,13 @@ source: "https://sdaiaacademy.github.io/ae-206/slides/day4.html"
 
 ## Day 4: Export and benchmark
 
-A portable file, an honest benchmark, quality that survives, a choice
+A portable file, an honest benchmark, quality that survives, a path that meets its budget
 
 #### [day4#title] Export and benchmark
 
 *SDAIA Academy · Machine Learning Systems on One Machine*
 
-Day 4: A portable file, an honest benchmark, quality that survives, a choice
+Day 4: A portable file, an honest benchmark, quality that survives, a path that meets its budget
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-206
 
@@ -30,13 +30,13 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Session 1 · Export to a portable runtime**: Exchange formats, graph optimisation and runtimes for processors, edge devices and small language models
 - **Session 2 · A benchmark you can trust**: Benchmark design: warm-up, repetitions, a fixed input mix, intervals and a re-run
 - **Session 3 · Quality must survive**: Paired comparison of a compressed model with the original, overall and by group
-- **Session 4 · Budgets and trade-offs**: Budgets, ordering changes by measured impact, energy per prediction and the capstone brief
+- **Session 4 · From photo to answer: the request path**: A request's latency by stage, the largest stage fixed first, inputs resized on the device, writes moved off the path, and the capstone brief
 
 #### [day4#review-day-3] Why was the 4-bit file not faster?
 
 *Review of Day 3*
 
-**Question:** Hasad's 4-bit file is about a sixth of the 32-bit file's size. Loaded with "expand once", it decodes no faster than the 32-bit model once the machine is quiet. Why?
+**Question:** The questions model's 4-bit file is about a sixth of the 32-bit file's size. Loaded with "expand once", it decodes no faster than the 32-bit model once the machine is quiet. Why?
 
 - A. The 4-bit file holds the same bytes as the 32-bit one
 - B. At load the weights became float32 again, so each decode step reads as many bytes as before
@@ -88,7 +88,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 ```python
 # file: Lab 4.1
 model.eval()
-torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), "waraqa.onnx",
+torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), "classifier.onnx",
                   input_names=["image"], output_names=["logits"],
                   opset_version=18, dynamo=False,
                   dynamic_axes={"image": {0: "batch"}, "logits": {0: "batch"}})
@@ -120,7 +120,7 @@ The engineer's file was traced with one leaf: batch 8 fails at run time. The nig
 
 *Checkpoint*
 
-**Question:** The exported Waraqa gives different classes from PyTorch on field photos. Feeding both the identical input tensor, their logits agree within 1e-6. Where is the fault?
+**Question:** The exported leaf classifier gives different classes from PyTorch on field photos. Feeding both the identical input tensor, their logits agree within 1e-6. Where is the fault?
 
 - A. In the exported file: re-export with another opset
 - B. In the preprocessing: the two pipelines build different tensors from the same photo
@@ -131,7 +131,7 @@ The engineer's file was traced with one leaf: batch 8 fails at run time. The nig
 
 Lab 4.1 · 25 min
 
-Export Waraqa to ONNX, find why the supplied export does not match, run it in ONNX Runtime and check that outputs agree within tolerance.
+Export the leaf classifier to ONNX, find why the supplied export does not match, run it in ONNX Runtime and check that outputs agree within tolerance.
 
 [D4_1_export_parity.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_1_export_parity.ipynb)
 
@@ -198,8 +198,8 @@ low, high = np.percentile(boots, [2.5, 97.5])
 
 | Variant | Median ms [95% interval] | p95 ms [95% interval] | MB |
 | --- | --- | --- | --- |
-| Waraqa 32-bit | 4.18 [4.08, 4.37] | 7.99 [7.60, 9.02] | 1.16 |
-| Waraqa 8-bit | 2.17 [2.06, 2.30] | 5.15 [4.25, 5.76] | 0.31 |
+| Classifier 32-bit | 4.18 [4.08, 4.37] | 7.99 [7.60, 9.02] | 1.16 |
+| Classifier 8-bit | 2.17 [2.06, 2.30] | 5.15 [4.25, 5.76] | 0.31 |
 
 Re-run on the same laptop: medians moved +7.5% (32-bit) and +8.6% (8-bit), both within 10%.
 
@@ -226,7 +226,7 @@ Re-run on the same laptop: medians moved +7.5% (32-bit) and +8.6% (8-bit), both 
 
 Lab 4.2 · 25 min
 
-Write a benchmark of two Waraqa variants with warm-up, repetitions and a fixed input mix, report percentiles with intervals, and re-run it.
+Write a benchmark of two leaf classifier variants with warm-up, repetitions and a fixed input mix, report percentiles with intervals, and re-run it.
 
 [D4_2_benchmark.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_2_benchmark.ipynb)
 
@@ -249,10 +249,10 @@ Write a benchmark of two Waraqa variants with warm-up, repetitions and a fixed i
 
 #### [day4#quality-floor] At most 1 point lost overall and 2 points on any crop
 
-*Nama's quality floor*
+*The advisory company's quality floor*
 
 - Compression changes errors **unevenly**: faint lesions, narrow leaflets, the rarest crop.
-- So every variant is checked overall and per crop, and Hasad per language variety (Lab 3.3).
+- So every variant is checked overall and per crop, and the questions model per language variety (Lab 3.3).
 - Fairness, the first of SDAIA's AI Ethics Principles, shows up here as a per-group check.
 
 - **The farmers behind a group.** Date palm is one leaf in ten in the data and the main crop of many farms in some regions.
@@ -276,7 +276,7 @@ Difference in accuracy = (c - b) / n. McNemar's exact test asks whether b and c 
 | --- | --- | --- | --- | --- | --- | --- |
 | 8-bit | +0.0 [-0.1, +0.3] | +0.0 [+0.0, +0.0] | +0.0 [+0.0, +0.0] | -0.2 [-0.6, +0.0] | +1.0 [+0.0, +2.6] | accept |
 | Pruned | -4.1 [-5.0, -3.2] | -1.4 [-2.4, -0.6] | -1.0 [-1.8, -0.3] | -4.0 [-5.7, -2.4] | -23.3 [-30.1, -17.1] | reject |
-| Waraqa-S | -1.2 [-1.7, -0.6] | -0.4 [-1.0, +0.0] | -0.2 [-0.5, +0.0] | +0.0 [+0.0, +0.0] | -9.8 [-15.0, -5.2] | reject |
+| Small classifier | -1.2 [-1.7, -0.6] | -0.4 [-1.0, +0.0] | -0.2 [-0.5, +0.0] | +0.0 [+0.0, +0.0] | -9.8 [-15.0, -5.2] | reject |
 
 #### [day4#uncertain-verdict] An uncertain verdict is a request for evidence, not a pass
 
@@ -284,7 +284,7 @@ Difference in accuracy = (c - b) / n. McNemar's exact test asks whether b and c 
 
 - About 200 date-palm leaves: one leaf is half a point.
 - The interval says how many more leaves would settle it.
-- Ask Nama for more labelled date-palm leaves before shipping, or keep the larger model for that crop.
+- Ask the advisory company for more labelled date-palm leaves before shipping, or keep the larger model for that crop.
 
 - **LO5 evidence.** A comparison table of size, median and tail latency, and quality loss with an interval.
 
@@ -303,7 +303,7 @@ Difference in accuracy = (c - b) / n. McNemar's exact test asks whether b and c 
 
 Lab 4.3 · 25 min
 
-Evaluate each compressed Waraqa on the held-out set against the original with a paired comparison, overall and by crop type.
+Evaluate each compressed leaf classifier on the held-out set against the original with a paired comparison, overall and by crop type.
 
 [D4_3_quality_by_crop.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_3_quality_by_crop.ipynb)
 
@@ -314,101 +314,160 @@ Evaluate each compressed Waraqa on the held-out set against the original with a 
 - [ ] Accept or reject each variant (4 min)
 - [ ] ✱ Stretch: Which leaves flip from right to wrong? Look at twelve of them
 
-### Session 4: Budgets and trade-offs
+### Session 4: From photo to answer: the request path
 
-#### [day4#s4] Budgets and trade-offs
+#### [day4#s4] From photo to answer: the request path
 
 *Session 4*
 
-- Choose the variant that meets a latency and memory budget
-- Estimate energy per 1,000 predictions
-- Order optimisation changes by measured impact
+- Break a request's latency into stages and fix the largest stage first
+- Resize inputs on the device and move writes the reply does not need off the request path
+- Order changes by measured impact against a budget for the whole path
 
-#### [day4#nama-budget] Five lines, each measured, each with its margin
+#### [day4#request-path] The agent waits for the whole path, not for the model
 
-*The budget for Waraqa on a farm-office laptop*
+*From photo to answer*
+
+1. **Phone** scale the photo, encode it
+2. **Network** round trip and upload
+3. **Laptop** decode, resize, the classifier
+4. **Writes** farm record, audit copy to head office
+
+The field app traced every stage of 400 requests of one day. Lab 4.4 starts from that trace.
+
+#### [day4#stage-table] The upload is half of the wait; the model is a thousandth
+
+*Measured in Lab 4.4 on the 400 traced requests*
+
+| Stage | Median ms | p95 ms | Share of the wait |
+| --- | --- | --- | --- |
+| Phone | 69.6 | 93.2 | 5.9% |
+| Round trip | 108.4 | 186.0 | 9.5% |
+| Upload | 552.8 | 1,448.0 | 55.2% |
+| Decode and resize | 9.3 | 11.4 | 0.8% |
+| Model (8-bit file) | 1.2 | 1.7 | 0.1% |
+| Record write | 5.1 | 10.3 | 0.5% |
+| Audit copy to head office | 279.0 | 703.9 | 28.0% |
+| **Whole request** | 1,098 | 2,067 | 100% |
+
+#### [day4#resize-on-phone] Resize on the phone to the leaf classifier's 64 pixels: the photo is 17 times smaller
+
+*Fix 1: send only what the model keeps*
+
+- **118.8 kB** median photo the app sends today, 224 pixels
+- **6.8 kB** the same leaf resized on the phone to 64 pixels
+- **2,067 → 943** milliseconds at p95 for the whole request
+
+The laptop also decodes less: under 1 ms instead of 15 to 20 ms per photo on the course laptop.
+
+#### [day4#same-filter] The phone must resize with the laptop's filter, or the classes move
+
+*Parity again, this time on the phone*
+
+| Resizing on the phone | Largest pixel difference | Same class as today |
+| --- | --- | --- |
+| Bilinear, as the laptop does | 0 | 40 of 40 leaves |
+| Nearest neighbour | 116 | 18 of 40 leaves |
+
+Moving a preprocessing step to another device is an export: check parity on many inputs.
+
+#### [day4#writes-off-path] Writes the agent does not need leave the request path through an outbox
+
+*Fix 2: the reply does not wait for every write*
+
+- **Stays on the path.** The farm record: the agent must not leave the farm without it. 5 ms at the median.
+- **Leaves the path.** The audit copy for head office: put in an outbox at once; a worker sends it in the background. 279 ms at the median.
+
+> **Nothing may be lost.** The outbox is a table written in the same transaction as the record, so a restart keeps it. AE-204 treats durable queues and retries.
+
+#### [day4#path-after] Two changes take the tail from 2,067 ms to 311 ms, inside the 800 ms budget
+
+*Measured in Lab 4.4: p95 of the whole request*
+
+| Item | Value |
+| --- | --- |
+| Today | 2,067 ms |
+| Resized on the phone | 943 ms |
+| And audit copy off the path | 311 ms |
+
+The first fix alone still missed the budget. After it, the audit copy became the largest stage.
+
+#### [day4#case-budget] Six lines, each measured, each with its margin
+
+*The budget for the leaf classifier on a farm-office laptop*
 
 | Line | Limit |
 | --- | --- |
-| Latency | at most 15 ms at the 95th percentile, batch 1, four threads |
+| End to end | at most 800 ms at the 95th percentile, from the photo to the answer |
+| Model latency | at most 15 ms at the 95th percentile, batch 1, four threads |
 | Model file | at most 1 MB |
 | Memory | at most 150 MB peak for the whole serving process |
 | Quality overall | within 1 point of the 32-bit model on the held-out set |
 | Quality per crop | within 2 points of the 32-bit model on every crop |
 
-#### [day4#results-table] Only the 8-bit file meets every line; the faster pruned model fails on date palm
+#### [day4#results-table] Only the 8-bit file meets every model line; the faster pruned model fails on date palm
 
 *Supplied to Lab 4.4: every variant on one laptop*
 
 | Variant | Runtime | MB | p95 ms | Peak MB | Accuracy | Worst crop | Budget |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Waraqa 32-bit | PyTorch eager | 1.17 | 12.0 | 227 | 99.1% | none | fails: file, memory |
-| Waraqa 32-bit | ONNX Runtime | 1.16 | 2.4 | 68 | 99.1% | none | fails: file |
-| Waraqa 8-bit | ONNX Runtime | 0.31 | 1.6 | 66 | 99.1% | citrus, -0.2 points | meets every line |
-| Waraqa pruned | ONNX Runtime | 0.29 | 1.1 | 65 | 95.0% | date palm, -23.3 points | fails: quality, date palm |
-| Waraqa-S | ONNX Runtime | 0.29 | 1.2 | 65 | 97.9% | date palm, -9.8 points | fails: quality, date palm |
+| Classifier 32-bit | PyTorch eager | 1.17 | 12.0 | 227 | 99.1% | none | fails: file, memory |
+| Classifier 32-bit | ONNX Runtime | 1.16 | 2.4 | 68 | 99.1% | none | fails: file |
+| Classifier 8-bit | ONNX Runtime | 0.31 | 1.6 | 66 | 99.1% | citrus, -0.2 points | meets every line |
+| Classifier pruned | ONNX Runtime | 0.29 | 1.1 | 65 | 95.0% | date palm, -23.3 points | fails: quality, date palm |
+| Small classifier | ONNX Runtime | 0.29 | 1.2 | 65 | 97.9% | date palm, -9.8 points | fails: quality, date palm |
 
-#### [day4#energy-estimate] Time per prediction times an assumed power, with the assumption written next to it
-
-*Energy per prediction, as an estimate*
-
-- **Wh per 1,000 = watts x seconds per prediction x 1,000 / 3,600.** The course assumes 15 W for a thin laptop's processor under load; use your laptop's specification if you know it.
-
-- No power meter in the room: this is an estimate, and says so.
-- Proportions between variants are meaningful; absolute numbers are rough.
-- Social and environmental benefit, one of SDAIA's AI Ethics Principles, enters the trade-off as a number.
-
-#### [day4#order-by-impact] List changes by measured impact, largest first, each with its quality check
+#### [day4#order-by-impact] List changes by measured impact, largest first, each with its check
 
 *The optimisation log*
 
-| # | Change | Measured effect | Quality |
+| # | Change | p95 saved | Check |
 | --- | --- | --- | --- |
-| 1 | The change that moved the binding limit most | before and after, with intervals | paired, per group |
-| 2 | The next one, measured after change 1 | before and after | paired, per group |
-| … | Changes that did nothing stay in the log | "no measurable effect" |  |
+| 1 | Resize on the phone, same filter | 1,124 ms | pixel parity on 40 leaves |
+| 2 | Audit copy through an outbox | 632 ms | every copy sent |
+| 3 | 8-bit model file | 0.8 ms | paired, per crop (Session 3) |
 
-#### [day4#capstone-brief] Your optimisation study: a model, a device, a budget, a repository
+#### [day4#capstone-brief] Your optimisation study: a model, its path, a device, a budget, a repository
 
 *Capstone kickoff*
 
-- A model of your choice: Waraqa, Hasad, or your own that runs on a laptop processor or a free notebook GPU.
+- A model of your choice: the leaf classifier, the questions model, or your own that runs on a laptop processor or a free notebook GPU.
 - A public repository whose README follows `labs/capstone/README_template.md`.
-- Baseline profile, changes ordered by measured impact, final latency, memory and quality against your budget, with intervals and the hardware.
+- Baseline profile of the whole path, changes ordered by measured impact, final latency, memory and quality against your budget, with intervals and the hardware.
 
 - **The defence.** Eight minutes and four of questions. You re-run your benchmark live, predict the effect of a change the assessor proposes, then measure it.
 
-#### [day4#checkpoint-4] Which variant do you recommend?
+#### [day4#checkpoint-4] What do you change first?
 
 *Checkpoint*
 
-**Question:** Variant A is the fastest but fails the quality floor on date palm. Variant B meets every line, with a p95 of 14.9 ms against a 15 ms budget, measured on the course laptop. What do you recommend?
+**Question:** Another field app's trace, medians per request: upload 520 ms, audit copy 260 ms, round trip 100 ms, phone 70 ms, record write 5 ms, model 2 ms. The budget for the whole request is missed. Which change comes first?
 
-- A. A, because speed matters most in the field
-- B. B, with no further condition
-- C. Neither: keep the 32-bit model until something is faster
-- D. B, with its margin stated and a re-run on a farm-office laptop before it ships
+- A. Quantise the model to 4 bits to halve its time
+- B. Move the farm record write to a background worker
+- C. Add a second laptop to share the requests
+- D. Resize the photo on the phone to the size the model keeps, with the same filter
 
-#### [day4#lab-4-4] Choose under the budget
+#### [day4#lab-4-4] The request path against its budget
 
 Lab 4.4 · 25 min
 
-From a supplied results table, choose the variant that meets the farm-office budget, justify it in one paragraph, and choose the capstone model.
+From the field app's trace of 400 requests, break the wait into stages, resize the photo on the phone with a parity check, move the audit copy into an outbox, check the end-to-end budget and choose the capstone model.
 
-[D4_4_budget_choice.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_budget_choice.ipynb)
+[D4_4_request_path.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D4_4_request_path.ipynb)
 
-- [ ] Read the supplied results table (4 min)
-- [ ] Filter by the budget and the quality floor (5 min)
-- [ ] Energy per 1,000 predictions (5 min)
-- [ ] The one-paragraph justification (6 min)
-- [ ] Capstone model and budget (5 min)
-- [ ] ✱ Stretch: Tighten the latency budget by a third: what is left?
+- [ ] Break each request into stages (4 min)
+- [ ] Resize on the phone, and prove the model sees the same input (7 min)
+- [ ] Move the audit copy off the request path (5 min)
+- [ ] The end-to-end budget and the order of the changes (5 min)
+- [ ] Capstone model and budget (4 min)
+- [ ] ✱ Stretch: Energy per 1,000 predictions, with its assumption
 
 #### [day4#day-4-recap] Three things to keep from the course
 
 *Day 4 recap*
 
-- **Measure first.** Profile, find the binding limit, fix the largest cost, measure again.
+- **Measure first.** Profile the whole path, fix the largest stage, measure again.
 - **Honest numbers.** Warm-up, repetitions, fixed inputs, intervals, the machine, a re-run within 10%.
 - **Quality must survive.** Every speed-up is checked, paired and per group, against a floor set in advance.
 

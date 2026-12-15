@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -34,14 +34,14 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 > **Day 5 · Capstone.** An optimisation study on a model you choose, in a public repository, defended in eight minutes with a live re-run of your benchmark.
 
-#### [day1#nama-agritech] Nama Agritech: two models on old farm-office laptops
+#### [day1#case-study] The case organisation: two models on old farm-office laptops
 
 *One case study all week*
 
-A fictional farm-advisory company. Its agents visit farms with a laptop that is several years old, often offline.
+A private farm-advisory company (fictional), called the advisory company from here on. Its agents visit farms with a laptop that is several years old, often offline.
 
-- **Waraqa ورقة.** Classifies a photographed leaf into healthy or one of nine diseases, on tomato, cucumber, citrus and date palm.
-- **Hasad حصاد.** A small language model that answers farmers' questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English.
+- **The leaf classifier مُصنِّف الأوراق.** Classifies a photographed leaf into healthy or one of nine diseases, on tomato, cucumber, citrus and date palm.
+- **The questions model نموذج الأسئلة.** A small language model that answers farmers' questions in Modern Standard Arabic, Gulf dialect and mixed Arabic and English.
 - **The budget.** Fast enough per leaf, small enough to ship, light on memory, and no quality lost where farmers would notice.
 
 #### [day1#setup-check] Run the setup check now: it builds the data and loads both models
@@ -53,7 +53,7 @@ A fictional farm-advisory company. Its agents visit farms with a laptop that is 
 3. The check prints your processor, threads and memory, builds the held-out leaves and answers one farmer question.
 4. Its last line says whether this machine can compile models (Lab 2.4).
 
-- **Quick mode.** Set `NAMA_QUICK=1` for smaller runs. Every solution finishes in minutes on a laptop processor.
+- **Quick mode.** Set `AE206_QUICK=1` for smaller runs. Every solution finishes in minutes on a laptop processor.
 - **Write down your machine.** Every number this week is a number on a machine.
 
 #### [day1#agenda] Measure first
@@ -204,7 +204,7 @@ for _ in range(100):
 
 #### [day1#latency-distribution] Latency has a floor and a long right tail
 
-*Measured in Lab 1.2: one Waraqa inference, batch 1, 100 calls*
+*Measured in Lab 1.2: one leaf classifier inference, batch 1, 100 calls*
 
 - **5.7 ms** median
 - **7.4 ms** 95th percentile
@@ -255,7 +255,7 @@ A farm-office laptop runs a browser, a sync client and an antivirus scan. Write 
 
 *Checkpoint*
 
-**Question:** 100 warm calls of Waraqa: mean 6.1 ms, median 5.2 ms, 95th percentile 9.8 ms, first call 140 ms. The budget from the head of advisory products says "per leaf, in the office". Which number do you compare with it?
+**Question:** 100 warm calls of the leaf classifier: mean 6.1 ms, median 5.2 ms, 95th percentile 9.8 ms, first call 140 ms. The budget from the head of advisory products says "per leaf, in the office". Which number do you compare with it?
 
 - A. The mean, 6.1 ms
 - B. The median, 5.2 ms
@@ -266,7 +266,7 @@ A farm-office laptop runs a browser, a sync client and an antivirus scan. Write 
 
 Lab 1.2 · 25 min
 
-Time one Waraqa inference 100 times, plot the distribution and show how the first calls and a busy machine change it.
+Time one leaf classifier inference 100 times, plot the distribution and show how the first calls and a busy machine change it.
 
 [D1_2_timing_noise.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D1_2_timing_noise.ipynb)
 
@@ -303,7 +303,7 @@ Time one Waraqa inference 100 times, plot the distribution and show how the firs
 *The supplied slow script*
 
 ```python
-# file: nama.py · FieldExportSlow
+# file: advisory.py · FieldExportSlow
 img = Image.open(self.folder / name).convert("RGB")   # decode a PNG
 img = img.rotate(angle, resample=Image.BILINEAR)       # augment at 224 px
 img = img.resize((64, 64), Image.BILINEAR)             # then shrink
@@ -316,7 +316,7 @@ x = torch.tensor(np.array(img), dtype=torch.float32)   # one leaf at a time
 *Timers around phases*
 
 ```python
-# file: retrain_waraqa.py · phase_step
+# file: retrain_classifier.py · phase_step
 t0 = time.perf_counter(); x, y = next(batches)
 t1 = time.perf_counter(); loss = F.cross_entropy(model(x), y)
 t2 = time.perf_counter(); loss.backward()
@@ -373,7 +373,7 @@ One step: 2,142 ms. One epoch of 16,000 leaves at this rate: about 9 minutes.
 ```bash
 # file: from labs/
 py-spy record -o artifacts/retrain.svg \
-  -- python retrain_waraqa.py --steps 10
+  -- python retrain_classifier.py --steps 10
 ```
 
 #### [day1#checkpoint-3] What do you fix first?
@@ -510,4 +510,4 @@ Add parallel loading, a cache of decoded images and a faster image format to the
 
 *Tomorrow · Day 2*
 
-Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then test mixed precision, gradient accumulation, activation checkpointing and compilation on Waraqa. Bring your Lab 1.1 peak and bandwidth figures.
+Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then test mixed precision, gradient accumulation, activation checkpointing and compilation on the leaf classifier. Bring your Lab 1.1 peak and bandwidth figures.

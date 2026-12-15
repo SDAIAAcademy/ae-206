@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -78,7 +78,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 #### [day2#memory-measured] Activations dominate, and grow in proportion to the batch
 
-*Measured in Lab 2.1: one AdamW step of Waraqa*
+*Measured in Lab 2.1: one AdamW step of the leaf classifier*
 
 | Batch | Estimate MB | Saved activations MB | Measured peak MB |
 | --- | --- | --- | --- |
@@ -104,7 +104,7 @@ Saved activations are counted exactly by autograd hooks; the peak is the process
 
 | Model | Weights, float32 | + gradients + AdamW |
 | --- | --- | --- |
-| Waraqa, 0.29 M parameters | 1.2 MB | 4.6 MB |
+| Leaf classifier, 0.29 M parameters | 1.2 MB | 4.6 MB |
 | A 1 B parameter model | 4 GB | 16 GB |
 | A 7 B parameter model | 28 GB | 112 GB |
 
@@ -114,7 +114,7 @@ That is why language models are trained in reduced precision with sharded optimi
 
 *Checkpoint*
 
-**Question:** Waraqa's step peaks at 1,000 MB at batch 256, of which about 10 MB is weights, gradients and optimiser state. Predict the peak at batch 512.
+**Question:** The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 10 MB is weights, gradients and optimiser state. Predict the peak at batch 512.
 
 - A. About 1,010 MB: only the batch's input grows
 - B. About 4,000 MB: memory grows with the square of the batch
@@ -125,7 +125,7 @@ That is why language models are trained in reduced precision with sharded optimi
 
 Lab 2.1 · 25 min
 
-Estimate, then measure, peak training memory of Waraqa for weights, activations and optimiser state at batch 16, 64 and 256.
+Estimate, then measure, peak training memory of the leaf classifier for weights, activations and optimiser state at batch 16, 64 and 256.
 
 [D2_1_memory_budget.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_1_memory_budget.ipynb)
 
@@ -174,19 +174,19 @@ opt.step()                           # float32 master weights
 - On a CPU, autocast defaults to bfloat16; on a GPU to float16.
 - float16 needs a **gradient scaler** to keep small gradients from underflowing.
 
-#### [day2#fp16-underflow-signs] float16 lost 2.9% of Hasad's gradients without a single error
+#### [day2#fp16-underflow-signs] float16 lost 3.5% of the questions model's gradients without a single error
 
-*Measured: Hasad, one backward pass on 32 questions it already answers well*
+*Measured: the questions model, one backward pass on 32 questions it already answers well*
 
 | Layer group | Entries | Zero in float16 only |
 | --- | --- | --- |
-| Embeddings | 26,496 | 9.70% |
-| Feed-forward | 790,272 | 3.26% |
-| Attention | 396,288 | 1.83% |
-| Norms | 3,328 | 0.24% |
-| **All** | 1,216,384 | **2.92%** |
+| Embeddings | 27,008 | 10.94% |
+| Feed-forward | 790,272 | 4.04% |
+| Attention | 396,288 | 2.05% |
+| Norms | 3,328 | 0.21% |
+| **All** | 1,216,896 | **3.53%** |
 
-- Loss 0.000413 in both runs, no infinity or NaN: **not overflow**.
+- Loss 0.000357 in both runs, no infinity or NaN: **not overflow**.
 - The same batch in float32 gives every one of these entries a nonzero gradient: **not the learning rate**.
 - Gradients that are zero only in float16 fell below its smallest number, about 6e-8: **underflow**.
 
@@ -196,10 +196,10 @@ opt.step()                           # float32 master weights
 
 | Loss scale | Lost | Inf or NaN | Error vs float32 |
 | --- | --- | --- | --- |
-| 1 | 2.92% | 0 | 12.14% |
-| 256 | 0.01% | 0 | 0.34% |
-| 65,536 | 0.00% | 0 | 0.30% |
-| 16.8 million | 0.00% | 0 | 0.31% |
+| 1 | 3.53% | 0 | 15.44% |
+| 256 | 0.01% | 0 | 0.31% |
+| 65,536 | 0.00% | 0 | 0.29% |
+| 16.8 million | 0.00% | 0 | 0.29% |
 | 4.3 billion | 0.00% | 1.2 million | unusable |
 
 ```python
@@ -249,7 +249,7 @@ The blog post's "twice as fast" may hold on its hardware. On this one, the measu
 
 *Checkpoint*
 
-**Question:** On a laptop whose processor reports AVX2 only, bfloat16 autocast made Waraqa's training step slower with the same accuracy. What is the best explanation?
+**Question:** On a laptop whose processor reports AVX2 only, bfloat16 autocast made the leaf classifier's training step slower with the same accuracy. What is the best explanation?
 
 - A. The model is too small to benefit from any optimisation
 - B. bfloat16 lost precision, so the step had to do more work
@@ -260,7 +260,7 @@ The blog post's "twice as fast" may hold on its hardware. On this one, the measu
 
 Lab 2.2 · 25 min
 
-Train Waraqa from a warm-start checkpoint with and without bfloat16 autocast and compare time per step and validation accuracy.
+Train the leaf classifier from a warm-start checkpoint with and without bfloat16 autocast and compare time per step and validation accuracy.
 
 [D2_2_mixed_precision.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_2_mixed_precision.ipynb)
 
@@ -360,7 +360,7 @@ logits = model.head(feats.mean(dim=(2, 3)))
 
 Lab 2.3 · 25 min
 
-Fit an effective batch of 256 into Nama's training memory budget with gradient accumulation and activation checkpointing, and measure what each costs in time.
+Fit an effective batch of 256 into the advisory company's training memory budget with gradient accumulation and activation checkpointing, and measure what each costs in time.
 
 [D2_3_accumulate_checkpoint.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_3_accumulate_checkpoint.ipynb)
 
@@ -440,7 +440,7 @@ First call with compilation: 13.0 s (backend aot_eager).
 
 *Checkpoint*
 
-**Question:** Compiling Waraqa costs 20 s on the first call and saves 2 ms per batch. The field app starts, classifies about 50 leaves, and closes. Should it compile at start-up?
+**Question:** Compiling the leaf classifier costs 20 s on the first call and saves 2 ms per batch. The field app starts, classifies about 50 leaves, and closes. Should it compile at start-up?
 
 - A. Yes: 2 ms per batch is a 20% gain
 - B. No: 50 leaves save well under a second, and the agent waits 20 s at every start
@@ -451,7 +451,7 @@ First call with compilation: 13.0 s (backend aot_eager).
 
 Lab 2.4 · 25 min
 
-Fold batch norm into Waraqa's convolutions by hand, compile the model where a compiler is available, and measure the first-call cost and the steady-state speed-up.
+Fold batch norm into the leaf classifier's convolutions by hand, compile the model where a compiler is available, and measure the first-call cost and the steady-state speed-up.
 
 [D2_4_compile_fusion.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-206/blob/main/labs/D2_4_compile_fusion.ipynb)
 
@@ -474,4 +474,4 @@ Fold batch norm into Waraqa's convolutions by hand, compile the model where a co
 
 *Tomorrow · Day 3*
 
-Tomorrow you serve Waraqa at batch sizes from 1 to 64, run Hasad on the laptop and size its key-value cache, decide which farmer questions may leave the device, then quantise and prune both models and measure what each change costs in quality.
+Tomorrow you serve the leaf classifier at batch sizes from 1 to 64, run the questions model on the laptop and size its key-value cache, decide which farmer questions may leave the device, then quantise and prune both models and measure what each change costs in quality.
