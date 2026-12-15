@@ -10,6 +10,7 @@
 - Added: 22 exam-style practice questions, one or more per session; 20 short practice questions lengthened with figures and context; `q-lo7-energy` removed with its slide.
 - Added: NVIDIA Triton Inference Server (dynamic batcher) and TorchServe (batch inference) to the sources.
 - Changed: the case is described, not named. The case organisation is "a private farm-advisory company" ("the advisory company"); its two models are "the leaf classifier" (and "the small classifier") and "the questions model"; the farmer questions name Region A to D instead of real regions. The helper module is now `labs/advisory.py`, the slow training script `labs/retrain_classifier.py`, the model files `data/models/classifier*` and `lm_*.pt`, the quick-mode variable `AE206_QUICK`; slide ids `case-study`, `meet-questions-model`, `lm-measured`, `classifier-int8`, `lm-quantised`, `case-budget`. The questions model was retrained on the relabelled questions with the same seed and recipe; the float16 figures of day 2 come from the retrained model.
+- Fixed (review): the README's outcome LO7 follows course.json (the request path).
 
 ## 2027.2.0 (2026-11-24)
 
