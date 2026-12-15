@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "engine": "1.0.4",
+  "engine": "1.0.5",
   "build": {
     "at": "2026-12-15T12:09:41Z",
     "version": "2027.3.0",
@@ -141,7 +141,7 @@
       "n": 15,
       "session": 1,
       "title": "Two layers on the roofline",
-      "text": "Lab 1.1 · 25 min Two layers on the roofline Measure the laptop's peak compute and bandwidth, estimate the arithmetic intensity of a matrix product and an elementwise layer, predict which one is memory-bound, then time both and place them on a roofline. D1_1_roofline.ipynb Measure peak compute with a large matrix product 5 min Measure bandwidth with a large copy 4 min Estimate FLOPs and bytes of both layers by hand 6 min Predict, then time both layers 5 min Place both on the roofline 5 min ✱ Stretch: Repeat the matrix product at batch 1 and watch it slide under the bandwidth roof",
+      "text": "Lab 1.1 · 25 min Two layers on the roofline Measure the laptop's peak compute and bandwidth, estimate the arithmetic intensity of a matrix product and an elementwise layer, predict which one is memory-bound, then time both and place them on a roofline. Open in Colab Measure peak compute with a large matrix product 5 min Measure bandwidth with a large copy 4 min Estimate FLOPs and bytes of both layers by hand 6 min Predict, then time both layers 5 min Place both on the roofline 5 min ✱ Stretch: Repeat the matrix product at batch 1 and watch it slide under the bandwidth roof",
       "href": "../slides/day1.html#lab-1-1"
     },
     {
@@ -222,7 +222,7 @@
       "n": 24,
       "session": 2,
       "title": "Noise in one inference",
-      "text": "Lab 1.2 · 25 min Noise in one inference Time one leaf classifier inference 100 times, plot the distribution and show how the first calls and a busy machine change it. D1_2_timing_noise.ipynb Time one inference 100 times 5 min Plot the distribution and read its percentiles 5 min Cold start: the first calls against the rest 5 min Background load: repeat while another process computes 6 min Write the timing rule for the course 4 min ✱ Stretch: Change the thread count and see which percentile moves most",
+      "text": "Lab 1.2 · 25 min Noise in one inference Time one leaf classifier inference 100 times, plot the distribution and show how the first calls and a busy machine change it. Open in Colab Time one inference 100 times 5 min Plot the distribution and read its percentiles 5 min Cold start: the first calls against the rest 5 min Background load: repeat while another process computes 6 min Write the timing rule for the course 4 min ✱ Stretch: Change the thread count and see which percentile moves most",
       "href": "../slides/day1.html#lab-1-2"
     },
     {
@@ -312,7 +312,7 @@
       "n": 34,
       "session": 3,
       "title": "Profile the engineer's training step",
-      "text": "Lab 1.3 · 25 min Profile the engineer's training step Profile one step of the slow training script on the field app's PNG export and rank data loading, forward pass, backward pass and optimiser time. D1_3_profile_step.ipynb Run the slow script and time its first steps 4 min Time each phase with timers 6 min Profile one step with the framework profiler 6 min Rank the four phases 5 min Name the largest bottleneck 4 min ✱ Stretch: Record a flame graph of the same script with py-spy",
+      "text": "Lab 1.3 · 25 min Profile the engineer's training step Profile one step of the slow training script on the field app's PNG export and rank data loading, forward pass, backward pass and optimiser time. Open in Colab Run the slow script and time its first steps 4 min Time each phase with timers 6 min Profile one step with the framework profiler 6 min Rank the four phases 5 min Name the largest bottleneck 4 min ✱ Stretch: Record a flame graph of the same script with py-spy",
       "href": "../slides/day1.html#lab-1-3"
     },
     {
@@ -384,7 +384,7 @@
       "n": 42,
       "session": 4,
       "title": "Fix the input pipeline",
-      "text": "Lab 1.4 · 25 min Fix the input pipeline Add parallel loading, a cache of decoded images and a faster image format to the engineer's loader and measure the change in step time. D1_4_input_pipeline.ipynb Baseline: step time and loader time 4 min Parallel workers 6 min Cache the decoded images 6 min A faster image format 5 min The before-and-after table 4 min ✱ Stretch: Find the worker count after which the step stops getting faster",
+      "text": "Lab 1.4 · 25 min Fix the input pipeline Add parallel loading, a cache of decoded images and a faster image format to the engineer's loader and measure the change in step time. Open in Colab Baseline: step time and loader time 4 min Parallel workers 6 min Cache the decoded images 6 min A faster image format 5 min The before-and-after table 4 min ✱ Stretch: Find the worker count after which the step stops getting faster",
       "href": "../slides/day1.html#lab-1-4"
     },
     {
@@ -501,7 +501,7 @@
       "n": 11,
       "session": 1,
       "title": "Memory at three batch sizes",
-      "text": "Lab 2.1 · 25 min Memory at three batch sizes Estimate, then measure, peak training memory of the leaf classifier for weights, activations and optimiser state at batch 16, 64 and 256. D2_1_memory_budget.ipynb Count weights, gradients and optimiser state 5 min Estimate activations by hand 6 min Measure peak memory at three batch sizes 7 min Explain each difference 4 min Predict batch 512 before running it 3 min ✱ Stretch: Swap AdamW for SGD with momentum and predict the change first",
+      "text": "Lab 2.1 · 25 min Memory at three batch sizes Estimate, then measure, peak training memory of the leaf classifier for weights, activations and optimiser state at batch 16, 64 and 256. Open in Colab Count weights, gradients and optimiser state 5 min Estimate activations by hand 6 min Measure peak memory at three batch sizes 7 min Explain each difference 4 min Predict batch 512 before running it 3 min ✱ Stretch: Swap AdamW for SGD with momentum and predict the change first",
       "href": "../slides/day2.html#lab-2-1"
     },
     {
@@ -591,7 +591,7 @@
       "n": 21,
       "session": 2,
       "title": "Reduced precision",
-      "text": "Lab 2.2 · 25 min Reduced precision Train the leaf classifier from a warm-start checkpoint with and without bfloat16 autocast and compare time per step and validation accuracy. D2_2_mixed_precision.ipynb What this processor supports 3 min Train in 32-bit for a fixed number of steps 6 min Train the same steps with bfloat16 autocast 6 min Validation accuracy of both 5 min The results row for each setting 5 min ✱ Stretch: On a Colab GPU, float16 autocast with a gradient scaler",
+      "text": "Lab 2.2 · 25 min Reduced precision Train the leaf classifier from a warm-start checkpoint with and without bfloat16 autocast and compare time per step and validation accuracy. Open in Colab What this processor supports 3 min Train in 32-bit for a fixed number of steps 6 min Train the same steps with bfloat16 autocast 6 min Validation accuracy of both 5 min The results row for each setting 5 min ✱ Stretch: On a Colab GPU, float16 autocast with a gradient scaler",
       "href": "../slides/day2.html#lab-2-2"
     },
     {
@@ -663,7 +663,7 @@
       "n": 29,
       "session": 3,
       "title": "A large batch in fixed memory",
-      "text": "Lab 2.3 · 25 min A large batch in fixed memory Fit an effective batch of 256 into the advisory company's training memory budget with gradient accumulation and activation checkpointing, and measure what each costs in time. D2_3_accumulate_checkpoint.ipynb Batch 256 against the budget 4 min Accumulation: four micro-batches of 64 6 min Check: the same gradient as one large batch 5 min Activation checkpointing 6 min Memory and time per method 4 min ✱ Stretch: Checkpoint two segments against four and find the cheapest that fits",
+      "text": "Lab 2.3 · 25 min A large batch in fixed memory Fit an effective batch of 256 into the advisory company's training memory budget with gradient accumulation and activation checkpointing, and measure what each costs in time. Open in Colab Batch 256 against the budget 4 min Accumulation: four micro-batches of 64 6 min Check: the same gradient as one large batch 5 min Activation checkpointing 6 min Memory and time per method 4 min ✱ Stretch: Checkpoint two segments against four and find the cheapest that fits",
       "href": "../slides/day2.html#lab-2-3"
     },
     {
@@ -735,7 +735,7 @@
       "n": 37,
       "session": 4,
       "title": "Compile and fuse",
-      "text": "Lab 2.4 · 25 min Compile and fuse Fold batch norm into the leaf classifier's convolutions by hand, compile the model where a compiler is available, and measure the first-call cost and the steady-state speed-up. D2_4_compile_fusion.ipynb Eager baseline 4 min Fold batch norm into the convolution 7 min Check that the outputs match 4 min Compile: first call and steady state 6 min Complete the results table 4 min ✱ Stretch: In Colab, compare the default compile mode with max-autotune",
+      "text": "Lab 2.4 · 25 min Compile and fuse Fold batch norm into the leaf classifier's convolutions by hand, compile the model where a compiler is available, and measure the first-call cost and the steady-state speed-up. Open in Colab Eager baseline 4 min Fold batch norm into the convolution 7 min Check that the outputs match 4 min Compile: first call and steady state 6 min Complete the results table 4 min ✱ Stretch: In Colab, compare the default compile mode with max-autotune",
       "href": "../slides/day2.html#lab-2-4"
     },
     {
@@ -852,7 +852,7 @@
       "n": 11,
       "session": 1,
       "title": "Batch size against latency",
-      "text": "Lab 3.1 · 25 min Batch size against latency Serve the leaf classifier at batch sizes from 1 to 64, add the time a request waits for a fixed batch, then write a dynamic batcher's rule and choose its maximum batch and maximum wait for a quiet office and a busy regional peak. D3_1_batching.ipynb Time batch sizes from 1 to 64 6 min Throughput per batch size, and the plot 4 min Add the wait for a fixed batch to fill 5 min A dynamic batcher: maximum batch and maximum wait 6 min Settings for the office and for the regional peak 4 min ✱ Stretch: Double the regional peak: which setting still meets the budget?",
+      "text": "Lab 3.1 · 25 min Batch size against latency Serve the leaf classifier at batch sizes from 1 to 64, add the time a request waits for a fixed batch, then write a dynamic batcher's rule and choose its maximum batch and maximum wait for a quiet office and a busy regional peak. Open in Colab Time batch sizes from 1 to 64 6 min Throughput per batch size, and the plot 4 min Add the wait for a fixed batch to fill 5 min A dynamic batcher: maximum batch and maximum wait 6 min Settings for the office and for the regional peak 4 min ✱ Stretch: Double the regional peak: which setting still meets the budget?",
       "href": "../slides/day3.html#lab-3-1"
     },
     {
@@ -969,7 +969,7 @@
       "n": 24,
       "session": 2,
       "title": "The questions model on a laptop",
-      "text": "Lab 3.2 · 25 min The questions model on a laptop Measure the questions model's time to first token and decode speed at three context lengths and its answer time under three output caps, size its key-value cache, and route farmer questions to the device or a hosted model by data classification and network. D3_2_lm_inference.ipynb Time to first token and decode speed at three context lengths 7 min Answer time under three output caps 5 min Size the key-value cache by hand and check it 6 min Device or hosted: classification, then the network 7 min ✱ Stretch: Decode without the cache and measure what it costs",
+      "text": "Lab 3.2 · 25 min The questions model on a laptop Measure the questions model's time to first token and decode speed at three context lengths and its answer time under three output caps, size its key-value cache, and route farmer questions to the device or a hosted model by data classification and network. Open in Colab Time to first token and decode speed at three context lengths 7 min Answer time under three output caps 5 min Size the key-value cache by hand and check it 6 min Device or hosted: classification, then the network 7 min ✱ Stretch: Decode without the cache and measure what it costs",
       "href": "../slides/day3.html#lab-3-2"
     },
     {
@@ -1050,7 +1050,7 @@
       "n": 33,
       "session": 3,
       "title": "Quantise the leaf classifier and the questions model",
-      "text": "Lab 3.3 · 25 min Quantise the leaf classifier and the questions model Quantise the leaf classifier to 8 bits, load the supplied 8-bit and 4-bit files of the questions model, and measure size, speed and quality loss on the fixed question set. D3_3_quantisation.ipynb Calibrate and quantise the leaf classifier to 8 bits 6 min Size, latency and accuracy of both leaf classifier files 5 min Load the questions model's 8-bit and 4-bit files 4 min Size, speed and right answers by language variety 6 min One comparison table 4 min ✱ Stretch: Quantise the leaf classifier dynamically instead and compare with the static file",
+      "text": "Lab 3.3 · 25 min Quantise the leaf classifier and the questions model Quantise the leaf classifier to 8 bits, load the supplied 8-bit and 4-bit files of the questions model, and measure size, speed and quality loss on the fixed question set. Open in Colab Calibrate and quantise the leaf classifier to 8 bits 6 min Size, latency and accuracy of both leaf classifier files 5 min Load the questions model's 8-bit and 4-bit files 4 min Size, speed and right answers by language variety 6 min One comparison table 4 min ✱ Stretch: Quantise the leaf classifier dynamically instead and compare with the static file",
       "href": "../slides/day3.html#lab-3-3"
     },
     {
@@ -1113,7 +1113,7 @@
       "n": 40,
       "session": 4,
       "title": "Prune or shrink",
-      "text": "Lab 3.4 · 25 min Prune or shrink Prune half of the leaf classifier's channels, fine-tune briefly and compare with the small classifier, the smaller architecture trained from scratch. D3_4_pruning.ipynb Score channels by their L1 norm 4 min Prune half and measure accuracy 5 min Fine-tune briefly 6 min Compare with the small classifier 5 min Size, latency and accuracy table 5 min ✱ Stretch: Mask half the weights without removing channels: does it run faster?",
+      "text": "Lab 3.4 · 25 min Prune or shrink Prune half of the leaf classifier's channels, fine-tune briefly and compare with the small classifier, the smaller architecture trained from scratch. Open in Colab Score channels by their L1 norm 4 min Prune half and measure accuracy 5 min Fine-tune briefly 6 min Compare with the small classifier 5 min Size, latency and accuracy table 5 min ✱ Stretch: Mask half the weights without removing channels: does it run faster?",
       "href": "../slides/day3.html#lab-3-4"
     },
     {
@@ -1239,7 +1239,7 @@
       "n": 12,
       "session": 1,
       "title": "Export and check parity",
-      "text": "Lab 4.1 · 25 min Export and check parity Export the leaf classifier to ONNX, find why the supplied export does not match, run it in ONNX Runtime and check that outputs agree within tolerance. D4_1_export_parity.ipynb Run the supplied export 4 min Find why the outputs differ 6 min Export with a dynamic batch axis 4 min Parity within tolerance on 500 leaves 6 min Graph optimisation levels 5 min ✱ Stretch: Count the nodes of the graph before and after optimisation",
+      "text": "Lab 4.1 · 25 min Export and check parity Export the leaf classifier to ONNX, find why the supplied export does not match, run it in ONNX Runtime and check that outputs agree within tolerance. Open in Colab Run the supplied export 4 min Find why the outputs differ 6 min Export with a dynamic batch axis 4 min Parity within tolerance on 500 leaves 6 min Graph optimisation levels 5 min ✱ Stretch: Count the nodes of the graph before and after optimisation",
       "href": "../slides/day4.html#lab-4-1"
     },
     {
@@ -1311,7 +1311,7 @@
       "n": 20,
       "session": 2,
       "title": "A benchmark you can trust",
-      "text": "Lab 4.2 · 25 min A benchmark you can trust Write a benchmark of two leaf classifier variants with warm-up, repetitions and a fixed input mix, report percentiles with intervals, and re-run it. D4_2_benchmark.ipynb Warm-up and repetitions 5 min A fixed input mix 4 min Percentiles with bootstrap intervals 6 min Both variants in one report 5 min Re-run and compare within 10% 5 min ✱ Stretch: Time the benchmark script from the command line with hyperfine",
+      "text": "Lab 4.2 · 25 min A benchmark you can trust Write a benchmark of two leaf classifier variants with warm-up, repetitions and a fixed input mix, report percentiles with intervals, and re-run it. Open in Colab Warm-up and repetitions 5 min A fixed input mix 4 min Percentiles with bootstrap intervals 6 min Both variants in one report 5 min Re-run and compare within 10% 5 min ✱ Stretch: Time the benchmark script from the command line with hyperfine",
       "href": "../slides/day4.html#lab-4-2"
     },
     {
@@ -1374,7 +1374,7 @@
       "n": 27,
       "session": 3,
       "title": "Quality by crop type",
-      "text": "Lab 4.3 · 25 min Quality by crop type Evaluate each compressed leaf classifier on the held-out set against the original with a paired comparison, overall and by crop type. D4_3_quality_by_crop.ipynb Predictions of each variant 4 min Paired differences overall 6 min An interval on each difference 5 min By crop type 6 min Accept or reject each variant 4 min ✱ Stretch: Which leaves flip from right to wrong? Look at twelve of them",
+      "text": "Lab 4.3 · 25 min Quality by crop type Evaluate each compressed leaf classifier on the held-out set against the original with a paired comparison, overall and by crop type. Open in Colab Predictions of each variant 4 min Paired differences overall 6 min An interval on each difference 5 min By crop type 6 min Accept or reject each variant 4 min ✱ Stretch: Which leaves flip from right to wrong? Look at twelve of them",
       "href": "../slides/day4.html#lab-4-3"
     },
     {
@@ -1491,7 +1491,7 @@
       "n": 40,
       "session": 4,
       "title": "The request path against its budget",
-      "text": "Lab 4.4 · 25 min The request path against its budget From the field app's trace of 400 requests, break the wait into stages, resize the photo on the phone with a parity check, move the audit copy into an outbox, check the end-to-end budget and choose the capstone model. D4_4_request_path.ipynb Break each request into stages 4 min Resize on the phone, and prove the model sees the same input 7 min Move the audit copy off the request path 5 min The end-to-end budget and the order of the changes 5 min Capstone model and budget 4 min ✱ Stretch: Energy per 1,000 predictions, with its assumption",
+      "text": "Lab 4.4 · 25 min The request path against its budget From the field app's trace of 400 requests, break the wait into stages, resize the photo on the phone with a parity check, move the audit copy into an outbox, check the end-to-end budget and choose the capstone model. Open in Colab Break each request into stages 4 min Resize on the phone, and prove the model sees the same input 7 min Move the audit copy off the request path 5 min The end-to-end budget and the order of the changes 5 min Capstone model and budget 4 min ✱ Stretch: Energy per 1,000 predictions, with its assumption",
       "href": "../slides/day4.html#lab-4-4"
     },
     {
