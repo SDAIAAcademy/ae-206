@@ -220,4 +220,4 @@ An optimisation study on a model of the participant's choice, submitted as a pub
 
 SDAIA Academy · AI Engineering Track · Machine Learning Systems on One Machine
 
-Course version 2027.2.0 · engine 1.0.2 · built 2026-12-14 · commit d572bd8
+Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit d572bd8
