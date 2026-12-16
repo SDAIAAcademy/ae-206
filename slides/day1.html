@@ -53,12 +53,13 @@
   <div class="kicker">Refresher</div>
   <h2>What this course assumes you know</h2>
   <ul class="bullets">
-    <li class="frag">A <b>batch</b> is the group of examples one call processes; an <b>epoch</b> is one pass over the training set.</li>
+    <li class="frag">A <dfn>batch</dfn> is the group of examples one call processes; an <dfn>epoch</dfn> is one pass over the training set.</li>
     <li class="frag">A training step runs the <dfn>forward pass</dfn> to the loss, the <dfn>backward pass</dfn> for each weight's gradient, then the optimiser's update.</li>
     <li class="frag"><dfn>Inference</dfn> runs only the forward pass of a trained model, on a new input, to get its prediction.</li>
     <li class="frag">A <dfn>float32</dfn> number takes 32 bits, or 4 bytes: the default for weights and data.</li>
   </ul>
-  <aside class="notes"><p>Two minutes: a refresher, not a lesson. Before each press, ask someone to say the idea in their own words, then show the line.</p><p>Press 1: batch and epoch; Session 1 counts the work of a layer per batch. Press 2: the three parts of a training step; Session 3 times each of them. Press 3: inference, which Session 2 times one call at a time. Press 4: float32 and its 4 bytes; the next slides count bytes with it, and Day 2 brings the 16-bit formats.</p><p>Depth on the training step is in AE-202. If the room is unsure of a line, the line is still all the course needs.</p></aside>
+  <p class="xsmall muted mt-s">More depth: AE-202.</p>
+  <aside class="notes"><p>Two minutes: a refresher, not a lesson. Before each press, ask someone to say the idea in their own words, then show the line.</p><p>Press 1: batch and epoch; Session 1 counts the work of a layer per batch. Press 2: the three parts of a training step; Session 3 times each of them. Press 3: inference, which Session 2 times one call at a time. Press 4: float32 and its 4 bytes; the next slides count bytes with it, and Day 2 brings the 16-bit formats.</p><p>If the room is unsure of a line, the line is still all the course needs.</p></aside>
 </section>
 
 <section class="slide" data-label="Three limits" id="three-limits" data-lo="LO1">

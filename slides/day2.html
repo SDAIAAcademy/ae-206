@@ -174,7 +174,7 @@ opt.step()                           # float32 master weights</code></pre>
     <tr><th class="num">Loss scale</th><th class="num">Lost</th><th class="num">Inf or NaN</th><th class="num">Error vs float32</th></tr>
     <tr><td class="num">1</td><td class="num">3.53%</td><td class="num">0</td><td class="num">15.44%</td></tr>
     <tr><td class="num">256</td><td class="num frag" data-frag="a">0.01%</td><td class="num frag" data-frag="a">0</td><td class="num frag" data-frag="a">0.31%</td></tr>
-    <tr class="hl"><td class="num">65,536</td><td class="num frag" data-frag="b">0.00%</td><td class="num frag" data-frag="b">0</td><td class="num frag" data-frag="b">0.29%</td></tr>
+    <tr><td class="num">65,536</td><td class="num frag" data-frag="b">0.00%</td><td class="num frag" data-frag="b">0</td><td class="num frag" data-frag="b">0.29%</td></tr>
     <tr><td class="num">16.8 million</td><td class="num frag" data-frag="c">0.00%</td><td class="num frag" data-frag="c">0</td><td class="num frag" data-frag="c">0.29%</td></tr>
     <tr><td class="num">4.3 billion</td><td class="num frag" data-frag="d">0.00%</td><td class="num frag" data-frag="d">1.2 million</td><td class="num frag" data-frag="d">unusable</td></tr>
   </table>
@@ -308,7 +308,7 @@ opt.zero_grad()</code></pre>
   <table class="t">
     <tr><th>Batch norm mode</th><th class="num">Largest relative gradient difference</th></tr>
     <tr><td>Evaluation (stored averages)</td><td class="num frag" data-frag="e">3.8e-05</td></tr>
-    <tr class="hl"><td>Training (statistics of each batch)</td><td class="num frag" data-frag="t">1.2</td></tr>
+    <tr><td>Training (statistics of each batch)</td><td class="num frag" data-frag="t">1.2</td></tr>
   </table>
   <p class="small mt frag">Accumulation equals a large batch only for layers that treat each example alone. With batch norm, each micro-batch is normalised by its own statistics: it usually trains fine, but it is not the same computation.</p>
   <aside class="notes"><p>Checked in Lab 2.3. Before press 1, ask whether the two gradients should agree. Press 1: in evaluation mode they agree to rounding, which proves the arithmetic is right. Press 2: in training mode they do not. Press 3: why. Layer norm and group norm do not have this issue: they normalise each example on its own.</p></aside>
@@ -337,7 +337,7 @@ logits = model.head(feats.mean(dim=(2, 3)))</code></pre>
   <table class="t">
     <tr><th>Method</th><th class="num">Peak MB</th><th>Fits</th><th class="num">s per step</th><th class="num">Time</th></tr>
     <tr><td>One batch of 256</td><td class="num">1,174</td><td>no</td><td class="num">3.63</td><td class="num">1.00x</td></tr>
-    <tr class="hl"><td>Accumulation, 4 x 64</td><td class="num frag" data-frag="a">319</td><td class="frag" data-frag="a">yes</td><td class="num frag" data-frag="a">3.67</td><td class="num frag" data-frag="a">1.01x</td></tr>
+    <tr><td>Accumulation, 4 x 64</td><td class="num frag" data-frag="a">319</td><td class="frag" data-frag="a">yes</td><td class="num frag" data-frag="a">3.67</td><td class="num frag" data-frag="a">1.01x</td></tr>
     <tr><td>Checkpointing, 4 segments, 256</td><td class="num frag" data-frag="c">807</td><td class="frag" data-frag="c">no</td><td class="num frag" data-frag="c">4.62</td><td class="num frag" data-frag="c">1.27x</td></tr>
   </table>
   <p class="small mt frag">Accumulation fits at almost no cost in time; checkpointing cuts memory, but not enough here.</p>
@@ -418,7 +418,7 @@ b_new = bn.bias - bn.running_mean * s</code></pre>
   <table class="t small">
     <tr><th>Setting</th><th class="num">ms per batch</th><th class="num">Leaves per s</th><th class="num">Accuracy</th></tr>
     <tr><td>Eager</td><td class="num">130.3</td><td class="num">246</td><td class="num">99.1%</td></tr>
-    <tr class="hl"><td>Batch norm folded</td><td class="num frag" data-frag="f">122.3</td><td class="num frag" data-frag="f">262</td><td class="num frag" data-frag="f">99.1%</td></tr>
+    <tr><td>Batch norm folded</td><td class="num frag" data-frag="f">122.3</td><td class="num frag" data-frag="f">262</td><td class="num frag" data-frag="f">99.1%</td></tr>
     <tr><td>Folded and compiled (aot_eager)</td><td class="num frag" data-frag="c">135.0</td><td class="num frag" data-frag="c">237</td><td class="num frag" data-frag="c">99.1%</td></tr>
   </table>
   <p class="small mt frag">Folding batch norm bought 6%; compiling bought nothing here, after a first call of 13.0 s (backend aot_eager).</p>

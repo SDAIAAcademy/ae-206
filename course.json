@@ -839,6 +839,8 @@
     "base": "labs/"
   },
   "terms": [
+    "batch",
+    "epoch",
     "forward pass",
     "backward pass",
     "inference",

@@ -42,7 +42,7 @@
     <tr><td class="num">1</td><td class="num">7.9</td><td class="num">7.9</td><td class="num">126</td></tr>
     <tr><td class="num">2</td><td class="num frag" data-frag="a">12.5</td><td class="num frag" data-frag="a">6.3</td><td class="num frag" data-frag="a">159</td></tr>
     <tr><td class="num">4</td><td class="num frag" data-frag="a">19.7</td><td class="num frag" data-frag="a">4.9</td><td class="num frag" data-frag="a">203</td></tr>
-    <tr class="hl"><td class="num">8</td><td class="num frag" data-frag="a">37.8</td><td class="num frag" data-frag="a">4.7</td><td class="num frag" data-frag="a">212</td></tr>
+    <tr><td class="num">8</td><td class="num frag" data-frag="a">37.8</td><td class="num frag" data-frag="a">4.7</td><td class="num frag" data-frag="a">212</td></tr>
     <tr><td class="num">16</td><td class="num frag" data-frag="b">81.0</td><td class="num frag" data-frag="b">5.1</td><td class="num frag" data-frag="b">198</td></tr>
     <tr><td class="num">32</td><td class="num frag" data-frag="b">212.2</td><td class="num frag" data-frag="b">6.6</td><td class="num frag" data-frag="b">151</td></tr>
     <tr><td class="num">64</td><td class="num frag" data-frag="b">318.2</td><td class="num frag" data-frag="b">5.0</td><td class="num frag" data-frag="b">201</td></tr>
@@ -89,7 +89,7 @@
   <table class="t small">
     <tr><th>Traffic</th><th>Setting</th><th class="num">Median ms</th><th class="num">p95 ms</th><th class="num">Mean batch</th></tr>
     <tr><td>150 leaves per second</td><td>one leaf at a time</td><td class="num frag" data-frag="a">4,149</td><td class="num frag" data-frag="a">7,902</td><td class="num frag" data-frag="a">1.0</td></tr>
-    <tr class="hl"><td>150 leaves per second</td><td>max batch 8, max wait 2 ms</td><td class="num frag" data-frag="b">21.9</td><td class="num frag" data-frag="b">48.9</td><td class="num frag" data-frag="b">2.3</td></tr>
+    <tr><td>150 leaves per second</td><td>max batch 8, max wait 2 ms</td><td class="num frag" data-frag="b">21.9</td><td class="num frag" data-frag="b">48.9</td><td class="num frag" data-frag="b">2.3</td></tr>
     <tr><td>150 leaves per second</td><td>max batch 8, max wait 10 ms</td><td class="num frag" data-frag="b">26.8</td><td class="num frag" data-frag="b">53.0</td><td class="num frag" data-frag="b">3.1</td></tr>
     <tr><td>2 leaves per second</td><td>one leaf at a time</td><td class="num frag" data-frag="c">7.9</td><td class="num frag" data-frag="c">7.9</td><td class="num frag" data-frag="c">1.0</td></tr>
     <tr><td>2 leaves per second</td><td>max batch 8, max wait 10 ms</td><td class="num frag" data-frag="c">17.9</td><td class="num frag" data-frag="c">17.9</td><td class="num frag" data-frag="c">1.0</td></tr>
@@ -330,7 +330,7 @@ quantize_static("classifier_pre.onnx", "classifier_int8.onnx", Reader(x_cal),
 </section>
 
 <section class="slide" data-label="Classifier int8" id="classifier-int8" data-lo="LO5">
-  <div class="kicker">ONNX Runtime, batch 1, four threads</div>
+  <div class="kicker">A runtime for exported models, batch 1, four threads</div>
   <h2>The leaf classifier in 32 and 8 bits, on 2,000 held-out leaves</h2>
   <table class="t">
     <tr><th>File</th><th class="num">MB</th><th class="num">Median ms</th><th class="num">p95 ms</th><th class="num">Accuracy</th><th class="num">Date palm</th></tr>
@@ -339,7 +339,7 @@ quantize_static("classifier_pre.onnx", "classifier_int8.onnx", Reader(x_cal),
   </table>
   <p class="small mt frag">A quarter of the size, slightly faster, same accuracy overall; date palm moved 1.1 points, on a small group.</p>
   <p class="small frag">Is that move real? A 95% <dfn data-term="confidence interval|interval">confidence interval</dfn> is a range computed from the data by a method that captures the true value in 95% of repeated samples.</p>
-  <aside class="notes"><p>ONNX Runtime is an inference engine for models exported to the ONNX format, which Day 4 explains; the labs use it here because its quantisation tool is the simplest. The 32-bit row shows first; ask for predictions on size, speed and accuracy. Press 1: the 8-bit row. Press 2: the reading. Press 3: the question it leaves open, and the tool that answers it. Numbers from the course's run of Lab 3.3 on the 2,000 held-out leaves. The speed gain depends on the processor's integer instructions: report what you measured. Day 4 puts intervals on the accuracy differences before anyone accepts the file.</p></aside>
+  <aside class="notes"><p>The runtime is ONNX Runtime, an inference engine for models exported to the ONNX format, which Day 4 explains; the labs use it here because its quantisation tool is the simplest. The 32-bit row shows first; ask for predictions on size, speed and accuracy. Press 1: the 8-bit row. Press 2: the reading. Press 3: the question it leaves open, and the tool that answers it. Numbers from the course's run of Lab 3.3 on the 2,000 held-out leaves. The speed gain depends on the processor's integer instructions: report what you measured. Day 4 puts intervals on the accuracy differences before anyone accepts the file.</p></aside>
 </section>
 
 <section class="slide" data-label="Questions model files" id="lm-quantised" data-lo="LO5">
@@ -422,7 +422,7 @@ U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune</code></
     <tr><td>Pruned, no fine-tune</td><td class="num">72,954</td><td class="num">0.31</td><td class="num frag" data-frag="n">7.5</td><td class="num frag" data-frag="n">8.4%</td></tr>
     <tr><td>Pruned, 250 fine-tune steps</td><td class="num">72,954</td><td class="num">0.31</td><td class="num frag" data-frag="f">7.8</td><td class="num frag" data-frag="f">95.6%</td></tr>
     <tr><td>Pruned, one epoch (supplied)</td><td class="num">72,954</td><td class="num">0.31</td><td class="num frag" data-frag="f">7.7</td><td class="num frag" data-frag="f">95.0%</td></tr>
-    <tr class="hl"><td>Small classifier, trained small</td><td class="num">72,954</td><td class="num">0.31</td><td class="num frag" data-frag="s">8.4</td><td class="num frag" data-frag="s">97.9%</td></tr>
+    <tr><td>Small classifier, trained small</td><td class="num">72,954</td><td class="num">0.31</td><td class="num frag" data-frag="s">8.4</td><td class="num frag" data-frag="s">97.9%</td></tr>
   </table>
   <p class="small mt frag">Pruning breaks the model until it is fine-tuned; the small classifier, trained small, keeps the most accuracy.</p>
   <aside class="notes"><p>Numbers from the course's run of Lab 3.4 in full mode. The leaf classifier and the sizes show first. Before press 1, ask what accuracy the pruned model keeps with no fine-tune. Press 1: almost none. Press 2: the two fine-tuned versions. Press 3: the same small shape, trained from scratch. Press 4: the verdict. The small classifier was trained from scratch for the same six epochs as the leaf classifier; the supplied pruned model was fine-tuned for one epoch.</p><p>The timings are from the lab's last step, which times all five models in turn, six rounds of 40 calls each, so that every model meets the same machine state; timed one after the other, with a fine-tune in between, the same models disagreed by up to six times between two runs. The laptop was shared and busy, so the absolute values are about twice Lab 1.2's quiet 5.7 ms: read the ratio, about 1.6 times faster with half the channels, and read Day 4's results table for speed in ONNX Runtime on a quiet machine (pruned 0.74 ms, the small classifier 1.00 ms, the leaf classifier 1.82 ms at the median). The four small models are the same architecture, so the differences among them are noise.</p></aside>

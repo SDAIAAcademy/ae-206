@@ -94,7 +94,7 @@ torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), "classifier.onnx",
     <tr><td>No graph optimisation</td><td class="num">10.5</td><td class="num">22.2</td></tr>
     <tr><td>Basic</td><td class="num frag" data-frag="b">9.5</td><td class="num frag" data-frag="b">17.7</td></tr>
     <tr><td>Extended</td><td class="num frag" data-frag="b">8.2</td><td class="num frag" data-frag="b">17.8</td></tr>
-    <tr class="hl"><td>All</td><td class="num frag" data-frag="a">4.5</td><td class="num frag" data-frag="a">8.7</td></tr>
+    <tr><td>All</td><td class="num frag" data-frag="a">4.5</td><td class="num frag" data-frag="a">8.7</td></tr>
     <tr><td>PyTorch eager, for comparison</td><td class="num frag" data-frag="e">12.3</td><td class="num frag" data-frag="e">30.0</td></tr>
   </table>
   <p class="small mt frag">The runtime's graph optimisations do Day 2's fusion for you: the full level more than halves the median.</p>
@@ -251,7 +251,7 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
   <p class="small">Verdict rule: reject when an estimate breaks the floor; uncertain when its interval reaches below the floor; accept otherwise.</p>
   <table class="t small">
     <tr><th>Variant</th><th class="num">Overall [95%]</th><th class="num">Tomato</th><th class="num">Cucumber</th><th class="num">Citrus</th><th class="num">Date palm</th><th>Verdict</th></tr>
-    <tr class="hl"><td>8-bit</td><td class="num frag" data-frag="q">+0.0 [-0.1, +0.3]</td><td class="num frag" data-frag="q">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="q">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="q">-0.2 [-0.6, +0.0]</td><td class="num frag" data-frag="q">+1.0 [+0.0, +2.6]</td><td class="frag" data-frag="q">accept</td></tr>
+    <tr><td>8-bit</td><td class="num frag" data-frag="q">+0.0 [-0.1, +0.3]</td><td class="num frag" data-frag="q">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="q">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="q">-0.2 [-0.6, +0.0]</td><td class="num frag" data-frag="q">+1.0 [+0.0, +2.6]</td><td class="frag" data-frag="q">accept</td></tr>
     <tr><td>Pruned</td><td class="num frag" data-frag="p">-4.1 [-5.0, -3.2]</td><td class="num frag" data-frag="p">-1.4 [-2.4, -0.6]</td><td class="num frag" data-frag="p">-1.0 [-1.8, -0.3]</td><td class="num frag" data-frag="p">-4.0 [-5.7, -2.4]</td><td class="num frag" data-frag="p">-23.3 [-30.1, -17.1]</td><td class="frag" data-frag="p">reject</td></tr>
     <tr><td>Small classifier</td><td class="num frag" data-frag="s">-1.2 [-1.7, -0.6]</td><td class="num frag" data-frag="s">-0.4 [-1.0, +0.0]</td><td class="num frag" data-frag="s">-0.2 [-0.5, +0.0]</td><td class="num frag" data-frag="s">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="s">-9.8 [-15.0, -5.2]</td><td class="frag" data-frag="s">reject</td></tr>
   </table>
@@ -319,15 +319,15 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
     <tr><th>Stage</th><th class="num">Median ms</th><th class="num">p95 ms</th><th class="num">Share of the wait</th></tr>
     <tr><td>Phone</td><td class="num frag" data-frag="n">69.6</td><td class="num frag" data-frag="n">93.2</td><td class="num frag" data-frag="n">5.9%</td></tr>
     <tr><td>Round trip</td><td class="num frag" data-frag="n">108.4</td><td class="num frag" data-frag="n">186.0</td><td class="num frag" data-frag="n">9.5%</td></tr>
-    <tr class="hl"><td>Upload</td><td class="num frag" data-frag="n">552.8</td><td class="num frag" data-frag="n">1,448.0</td><td class="num frag" data-frag="n">55.2%</td></tr>
+    <tr><td>Upload</td><td class="num frag" data-frag="n">552.8</td><td class="num frag" data-frag="n">1,448.0</td><td class="num frag" data-frag="n">55.2%</td></tr>
     <tr><td>Decode and resize</td><td class="num frag" data-frag="l">9.3</td><td class="num frag" data-frag="l">11.4</td><td class="num frag" data-frag="l">0.8%</td></tr>
     <tr><td>Model (8-bit file)</td><td class="num frag" data-frag="l">1.2</td><td class="num frag" data-frag="l">1.7</td><td class="num frag" data-frag="l">0.1%</td></tr>
-    <tr><td>Record write</td><td class="num frag" data-frag="l">5.1</td><td class="num frag" data-frag="l">10.3</td><td class="num frag" data-frag="l">0.5%</td></tr>
+    <tr><td>Record write</td><td class="num frag" data-frag="w">5.1</td><td class="num frag" data-frag="w">10.3</td><td class="num frag" data-frag="w">0.5%</td></tr>
     <tr><td>Audit copy to head office</td><td class="num frag" data-frag="w">279.0</td><td class="num frag" data-frag="w">703.9</td><td class="num frag" data-frag="w">28.0%</td></tr>
     <tr><td><b>Whole request</b></td><td class="num frag" data-frag="w">1,098</td><td class="num frag" data-frag="w">2,067</td><td class="num frag" data-frag="w">100%</td></tr>
   </table>
   <p class="small mt frag">The upload is half of the wait; the model is a thousandth. The budget is 800 ms at the 95th percentile.</p>
-  <aside class="notes"><p>Measured in Lab 4.4. Take the room's guesses for the largest stage first. Press 1: phone and network. Press 2: the laptop's stages, the model among them. Press 3: the writes and the whole request. Press 4: the reading and the budget, which the budget slide lists in full. Share of the wait is each stage's mean over the mean of the whole request. Day 1's rule applies to a request as it did to a training step: removing a stage saves at most that stage's time, so a free model would save under 2 ms of a 2-second tail. Fix the largest stage first, then measure again: the order of the stages can change.</p></aside>
+  <aside class="notes"><p>Measured in Lab 4.4. Take the room's guesses for the largest stage first. Press 1: phone and network. Press 2: the laptop's stages, the model among them. Press 3: the two writes and the whole request. Press 4: the reading and the budget, which the budget slide lists in full. Share of the wait is each stage's mean over the mean of the whole request. Day 1's rule applies to a request as it did to a training step: removing a stage saves at most that stage's time, so a free model would save under 2 ms of a 2-second tail. Fix the largest stage first, then measure again: the order of the stages can change.</p></aside>
 </section>
 
 <section class="slide" data-label="Resize on the phone" id="resize-on-phone" data-lo="LO7">
@@ -347,7 +347,7 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
   <h2>Two resizing filters on the phone, against the laptop's</h2>
   <table class="t">
     <tr><th>Resizing on the phone</th><th class="num">Largest pixel difference</th><th class="num">Same class as today</th></tr>
-    <tr class="hl"><td>Bilinear, as the laptop does</td><td class="num frag" data-frag="b">0</td><td class="num frag" data-frag="b">40 of 40 leaves</td></tr>
+    <tr><td>Bilinear, as the laptop does</td><td class="num frag" data-frag="b">0</td><td class="num frag" data-frag="b">40 of 40 leaves</td></tr>
     <tr><td>Nearest neighbour</td><td class="num frag" data-frag="n">116</td><td class="num frag" data-frag="n">18 of 40 leaves</td></tr>
   </table>
   <p class="small mt frag">The phone must resize with the laptop's filter, or the classes move. Moving a preprocessing step to another device is an export: check parity on many inputs.</p>
@@ -399,7 +399,7 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
     <tr><th>Variant</th><th>Runtime</th><th class="num">MB</th><th class="num">p95 ms</th><th class="num">Peak MB</th><th class="num">Accuracy</th><th class="num">Worst crop</th><th>Budget</th></tr>
     <tr><td>Classifier 32-bit</td><td>PyTorch eager</td><td class="num">1.17</td><td class="num">12.0</td><td class="num">227</td><td class="num">99.1%</td><td>none</td><td class="frag" data-frag="v">fails: file, memory</td></tr>
     <tr><td>Classifier 32-bit</td><td>ONNX Runtime</td><td class="num">1.16</td><td class="num">2.4</td><td class="num">68</td><td class="num">99.1%</td><td>none</td><td class="frag" data-frag="v">fails: file</td></tr>
-    <tr class="hl"><td>Classifier 8-bit</td><td>ONNX Runtime</td><td class="num">0.31</td><td class="num">1.6</td><td class="num">66</td><td class="num">99.1%</td><td>citrus, -0.2 points</td><td class="frag" data-frag="v">meets every line</td></tr>
+    <tr><td>Classifier 8-bit</td><td>ONNX Runtime</td><td class="num">0.31</td><td class="num">1.6</td><td class="num">66</td><td class="num">99.1%</td><td>citrus, -0.2 points</td><td class="frag" data-frag="v">meets every line</td></tr>
     <tr><td>Classifier pruned</td><td>ONNX Runtime</td><td class="num">0.29</td><td class="num">1.1</td><td class="num">65</td><td class="num">95.0%</td><td>date palm, -23.3 points</td><td class="frag" data-frag="v">fails: quality, date palm</td></tr>
     <tr><td>Small classifier</td><td>ONNX Runtime</td><td class="num">0.29</td><td class="num">1.2</td><td class="num">65</td><td class="num">97.9%</td><td>date palm, -9.8 points</td><td class="frag" data-frag="v">fails: quality, date palm</td></tr>
   </table>
