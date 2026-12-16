@@ -26,15 +26,15 @@
 
 <section class="slide" data-label="Four parts" id="four-parts-of-memory" data-lo="LO3">
   <div class="kicker">What a training step holds</div>
-  <h2>Training memory has four parts, and only one grows with the batch</h2>
+  <h2>What does one training step keep in memory?</h2>
   <div class="cols cols-4 gap-s">
     <div class="card c-navy"><h4>Weights</h4><p class="small mb0">4 bytes per parameter in float32.</p></div>
-    <div class="card c-teal"><h4>Gradients</h4><p class="small mb0">One per weight: another 4 bytes.</p></div>
-    <div class="card c-cyan"><h4>Optimiser state</h4><p class="small mb0">AdamW keeps two numbers per weight: 8 bytes.</p></div>
-    <div class="card c-coral"><h4>Activations</h4><p class="small mb0">What the forward pass keeps for the backward pass: grows with batch and image size.</p></div>
+    <div class="card c-teal frag"><h4>Gradients</h4><p class="small mb0">One per weight: another 4 bytes.</p></div>
+    <div class="card c-cyan frag"><h4>Optimiser state</h4><p class="small mb0">The <dfn>optimiser state</dfn> is what the optimiser keeps between steps. AdamW keeps two numbers per weight: 8 bytes.</p></div>
+    <div class="card c-coral frag"><h4>Activations</h4><p class="small mb0">The layer outputs the forward pass keeps for the backward pass are the <dfn data-term="activation">activations</dfn>. They grow with batch and image size.</p></div>
   </div>
-  <div class="callout tip mt"><b>Rule of thumb.</b> 16 bytes per parameter before any activation, for float32 and AdamW.</div>
-  <aside class="notes"><p>Work the rule on a 1-billion-parameter model: 16 GB before activations. For the leaf classifier (about 290,000 parameters) it is under 5 MB. Ask: so where does the leaf classifier's memory go? The answer is the next slide.</p></aside>
+  <div class="callout tip mt frag"><b>Rule of thumb.</b> Only the activations grow with the batch. Before them: 16 bytes per parameter, for float32 and AdamW.</div>
+  <aside class="notes"><p>Weights show first. Before each press, ask what else the step must hold. Press 1: gradients. Press 2: the optimiser state (AdamW's two running averages per weight). Press 3: activations, the only part that grows with the batch. Press 4: the rule of thumb. Work it on a 1-billion-parameter model: 16 GB before activations. For the leaf classifier (about 290,000 parameters) it is under 5 MB. Ask: so where does the leaf classifier's memory go? The next slide estimates it.</p></aside>
 </section>
 
 <section class="slide" data-label="Activations" id="activation-estimate" data-lo="LO3">
@@ -46,47 +46,47 @@
     <tr><td>64 x 32 x 32, twice</td><td class="num">2 x 65,536</td></tr>
     <tr><td>128 x 16 x 16</td><td class="num">32,768</td></tr>
     <tr><td>128 x 8 x 8</td><td class="num">8,192</td></tr>
-    <tr class="hl"><td>Sum, x 2 tensors x 4 bytes</td><td class="num">about 3.5 MB per leaf</td></tr>
+    <tr class="hl frag"><td>Sum, x 2 tensors x 4 bytes</td><td class="num">about 3.5 MB per leaf</td></tr>
   </table>
-  <aside class="notes"><p>The two tensors are the batch norm's input and the ReLU's output (the next convolution reuses that). Max pooling also keeps the positions of its maxima as 8-byte integers: the estimate leaves them out on purpose, and Lab 2.1 asks participants to find the gap.</p></aside>
+  <aside class="notes"><p>The two tensors are the batch norm's input and the ReLU's output (the next convolution reuses that). Before the press, ask the room to add the rows up and convert to bytes. Press 1: about 3.5 MB per leaf. Max pooling also keeps the positions of its maxima as 8-byte integers: the estimate leaves them out on purpose, and Lab 2.1 asks participants to find the gap.</p></aside>
 </section>
 
 <section class="slide" data-label="Measured" id="memory-measured" data-lo="LO3">
-  <div class="kicker">Measured in Lab 2.1: one AdamW step of the leaf classifier</div>
-  <h2>Activations dominate, and grow in proportion to the batch</h2>
+  <div class="kicker">One AdamW step of the leaf classifier, by batch</div>
+  <h2>Estimate, saved activations and measured peak at three batch sizes</h2>
   <table class="t">
     <tr><th>Batch</th><th class="num">Estimate MB</th><th class="num">Saved activations MB</th><th class="num">Measured peak MB</th></tr>
-    <tr><td>16</td><td class="num">60</td><td class="num">67</td><td class="num">94</td></tr>
-    <tr><td>64</td><td class="num">227</td><td class="num">270</td><td class="num">325</td></tr>
-    <tr class="hl"><td>256</td><td class="num">894</td><td class="num">1,078</td><td class="num">1,165</td></tr>
+    <tr><td>16</td><td class="num">60</td><td class="num frag" data-frag="s">67</td><td class="num frag" data-frag="p">94</td></tr>
+    <tr><td>64</td><td class="num">227</td><td class="num frag" data-frag="s">270</td><td class="num frag" data-frag="p">325</td></tr>
+    <tr class="hl"><td>256</td><td class="num">894</td><td class="num frag" data-frag="s">1,078</td><td class="num frag" data-frag="p">1,165</td></tr>
   </table>
-  <p class="small mt">Saved activations are counted exactly by autograd hooks; the peak is the process's resident memory, sampled during the step.</p>
-  <aside class="notes"><p>Numbers from the course's run of Lab 2.1 (full mode, four threads, the course laptop). On a GPU the lab reads the framework's own peak counter instead of sampling. Ask the room to explain each gap before showing the next slide.</p></aside>
+  <p class="small mt frag">Activations dominate the peak and grow in proportion to the batch. Saved activations are counted exactly by autograd hooks; the peak is the process's resident memory, sampled during the step.</p>
+  <aside class="notes"><p>Numbers from the course's run of Lab 2.1 (full mode, four threads, the course laptop). The estimates show first; before press 1, ask whether the measurement will be above or below them. Press 1: the saved activations, counted exactly. Press 2: the measured peak. Press 3: the verdict and how each column was measured. On a GPU the lab reads the framework's own peak counter instead of sampling. Ask the room to explain each gap before the next slide.</p></aside>
 </section>
 
 <section class="slide" data-label="The gaps" id="memory-gaps" data-lo="LO3">
   <div class="kicker">Explain every difference</div>
   <h2>Each gap between estimate and measurement has a name</h2>
   <div class="cols cols-3">
-    <div class="card c-teal flat"><h4>Estimate &lt; saved</h4><p class="small mb0">Pooling indices (8-byte integers) and the input batch were not counted.</p></div>
-    <div class="card c-cyan flat"><h4>Saved &lt; peak</h4><p class="small mb0">Gradients of activations and convolution work buffers are alive during the backward pass.</p></div>
-    <div class="card c-coral flat"><h4>Small batches</h4><p class="small mb0">Fixed costs dominate: weights, optimiser state, the allocator's own reserve.</p></div>
+    <div class="card c-teal flat frag"><h4>Estimate &lt; saved</h4><p class="small mb0">Pooling indices (8-byte integers) and the input batch were not counted.</p></div>
+    <div class="card c-cyan flat frag"><h4>Saved &lt; peak</h4><p class="small mb0">Gradients of activations and convolution work buffers are alive during the backward pass.</p></div>
+    <div class="card c-coral flat frag"><h4>Small batches</h4><p class="small mb0">Fixed costs dominate: weights, optimiser state, memory the framework holds in reserve.</p></div>
   </div>
-  <div class="callout tip mt"><b>LO3 evidence.</b> The estimate table next to the measured peaks, with each difference explained in a line.</div>
-  <aside class="notes"><p>The goal is not a perfect estimate; it is an estimate whose errors you can name. A gap you cannot explain is a bug or a leak waiting to be found.</p></aside>
+  <div class="callout tip mt frag"><b>LO3 evidence.</b> The estimate table next to the measured peaks, with each difference explained in a line.</div>
+  <aside class="notes"><p>Before each press, ask the room for the reason, then show the card. Press 1: what the estimate left out. Press 2: what is alive only during the backward pass. Press 3: why small batches are off by more. Press 4: what LO3 asks for. The goal is not a perfect estimate; it is an estimate whose errors you can name. A gap you cannot explain is a bug or a leak waiting to be found.</p></aside>
 </section>
 
 <section class="slide" data-label="Larger models" id="memory-scaling" data-lo="LO1 LO3">
   <div class="kicker">The same arithmetic, scaled up</div>
-  <h2>For a language model, the fixed part is the problem before any batch</h2>
+  <h2>What does the rule of thumb say about a language model?</h2>
   <table class="t small">
     <tr><th>Model</th><th class="num">Weights, float32</th><th class="num">+ gradients + AdamW</th></tr>
     <tr><td>Leaf classifier, 0.29 M parameters</td><td class="num">1.2 MB</td><td class="num">4.6 MB</td></tr>
-    <tr><td>A 1 B parameter model</td><td class="num">4 GB</td><td class="num">16 GB</td></tr>
-    <tr><td>A 7 B parameter model</td><td class="num">28 GB</td><td class="num">112 GB</td></tr>
+    <tr><td>A 1 B parameter model</td><td class="num frag" data-frag="1b">4 GB</td><td class="num frag" data-frag="1b">16 GB</td></tr>
+    <tr><td>A 7 B parameter model</td><td class="num frag" data-frag="7b">28 GB</td><td class="num frag" data-frag="7b">112 GB</td></tr>
   </table>
-  <p class="small mt">That is why language models are trained in reduced precision with sharded optimiser state, and served with quantised weights (Day 3).</p>
-  <aside class="notes"><p>Pure arithmetic from the rule of thumb, no vendor figures. A farm-office laptop with 8 GB can load a 1 B model's weights in 16-bit for inference, but not train it.</p></aside>
+  <p class="small mt frag">For a language model the fixed part is the problem before any batch. That is why such models are trained in reduced precision with the optimiser state split across devices, and served with weights stored in fewer bits (Day 3).</p>
+  <aside class="notes"><p>Pure arithmetic from the rule of thumb, no vendor figures. Before presses 1 and 2, ask the room to compute the row. Press 3: the consequence. A farm-office laptop with 8 GB can load a 1 B model's weights in 16-bit for inference, but not train it.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO3">
@@ -113,20 +113,20 @@
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" data-label="Formats" id="number-formats" data-lo="LO4">
-  <div class="kicker">Number formats (recap of AE-202)</div>
+  <div class="kicker">Number formats</div>
   <h2>Sixteen bits buy half the bytes and give up range or precision</h2>
   <table class="t small">
     <tr><th>Format</th><th class="num">Bits</th><th>Exponent / fraction</th><th>Gives up</th></tr>
     <tr><td>float32</td><td class="num">32</td><td>8 / 23</td><td>nothing: the reference</td></tr>
-    <tr><td>float16</td><td class="num">16</td><td>5 / 10</td><td>range: small gradients underflow to zero</td></tr>
-    <tr class="hl"><td>bfloat16</td><td class="num">16</td><td>8 / 7</td><td>precision: the range of float32, fewer digits</td></tr>
-    <tr><td>int8</td><td class="num">8</td><td>integer with a scale</td><td>both, recovered by calibration (Day 3)</td></tr>
+    <tr class="frag"><td><dfn>float16</dfn></td><td class="num">16</td><td>5 / 10</td><td>range: very small numbers round to zero</td></tr>
+    <tr class="hl frag"><td><dfn>bfloat16</dfn></td><td class="num">16</td><td>8 / 7</td><td>precision: the range of float32, fewer digits</td></tr>
+    <tr class="frag"><td>int8</td><td class="num">8</td><td>integer with a scale</td><td>range and precision: each tensor needs its own scale (Day 3)</td></tr>
   </table>
-  <aside class="notes"><p>A one-slide recap: AE-202 introduced number formats. The point for today: fewer bytes per number halve the memory traffic, and speed only comes if the hardware computes in that format.</p></aside>
+  <aside class="notes"><p>New in this course: the refresher only assumed float32. float32 shows first, the reference. Press 1: float16. Five exponent bits give it a small range: the largest number is 65,504, the smallest normal about 6e-5 and the smallest of all about 6e-8; ten fraction bits give about three decimal digits. Press 2: bfloat16, the "brain floating point" format. It keeps float32's eight exponent bits, so float32's range, and only seven fraction bits: about two decimal digits. Press 3: int8, for Day 3. The point for today: fewer bytes per number halve the memory traffic, and speed only comes if the hardware computes in that format.</p></aside>
 </section>
 
 <section class="slide" data-label="Autocast" id="autocast" data-lo="LO4">
-  <div class="kicker">Mixed precision</div>
+  <div class="kicker">16 bits where it pays</div>
   <h2>Autocast runs the heavy operations in 16 bits and keeps the rest in 32</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="Lab 2.2"><code class="language-python">with torch.autocast("cpu", dtype=torch.bfloat16):
@@ -135,17 +135,18 @@
 loss.backward()                      # gradients flow back
 opt.step()                           # float32 master weights</code></pre>
     <ul class="bullets small">
-      <li><b>Mixed</b>: weights and optimiser stay in float32; small updates would vanish in 16 bits.</li>
-      <li>On a CPU, autocast defaults to bfloat16; on a GPU to float16.</li>
-      <li>float16 needs a <b>gradient scaler</b> to keep small gradients from underflowing.</li>
+      <li class="frag">Training this way is <dfn>mixed precision</dfn>: weights and optimiser state stay in float32, because small updates would vanish in 16 bits.</li>
+      <li class="frag">On a CPU, autocast defaults to bfloat16; on a GPU to float16.</li>
+      <li class="frag">float16 also needs a <b>gradient scaler</b>, for a reason the next slide measures.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Sources: PyTorch 2.15 documentation, torch.amp: the default autocast type is bfloat16 on CPU and float16 on CUDA. The next two slides show what the gradient scaler is for and how to read the signs that a run needs one.</p></aside>
+  <aside class="notes"><p>Read the code first: only the forward pass and the loss are inside autocast. Press 1: the name, and why the weights stay in 32 bits. Press 2: the default 16-bit format on each device. Press 3: the scaler, which the next two slides explain. Sources: PyTorch 2.15 documentation, torch.amp: the default autocast type is bfloat16 on CPU and float16 on CUDA.</p></aside>
 </section>
 
 <section class="slide" data-label="Underflow" id="fp16-underflow-signs" data-lo="LO4">
-  <div class="kicker">Measured: the questions model, one backward pass on 32 questions it already answers well</div>
-  <h2>float16 lost 3.5% of the questions model's gradients without a single error</h2>
+  <div class="kicker">A failure without an error</div>
+  <h2>The same backward pass in float32 and in float16, entry by entry</h2>
+  <p class="small muted">The questions model, one backward pass on 32 questions it already answers well.</p>
   <div class="cols cols-2">
     <table class="t small">
       <tr><th>Layer group</th><th class="num">Entries</th><th class="num">Zero in float16 only</th></tr>
@@ -156,26 +157,35 @@ opt.step()                           # float32 master weights</code></pre>
       <tr><td><b>All</b></td><td class="num">1,216,896</td><td class="num"><b>3.53%</b></td></tr>
     </table>
     <ul class="bullets small">
-      <li>Loss 0.000357 in both runs, no infinity or NaN: <b>not overflow</b>.</li>
-      <li>The same batch in float32 gives every one of these entries a nonzero gradient: <b>not the learning rate</b>.</li>
-      <li>Gradients that are zero only in float16 fell below its smallest number, about 6e-8: <b>underflow</b>.</li>
+      <li class="frag">Loss 0.000357 in both runs, no infinity or NaN: <b>not overflow</b>.</li>
+      <li class="frag">The same batch in float32 gives every one of these entries a nonzero gradient: <b>not the learning rate</b>.</li>
+      <li class="frag">Gradients that are zero only in float16 fell below its smallest number, about 6e-8: <dfn>underflow</dfn>.</li>
+      <li class="frag">float16 lost 3.5% of the questions model's gradients, and nothing raised an error.</li>
     </ul>
   </div>
-  <aside class="notes"><p>How the numbers were made: labs/_tools/fp16_underflow.py runs one backward pass of the finished questions model on 32 farmer questions (loss on the answer only), once in float32 and once with float16 autocast on the same batch, and counts the entries that are nonzero in float32 and exactly zero in float16. The whole gradient differs from float32 by 15.44%. The loss is tiny because the questions model already answers these questions, which is exactly when gradients are small: late in training and on fine-tuning. Embeddings suffer most because most of their rows receive tiny gradients. Ask the room to read the table before the bullets appear: which column rules out overflow, which rules out the learning rate? Lab 2.2's stretch does the same on the leaf classifier.</p></aside>
+  <aside class="notes"><p>How the numbers were made: labs/_tools/fp16_underflow.py runs one backward pass of the finished questions model on 32 farmer questions (loss on the answer only), once in float32 and once with float16 autocast on the same batch, and counts the entries that are nonzero in float32 and exactly zero in float16. The whole gradient differs from float32 by 15.44%. The loss is tiny because the questions model already answers these questions, which is exactly when gradients are small: late in training and on fine-tuning. Embeddings suffer most because most of their rows receive tiny gradients.</p><p>Ask the room to read the table before the bullets appear: which evidence would rule out overflow, which would rule out the learning rate? Presses 1 and 2: the two causes ruled out. Press 3: the cause, and its name. Press 4: the verdict. Lab 2.2's stretch does the same on the leaf classifier.</p></aside>
 </section>
 
 <section class="slide" data-label="Loss scaling" id="loss-scaling" data-lo="LO4">
-  <div class="kicker">The fix: scale the loss, unscale the gradients</div>
-  <h2>A scale of 65,536 brings the lost gradients back; too large a scale overflows</h2>
+  <div class="kicker">The fix</div>
+  <h2>Multiply the loss before the backward pass, divide the gradients after</h2>
+  <p class="small"><dfn data-term="loss scaling|loss scale">Loss scaling</dfn> lifts small gradients into float16's range; dividing afterwards restores their size.</p>
+  <table class="t small">
+    <tr><th class="num">Loss scale</th><th class="num">Lost</th><th class="num">Inf or NaN</th><th class="num">Error vs float32</th></tr>
+    <tr><td class="num">1</td><td class="num">3.53%</td><td class="num">0</td><td class="num">15.44%</td></tr>
+    <tr><td class="num">256</td><td class="num frag" data-frag="a">0.01%</td><td class="num frag" data-frag="a">0</td><td class="num frag" data-frag="a">0.31%</td></tr>
+    <tr class="hl"><td class="num">65,536</td><td class="num frag" data-frag="b">0.00%</td><td class="num frag" data-frag="b">0</td><td class="num frag" data-frag="b">0.29%</td></tr>
+    <tr><td class="num">16.8 million</td><td class="num frag" data-frag="c">0.00%</td><td class="num frag" data-frag="c">0</td><td class="num frag" data-frag="c">0.29%</td></tr>
+    <tr><td class="num">4.3 billion</td><td class="num frag" data-frag="d">0.00%</td><td class="num frag" data-frag="d">1.2 million</td><td class="num frag" data-frag="d">unusable</td></tr>
+  </table>
+  <p class="small mt frag">A scale of 65,536 brings the lost gradients back; too large a scale overflows.</p>
+  <aside class="notes"><p>Same batch and script as the previous slide, now with the loss multiplied by the scale before backward and the gradients divided by it afterwards. Scale 1 shows first: the float16 run of the previous slide. Presses 1 to 4: one scale each; before each, ask what that scale will do. Press 5: the verdict. The 0.29% error that remains is float16's rounding, not lost entries. The scales are powers of two (2 to the 8, 16, 24 and 32), so multiplying and dividing is exact. At 4.3 billion nearly every gradient overflows: that is why the scaler on the next slide backs off.</p></aside>
+</section>
+
+<section class="slide" data-label="The scaler" id="grad-scaler" data-lo="LO4">
+  <div class="kicker">In code</div>
+  <h2>A gradient scaler picks the scale and skips a step that overflowed</h2>
   <div class="cols cols-2">
-    <table class="t small">
-      <tr><th class="num">Loss scale</th><th class="num">Lost</th><th class="num">Inf or NaN</th><th class="num">Error vs float32</th></tr>
-      <tr><td class="num">1</td><td class="num">3.53%</td><td class="num">0</td><td class="num">15.44%</td></tr>
-      <tr><td class="num">256</td><td class="num">0.01%</td><td class="num">0</td><td class="num">0.31%</td></tr>
-      <tr class="hl"><td class="num">65,536</td><td class="num">0.00%</td><td class="num">0</td><td class="num">0.29%</td></tr>
-      <tr><td class="num">16.8 million</td><td class="num">0.00%</td><td class="num">0</td><td class="num">0.29%</td></tr>
-      <tr><td class="num">4.3 billion</td><td class="num">0.00%</td><td class="num">1.2 million</td><td class="num">unusable</td></tr>
-    </table>
     <pre class="code s" data-file="float16 with a scaler"><code class="language-python">scaler = torch.amp.GradScaler("cuda")
 with torch.autocast("cuda", dtype=torch.float16):
     loss = loss_fn(model(x), y)
@@ -184,34 +194,40 @@ scaler.unscale_(opt)            # before clipping
 clip_grad_norm_(model.parameters(), 1.0)
 scaler.step(opt)                # skipped on inf or NaN
 scaler.update()                 # adjust the scale</code></pre>
+    <ul class="bullets small">
+      <li class="frag">PyTorch's scaler starts at a scale of 65,536.</li>
+      <li class="frag">It finds inf or NaN: it halves the scale and skips the step.</li>
+      <li class="frag">After 2,000 clean steps it doubles the scale.</li>
+      <li class="frag">bfloat16 keeps float32's range, so it needs no scaler.</li>
+    </ul>
   </div>
-  <p class="small mt">PyTorch's scaler starts at 65,536, halves the scale and skips the step when it finds inf or NaN, and doubles it after 2,000 clean steps.</p>
-  <aside class="notes"><p>Same batch and script as the previous slide, now with the loss multiplied by the scale before backward and the gradients divided by it afterwards. The 0.29% error that remains is float16's rounding, not lost entries. The scales are powers of two (2 to the 8, 16, 24 and 32), so multiplying and dividing is exact. At 4.3 billion nearly every gradient overflows: that is why the scaler backs off. Source: PyTorch 2.15, torch.amp.GradScaler (defaults init_scale 65536, growth_factor 2, backoff_factor 0.5, growth_interval 2000) and the AMP examples page (step skipped when gradients hold inf or NaN; unscale_ before clipping). bfloat16 keeps float32's range, so it needs no scaler: that is why Lab 2.2's main runs use none.</p></aside>
+  <aside class="notes"><p>Read the code with the room: scale before backward, unscale before clipping, step, update. Presses 1 to 3: the scaler's three rules. Press 4: why Lab 2.2's main runs use none. Source: PyTorch 2.15, torch.amp.GradScaler (defaults init_scale 65536, growth_factor 2, backoff_factor 0.5, growth_interval 2000) and the AMP examples page (step skipped when gradients hold inf or NaN; unscale_ before clipping).</p></aside>
 </section>
 
 <section class="slide" data-label="Hardware" id="hardware-support" data-lo="LO4">
   <div class="kicker">Ask the hardware first</div>
-  <h2>Reduced precision is faster only where the hardware computes in it</h2>
+  <h2>Is reduced precision faster on this laptop?</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li><code>torch.backends.cpu.get_cpu_capability()</code> names the vector extensions in use.</li>
-      <li>The course laptop reports <b>AVX2</b>: no native bfloat16 arithmetic, so every bfloat16 number is converted to float32 and back.</li>
+      <li>A blog post told the engineer that "mixed precision makes training twice as fast".</li>
+      <li class="frag"><code>torch.backends.cpu.get_cpu_capability()</code> names the vector extensions in use.</li>
+      <li class="frag">The course laptop reports <b>AVX2</b>: no native bfloat16 arithmetic.</li>
     </ul>
-    <div class="card c-coral"><h4>Predict before you run</h4><p class="small mb0">Write down faster, same or slower. Then measure.</p></div>
+    <div class="card c-coral frag"><h4>Predict before you run</h4><p class="small mb0">Write down faster, same or slower, and by how much. Then measure.</p></div>
   </div>
-  <aside class="notes"><p>Native bfloat16 on x86 comes with the AVX-512 BF16 or AMX extensions; recent GPUs and many neural accelerators have it. Do not quote which processor has what: ask participants to run the cell.</p></aside>
+  <aside class="notes"><p>The claim shows first. Press 1: how to ask the processor. Press 2: the answer on the course laptop. Press 3: the prediction; give the room thirty seconds to write it. Native bfloat16 on x86 comes with the AVX-512 BF16 or AMX extensions; recent GPUs and many neural accelerators have it. Do not quote which processor has what: ask participants to run the cell.</p></aside>
 </section>
 
 <section class="slide" data-label="The result" id="precision-result" data-lo="LO4">
-  <div class="kicker">Measured in Lab 2.2: 12 steps of 64 leaves from the warm-start checkpoint</div>
-  <h2>On a processor without native bfloat16, autocast made each step 24 times slower, at the same accuracy</h2>
+  <div class="kicker">12 steps of 64 leaves, from the same starting weights</div>
+  <h2>float32 and bfloat16 autocast on the course laptop</h2>
   <table class="t">
     <tr><th>Setting</th><th class="num">ms per step</th><th class="num">Leaves per s</th><th class="num">Peak MB</th><th class="num">Val accuracy</th></tr>
     <tr><td>float32</td><td class="num">929</td><td class="num">69</td><td class="num">324</td><td class="num">0.777</td></tr>
-    <tr class="hl"><td>bfloat16 autocast</td><td class="num">22,252</td><td class="num">3</td><td class="num">280</td><td class="num">0.776</td></tr>
+    <tr class="hl"><td>bfloat16 autocast</td><td class="num frag" data-frag="bf">22,252</td><td class="num frag" data-frag="bf">3</td><td class="num frag" data-frag="bf">280</td><td class="num frag" data-frag="bf">0.776</td></tr>
   </table>
-  <p class="small mt">The blog post's "twice as fast" may hold on its hardware. On this one, the measurement decides.</p>
-  <aside class="notes"><p>Numbers from the course's run of Lab 2.2 in full mode on the course laptop. Validation accuracy on 2,000 leaves: one leaf is 0.05 points, so a difference of a few leaves is noise. Participants with a Colab GPU can run the float16 stretch and see the other side of the story.</p></aside>
+  <p class="small mt frag">Without native bfloat16, autocast made each step 24 times slower, at the same accuracy: reduced precision is faster only where the hardware computes in it. The blog post's "twice as fast" may hold on its hardware; on this one, the measurement decides.</p>
+  <aside class="notes"><p>Numbers from the course's run of Lab 2.2 in full mode on the course laptop. float32 shows first; ask for the predictions written on the last slide. Press 1: the bfloat16 row. Press 2: the verdict. Validation accuracy on 2,000 leaves: one leaf is 0.05 points, so a difference of a few leaves is noise. Note the peak: bfloat16 still saved some memory for the activations it stores in 16 bits. Participants with a Colab GPU can run the float16 stretch and see the other side of the story.</p></aside>
 </section>
 
 <section class="slide" data-label="Claims" id="claims-and-hardware" data-lo="LO4">
@@ -219,14 +235,14 @@ scaler.update()                 # adjust the scale</code></pre>
   <h2>A speed-up without its hardware, settings and quality is not a result</h2>
   <div class="flow">
     <div class="step c-teal"><b>Hardware</b>which processor, which extensions</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Settings</b>batch, threads, what was measured</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Both sides</b>the same steps, the same data</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Quality</b>accuracy after, on the same set</div>
+    <div class="arrow frag" data-frag="s">→</div>
+    <div class="step c-cyan frag" data-frag="s"><b>Settings</b>batch, threads, what was measured</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-purple frag" data-frag="b"><b>Both sides</b>the same steps, the same data</div>
+    <div class="arrow frag" data-frag="q">→</div>
+    <div class="step c-coral frag" data-frag="q"><b>Quality</b>accuracy after, on the same set</div>
   </div>
-  <aside class="notes"><p>One minute: the frame for every claim this week, the capstone included. Ask which of the four the blog post gives, and move on.</p></aside>
+  <aside class="notes"><p>One minute: the frame for every claim this week, the capstone included. One step per press. Ask which of the four the blog post gives, and move on.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO4">
@@ -252,22 +268,22 @@ scaler.update()                 # adjust the scale</code></pre>
 <!-- ======================= SESSION 3 ======================= -->
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
-<section class="slide" data-label="Effective batch" id="effective-batch" data-lo="LO3 LO4">
+<section class="slide" data-label="The budget" id="effective-batch" data-lo="LO3 LO4">
   <div class="kicker">The problem</div>
-  <h2>The engineer's recipe needs an effective batch of 256; the budget allows 400 MB</h2>
+  <h2>The engineer's recipe needs a batch of 256; the budget allows 400 MB</h2>
   <div class="cols cols-2">
-    <div class="stat"><div class="big">1,174 MB</div><div class="lbl">measured peak of one batch of 256 (Lab 2.3)</div></div>
+    <div class="stat"><div class="big">1,174 MB</div><div class="lbl">measured peak of one batch of 256</div></div>
     <ul class="bullets small">
-      <li>The field support lead's rule: monthly retraining on a farm-office laptop may use at most 400 MB above the process at rest.</li>
-      <li>The learning rate and schedule were tuned for 256: a smaller batch changes training.</li>
-      <li>Two ways to keep 256: accumulate, or recompute.</li>
+      <li class="frag">The field support lead's rule: monthly retraining on a farm-office laptop may use at most 400 MB above the process at rest.</li>
+      <li class="frag">The learning rate and schedule were tuned for 256: a smaller batch changes training.</li>
+      <li class="frag">Two ways to keep 256: accumulate, or recompute.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Number from the course's run of Lab 2.3. The budget is the case's assumption, chosen so that the plain batch does not fit.</p></aside>
+  <aside class="notes"><p>Number from the course's run of Lab 2.3. The peak shows first. Press 1: the budget, the case's assumption, chosen so that the plain batch does not fit. Press 2: why simply using a smaller batch is not the answer. Before press 3, ask the room for ways to keep 256 in less memory. Press 3: the two this session tries.</p></aside>
 </section>
 
 <section class="slide" data-label="Accumulation" id="gradient-accumulation" data-lo="LO3 LO4">
-  <div class="kicker">Gradient accumulation</div>
+  <div class="kicker">Splitting the batch</div>
   <h2>Four micro-batches of 64, one optimiser step</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="Lab 2.3"><code class="language-python">for xm, ym in zip(x.chunk(4), y.chunk(4)):
@@ -276,53 +292,56 @@ scaler.update()                 # adjust the scale</code></pre>
 opt.step()
 opt.zero_grad()</code></pre>
     <ul class="bullets small">
-      <li>Divide each loss by the number of micro-batches: the sum is the mean over 256.</li>
-      <li>Activations of one micro-batch at a time: about a quarter of the memory.</li>
-      <li>Costs time: four smaller calls do less work in parallel.</li>
+      <li class="frag">Adding up the gradients of several micro-batches before one update is <dfn>gradient accumulation</dfn>; the update sees an <dfn>effective batch</dfn> of 4 x 64 = 256.</li>
+      <li class="frag">Divide each loss by the number of micro-batches: the sum is the mean over 256.</li>
+      <li class="frag">Activations of one micro-batch at a time: about a quarter of the memory.</li>
+      <li class="frag">Costs time: four smaller calls do less work in parallel.</li>
     </ul>
   </div>
-  <aside class="notes"><p>A common bug: forgetting the division, which makes the gradient four times too large. With plain SGD every step is then four times too long; AdamW divides by the gradient's running size, so it hides most of the error, which is why the bug survives unnoticed until someone changes the optimiser or adds gradient clipping. Another: calling zero_grad inside the loop.</p></aside>
+  <aside class="notes"><p>Read the loop first: four backward passes, one step. Press 1: the name of the method and of the batch the update sees. Press 2: the division; ask what happens without it before showing. Presses 3 and 4: what it saves and what it costs. A common bug: forgetting the division, which makes the gradient four times too large. With plain SGD every step is then four times too long; AdamW divides by the gradient's running size, so it hides most of the error, which is why the bug survives unnoticed until someone changes the optimiser or adds gradient clipping. Another: calling zero_grad inside the loop.</p></aside>
 </section>
 
 <section class="slide" data-label="Same gradient?" id="same-gradient" data-lo="LO4">
-  <div class="kicker">Checked in Lab 2.3</div>
-  <h2>Accumulation equals a large batch only for layers that treat each example alone</h2>
+  <div class="kicker">Is it the same computation?</div>
+  <h2>Is the accumulated gradient the gradient of one batch of 256?</h2>
+  <p class="small"><dfn data-term="batch norm|batch normalisation">Batch norm</dfn> rescales each channel by the mean and variance of the current batch in training, and by stored averages at inference.</p>
   <table class="t">
     <tr><th>Batch norm mode</th><th class="num">Largest relative gradient difference</th></tr>
-    <tr><td>Evaluation (stored statistics)</td><td class="num">3.8e-05</td></tr>
-    <tr class="hl"><td>Training (statistics per batch)</td><td class="num">1.2</td></tr>
+    <tr><td>Evaluation (stored averages)</td><td class="num frag" data-frag="e">3.8e-05</td></tr>
+    <tr class="hl"><td>Training (statistics of each batch)</td><td class="num frag" data-frag="t">1.2</td></tr>
   </table>
-  <p class="small mt">With batch norm, each micro-batch is normalised by its own statistics. It usually trains fine; it is not the same computation.</p>
-  <aside class="notes"><p>Evaluation mode proves the arithmetic is right (rounding only); training mode shows the honest difference. Layer norm and group norm do not have this issue: they normalise each example on its own.</p></aside>
+  <p class="small mt frag">Accumulation equals a large batch only for layers that treat each example alone. With batch norm, each micro-batch is normalised by its own statistics: it usually trains fine, but it is not the same computation.</p>
+  <aside class="notes"><p>Checked in Lab 2.3. Before press 1, ask whether the two gradients should agree. Press 1: in evaluation mode they agree to rounding, which proves the arithmetic is right. Press 2: in training mode they do not. Press 3: why. Layer norm and group norm do not have this issue: they normalise each example on its own.</p></aside>
 </section>
 
 <section class="slide" data-label="Checkpointing" id="activation-checkpointing" data-lo="LO3 LO4">
-  <div class="kicker">Activation checkpointing</div>
-  <h2>Keep a few activations, recompute the rest during the backward pass</h2>
+  <div class="kicker">Recompute instead of keeping</div>
+  <h2><dfn data-term="activation checkpointing|checkpointing">Activation checkpointing</dfn>: keep a few activations, recompute the rest in the backward pass</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="Lab 2.3"><code class="language-python">from torch.utils.checkpoint import checkpoint_sequential
 feats = checkpoint_sequential(model.features, 4, x,
                               use_reentrant=False)
 logits = model.head(feats.mean(dim=(2, 3)))</code></pre>
     <ul class="bullets small">
-      <li>Only the boundaries of 4 segments are kept; each segment's inside is recomputed when its gradient is needed.</li>
-      <li>Trades about one extra forward pass for memory.</li>
-      <li>The idea is from Chen et al., 2016: memory that grows more slowly than depth.</li>
+      <li class="frag">Only the boundaries of 4 segments are kept; each segment's inside is recomputed when its gradient is needed.</li>
+      <li class="frag">Trades about one extra forward pass for memory.</li>
+      <li class="frag">The idea is from Chen et al., 2016: memory that grows more slowly than depth.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Sources: Chen, Xu, Zhang and Guestrin, Training deep nets with sublinear memory cost (arXiv 1604.06174); PyTorch 2.15 torch.utils.checkpoint. use_reentrant=False is the recommended variant in current PyTorch.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: what is kept, what it costs, where the idea comes from. Before press 2, ask what the recomputation will cost in time. Sources: Chen, Xu, Zhang and Guestrin, Training deep nets with sublinear memory cost (arXiv 1604.06174); PyTorch 2.15 torch.utils.checkpoint. use_reentrant=False is the recommended variant in current PyTorch.</p></aside>
 </section>
 
 <section class="slide" data-label="Fits?" id="fit-table" data-lo="LO3 LO4">
-  <div class="kicker">Measured in Lab 2.3, budget 400 MB</div>
-  <h2>Accumulation fits; checkpointing cuts memory, not enough here</h2>
+  <div class="kicker">Against the 400 MB budget</div>
+  <h2>Three ways to train with a batch of 256, measured</h2>
   <table class="t">
     <tr><th>Method</th><th class="num">Peak MB</th><th>Fits</th><th class="num">s per step</th><th class="num">Time</th></tr>
     <tr><td>One batch of 256</td><td class="num">1,174</td><td>no</td><td class="num">3.63</td><td class="num">1.00x</td></tr>
-    <tr class="hl"><td>Accumulation, 4 x 64</td><td class="num">319</td><td>yes</td><td class="num">3.67</td><td class="num">1.01x</td></tr>
-    <tr><td>Checkpointing, 4 segments, 256</td><td class="num">807</td><td>no</td><td class="num">4.62</td><td class="num">1.27x</td></tr>
+    <tr class="hl"><td>Accumulation, 4 x 64</td><td class="num frag" data-frag="a">319</td><td class="frag" data-frag="a">yes</td><td class="num frag" data-frag="a">3.67</td><td class="num frag" data-frag="a">1.01x</td></tr>
+    <tr><td>Checkpointing, 4 segments, 256</td><td class="num frag" data-frag="c">807</td><td class="frag" data-frag="c">no</td><td class="num frag" data-frag="c">4.62</td><td class="num frag" data-frag="c">1.27x</td></tr>
   </table>
-  <aside class="notes"><p>Numbers from the course's run of Lab 2.3. Checkpointing still has to recompute the first segment, and the first block alone holds three 256 x 32 x 64 x 64 float tensors (about 134 MB each), so no number of segments brings batch 256 under 400 MB. Ask which they would choose for the monthly retraining: here accumulation; on a GPU with little memory and a deep network the two are combined.</p></aside>
+  <p class="small mt frag">Accumulation fits at almost no cost in time; checkpointing cuts memory, but not enough here.</p>
+  <aside class="notes"><p>Numbers from the course's run of Lab 2.3. The plain batch shows first. Before each press, ask whether the method will fit. Press 1: accumulation. Press 2: checkpointing. Press 3: the verdict. Checkpointing still has to recompute the first segment, and the first block alone holds three 256 x 32 x 64 x 64 float tensors (about 134 MB each), so no number of segments brings batch 256 under 400 MB. Ask which they would choose for the monthly retraining: here accumulation; on a GPU with little memory and a deep network the two are combined.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO3">
@@ -349,17 +368,18 @@ logits = model.head(feats.mean(dim=(2, 3)))</code></pre>
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
 <section class="slide" data-label="Fusion" id="why-fusion" data-lo="LO4">
-  <div class="kicker">Operator fusion</div>
+  <div class="kicker">Fewer trips to memory</div>
   <h2>Separate operations read and write the whole activation each time</h2>
   <div class="flow">
     <div class="step c-teal"><b>Convolution</b>writes z</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Batch norm</b>reads z, writes y</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>ReLU</b>reads y, writes y</div>
+    <div class="arrow frag" data-frag="bn">→</div>
+    <div class="step c-cyan frag" data-frag="bn"><b>Batch norm</b>reads z, writes y</div>
+    <div class="arrow frag" data-frag="r">→</div>
+    <div class="step c-coral frag" data-frag="r"><b>ReLU</b>reads y, writes y</div>
   </div>
-  <div class="callout tip mt"><b>Fused.</b> One kernel computes the convolution, the affine map and the ReLU while the data is still in cache: one write instead of three.</div>
-  <aside class="notes"><p>Batch norm and ReLU are elementwise, so memory-bound (Lab 1.1's layer B): fusing them into the convolution removes their memory traffic.</p></aside>
+  <p class="small mt frag">Each step runs as its own <dfn>kernel</dfn>: one compiled routine that reads its inputs from memory and writes its output back.</p>
+  <div class="callout tip frag"><b>Fused.</b> <dfn data-term="operator fusion|fusion|fused">Operator fusion</dfn> merges them into one kernel that computes the convolution, the scale and shift and the ReLU while the data is still in cache: one write instead of three.</div>
+  <aside class="notes"><p>Presses 1 and 2: the two operations after the convolution, each reading and writing the whole tensor. Press 3: the name for each separate routine. Before press 4, ask how to avoid two of the three writes. Press 4: fusion. Batch norm and ReLU are elementwise, so memory-bound (Lab 1.1's layer B): fusing them into the convolution removes their memory traffic.</p></aside>
 </section>
 
 <section class="slide" data-label="Folding" id="fold-batch-norm" data-lo="LO4">
@@ -370,53 +390,53 @@ logits = model.head(feats.mean(dim=(2, 3)))</code></pre>
 W_new = conv.weight * s.reshape(-1, 1, 1, 1)
 b_new = bn.bias - bn.running_mean * s</code></pre>
     <ul class="bullets small">
-      <li>At inference batch norm is a fixed affine map per channel; a convolution is linear: the two combine.</li>
-      <li>Not during training: the statistics change every batch.</li>
-      <li>Outputs agree to rounding: largest logit difference 5.7e-06 in Lab 2.4.</li>
+      <li class="frag">At inference batch norm is a fixed scale and shift per channel; a convolution is linear: the two combine.</li>
+      <li class="frag">Not during training: the statistics change every batch.</li>
+      <li class="frag">Outputs agree to rounding: largest logit difference 5.7e-06.</li>
     </ul>
   </div>
-  <aside class="notes"><p>AI-off for the formula. Derive it on the board: y = gamma (Wx - mean) / sqrt(var + eps) + beta. Runtimes do this automatically (Day 4's ONNX Runtime does); doing it once by hand shows what "fusion" means.</p></aside>
+  <aside class="notes"><p>AI-off for the formula. Derive it on the board before the presses: y = gamma (Wx - mean) / sqrt(var + eps) + beta. Press 1: why it works. Press 2: why only at inference. Press 3: the check from Lab 2.4. Runtimes do this automatically (Day 4's ONNX Runtime does); doing it once by hand shows what "fusion" means.</p></aside>
 </section>
 
 <section class="slide" data-label="Compilers" id="compilers" data-lo="LO4">
-  <div class="kicker">Compilation</div>
-  <h2>A compiler captures the graph, fuses operations and generates code once</h2>
+  <div class="kicker">Fusion done by a tool</div>
+  <h2>A compiler records the model once, fuses its operations and generates code</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li><code>torch.compile(model)</code>: capture on the first call, then reuse the generated code.</li>
-      <li>Its default backend generates C++ for processors: it needs a C++ compiler.</li>
-      <li>Colab, Linux and macOS usually have one; the course's Windows laptop did not.</li>
+      <li class="frag">Without one, PyTorch runs each operation as the Python line reaches it: <dfn data-term="eager mode|eager">eager mode</dfn>.</li>
+      <li class="frag"><code>torch.compile(model)</code> records the operations on the first call as a <dfn>computation graph</dfn>, then reuses the code generated from it.</li>
+      <li class="frag">Its default backend generates C++ for processors, so it needs a C++ compiler: Colab, Linux and macOS usually have one; the course's Windows laptop did not.</li>
     </ul>
-    <div class="card c-coral"><h4>Two numbers, always</h4><p class="small mb0">The first-call cost (capture and code generation) and the steady-state speed per call.</p></div>
+    <div class="card c-coral frag"><h4>Two numbers, always</h4><p class="small mb0">The first-call cost (capture and code generation) and the steady-state speed per call.</p></div>
   </div>
-  <aside class="notes"><p>Sources: PyTorch 2.15 torch.compile documentation. On the build laptop, torch.compile failed with "cl is not found": the Windows C++ compiler was not installed. The lab falls back to the aot_eager backend, which captures the graph without generating code, and says so. Run the lab in Colab to see the inductor backend.</p></aside>
+  <aside class="notes"><p>Press 1: how PyTorch runs by default. Press 2: what a compiler does instead. Press 3: what it needs on a processor. Press 4: the two numbers to report. Sources: PyTorch 2.15 torch.compile documentation. On the build laptop, torch.compile failed with "cl is not found": the Windows C++ compiler was not installed. The lab falls back to the aot_eager backend, which captures the graph without generating code, and says so. Run the lab in Colab to see the inductor backend.</p></aside>
 </section>
 
 <section class="slide" data-label="Measured" id="compile-result" data-lo="LO4">
-  <div class="kicker">Measured in Lab 2.4: inference, batch 32</div>
-  <h2>Folding batch norm bought 6%; compiling bought nothing here, after a 13-second first call</h2>
+  <div class="kicker">Inference, batch 32, the same leaves</div>
+  <h2>Eager, folded and compiled on the course laptop</h2>
   <table class="t small">
     <tr><th>Setting</th><th class="num">ms per batch</th><th class="num">Leaves per s</th><th class="num">Accuracy</th></tr>
     <tr><td>Eager</td><td class="num">130.3</td><td class="num">246</td><td class="num">99.1%</td></tr>
-    <tr class="hl"><td>Batch norm folded</td><td class="num">122.3</td><td class="num">262</td><td class="num">99.1%</td></tr>
-    <tr><td>Folded and compiled (aot_eager)</td><td class="num">135.0</td><td class="num">237</td><td class="num">99.1%</td></tr>
+    <tr class="hl"><td>Batch norm folded</td><td class="num frag" data-frag="f">122.3</td><td class="num frag" data-frag="f">262</td><td class="num frag" data-frag="f">99.1%</td></tr>
+    <tr><td>Folded and compiled (aot_eager)</td><td class="num frag" data-frag="c">135.0</td><td class="num frag" data-frag="c">237</td><td class="num frag" data-frag="c">99.1%</td></tr>
   </table>
-  <p class="small mt">First call with compilation: 13.0 s (backend aot_eager).</p>
-  <aside class="notes"><p>Numbers from the course's run on the course laptop. With the aot_eager fallback no fused code is generated, so no steady-state gain is expected: that is a statement about the machine, not about compilers. Ask when a 10-second first call is worth a 1 ms gain: after 10,000 calls in one process.</p></aside>
+  <p class="small mt frag">Folding batch norm bought 6%; compiling bought nothing here, after a first call of 13.0 s (backend aot_eager).</p>
+  <aside class="notes"><p>Numbers from the course's run of Lab 2.4 on the course laptop. Eager shows first. Before each press, ask for a prediction. Press 1: folded. Press 2: compiled. Press 3: the verdict and the first call. With the aot_eager fallback no fused code is generated, so no steady-state gain is expected: that is a statement about the machine, not about compilers. Ask when a 10-second first call is worth a 1 ms gain: after 10,000 calls in one process.</p></aside>
 </section>
 
 <section class="slide" data-label="LO4 table" id="lo4-results" data-lo="LO4">
   <div class="kicker">The day's evidence</div>
-  <h2>One table: time, throughput, peak memory and accuracy per setting</h2>
+  <h2>One table: time, leaves per second, peak memory and accuracy per setting</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Training rows: float32, bfloat16 autocast, accumulation, checkpointing.</li>
-      <li>Inference rows: eager, batch norm folded, compiled.</li>
-      <li>Each row names its machine, batch and threads.</li>
+      <li class="frag">Training rows: float32, bfloat16 autocast, accumulation, checkpointing.</li>
+      <li class="frag">Inference rows: eager, batch norm folded, compiled.</li>
+      <li class="frag">Each row names its machine, batch and threads.</li>
     </ul>
-    <div class="card c-teal"><h4>LO4 evidence</h4><p class="small mb0">A results table with time per step, throughput, peak memory and accuracy for each setting.</p></div>
+    <div class="card c-teal frag"><h4>LO4 evidence</h4><p class="small mb0">A results table with time per step, leaves per second, peak memory and accuracy for each setting.</p></div>
   </div>
-  <aside class="notes"><p>Lab 2.4's last step prints this table, with the training rows supplied from the course's runs so that nobody depends on an earlier lab. Participants replace them with their own numbers if they have them.</p></aside>
+  <aside class="notes"><p>One press per line, then the LO4 card. Lab 2.4's last step prints this table, with the training rows supplied from the course's runs so that nobody depends on an earlier lab. Participants replace them with their own numbers if they have them.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO4">
@@ -444,16 +464,16 @@ b_new = bn.bias - bn.running_mean * s</code></pre>
   <div class="kicker">Day 2 recap</div>
   <h2>Three things to keep from Day 2</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Estimate, then measure</h4><p class="small mb0">16 bytes per parameter plus activations that scale with the batch; name every gap.</p></div>
-    <div class="card c-cyan"><h4>Hardware decides</h4><p class="small mb0">Reduced precision and compilers help where the machine supports them. Measure on yours.</p></div>
-    <div class="card c-coral"><h4>Memory for time</h4><p class="small mb0">Accumulation and checkpointing fit a batch into a budget and pay in time.</p></div>
+    <div class="card c-teal frag"><h4>Estimate, then measure</h4><p class="small mb0">16 bytes per parameter plus activations that scale with the batch; name every gap.</p></div>
+    <div class="card c-cyan frag"><h4>Hardware decides</h4><p class="small mb0">Reduced precision and compilers help where the machine supports them. Measure on yours.</p></div>
+    <div class="card c-coral frag"><h4>Memory for time</h4><p class="small mb0">Accumulation and checkpointing fit a batch into a budget and pay in time.</p></div>
   </div>
-  <aside class="notes"><p>Ask which row of today's table surprised them most, and why.</p></aside>
+  <aside class="notes"><p>Before each press, ask the room for the idea from that part of the day, then show the card. Then ask which row of today's table surprised them most, and why.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-inference">
   <div class="kicker">Tomorrow · Day 3</div>
   <h2>Inference and compression</h2>
-  <p class="lead">Tomorrow you serve the leaf classifier at batch sizes from 1 to 64, run the questions model on the laptop and size its key-value cache, decide which farmer questions may leave the device, then quantise and prune both models and measure what each change costs in quality.</p>
-  <aside class="notes"><p>Every Day 3 lab starts from the supplied model files. Remind participants of the budget: per leaf, in the office, at the 95th percentile.</p></aside>
+  <p class="lead">Tomorrow you serve the leaf classifier at batch sizes from 1 to 64, run the questions model on the laptop and measure the memory its answers take, decide which farmer questions may leave the device, then make both models smaller and measure what each change costs in quality.</p>
+  <aside class="notes"><p>Day 3 names each method where it is needed: batching, the key-value cache, quantisation, pruning and distillation. Every Day 3 lab starts from the supplied model files. Remind participants of the budget: per leaf, in the office, at the 95th percentile.</p></aside>
 </section>

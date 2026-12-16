@@ -854,7 +854,22 @@
     "profiler",
     "input-bound",
     "Amdahl's law|Amdahl",
-    "flame graph"
+    "flame graph",
+    "activation",
+    "optimiser state",
+    "float16",
+    "bfloat16",
+    "underflow|underflowing",
+    "mixed precision",
+    "loss scaling|loss scale",
+    "effective batch",
+    "gradient accumulation",
+    "batch norm|batch normalisation",
+    "activation checkpointing|checkpointing",
+    "kernel",
+    "operator fusion|fusion|fused",
+    "eager mode|eager",
+    "computation graph"
   ],
   "tools": [
     {
