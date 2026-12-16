@@ -304,7 +304,7 @@ opt.zero_grad()</code></pre>
 <section class="slide" data-label="Same gradient?" id="same-gradient" data-lo="LO4">
   <div class="kicker">Is it the same computation?</div>
   <h2>Is the accumulated gradient the gradient of one batch of 256?</h2>
-  <p class="small"><dfn data-term="batch norm|batch normalisation">Batch norm</dfn> rescales each channel by the mean and variance of the current batch in training, and by stored averages at inference.</p>
+  <p class="small"><dfn data-term="batch norm|batch normalisation">Batch norm</dfn> normalises each channel with the mean and variance of the current batch in training, or with stored averages at inference, then applies a learned scale and shift.</p>
   <table class="t">
     <tr><th>Batch norm mode</th><th class="num">Largest relative gradient difference</th></tr>
     <tr><td>Evaluation (stored averages)</td><td class="num frag" data-frag="e">3.8e-05</td></tr>

@@ -1,5 +1,16 @@
 # Changes
 
+## 2027.4.0 (2026-12-16)
+
+- Changed (pacing): every deck now reveals lists, cards, flows and result cells one press at a time, in speaking order; the speaker notes say what each press shows and what to ask before it.
+- Added: `course-map` (the engine course map) after the Day 1 agenda, and `course-assumes` after the Day 1 Session 1 slide, a refresher of what the course assumes (batch and epoch, the forward and backward pass, inference, float32). Removed the four day cards from `four-days-one-machine` (the course map shows the days).
+- Changed: each term is defined with `<dfn>` where the room first meets it, and course.json lists the terms the build checks. Recap callouts on `latency-distribution` (percentile), `meet-questions-model` (token, transformer), `kv-cache` (attention keys and values) and `route-by-classification` (classification levels). FLOPs, TTFT and ONNX are spelled out.
+- Changed: `number-formats` no longer calls itself a recap of AE-202: float16 and bfloat16 are taught here.
+- Changed: headings of result slides are neutral and the result is the last press (for example `precision-result`, `fit-table`, `compile-result`, `batch-sweep`, `classifier-int8`, `pruning-results`, `benchmark-report`, `quality-by-crop`, `stage-table`, `path-after`, `results-table`); kickers name the idea, and lab numbers moved to the notes.
+- Changed: Day 1 Session 3 order: `profiler-table` now follows `step-ranking` and `amdahl-ceiling`, so the timers answer the prediction before the profiler is read.
+- Added: `grad-scaler` (Day 2, Session 2), the gradient scaler's code and rules, split from `loss-scaling`.
+- Changed: the verdict rule of the quality check is on `quality-by-crop`; pointers to other courses moved to small text or the notes.
+
 ## 2027.3.0 (2026-12-14)
 
 - Changed: day 4, session 4 "Budgets and trade-offs" is now "From photo to answer: the request path": the field app's request broken into stages from a trace of 400 requests, the largest stage fixed first by resizing photos on the phone to the model's 64 pixels (with a parity check on the resizing filter), the audit copy moved off the path through an outbox, and the model variant checked against an end-to-end budget. New slides `request-path`, `stage-table`, `resize-on-phone`, `same-filter`, `writes-off-path`, `path-after`; `case-budget`, `results-table`, `order-by-impact`, `capstone-brief` and `checkpoint-4` rewritten; `energy-estimate` removed (energy is now the lab's stretch).
