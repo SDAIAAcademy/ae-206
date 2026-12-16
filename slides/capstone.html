@@ -30,12 +30,12 @@
   <div class="kicker">Format</div>
   <h2>8 minutes to present, 4 to answer</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>1 · Model, device, budget</h4><p class="small mb0">What you optimised, on which machine, against which limits and quality floor.</p></div>
-    <div class="card c-cyan"><h4>2 · The log</h4><p class="small mb0">The baseline profile, then each change by measured impact, with quality checked.</p></div>
-    <div class="card c-coral"><h4>3 · The live re-run</h4><p class="small mb0">Run the final benchmark now, on this laptop, and compare with your README.</p></div>
+    <div class="card c-teal frag"><h4>1 · Model, device, budget</h4><p class="small mb0">What you optimised, on which machine, against which limits and quality floor.</p></div>
+    <div class="card c-cyan frag"><h4>2 · The log</h4><p class="small mb0">The baseline profile, then each change by measured impact, with quality checked.</p></div>
+    <div class="card c-coral frag"><h4>3 · The live re-run</h4><p class="small mb0">Run the final benchmark now, on this laptop, and compare with your README.</p></div>
   </div>
-  <div class="callout note mt"><b>Peer feedback.</b> After each talk, everyone writes one strength, one question and one suggestion.</div>
-  <aside class="notes"><p>Keep the eight minutes strict: the timer on the presenting slide is for that. The re-run happens inside the eight minutes; if the laptop fails, play the recorded backup and note it.</p></aside>
+  <div class="callout note mt frag"><b>Peer feedback.</b> After each talk, everyone writes one strength, one question and one suggestion.</div>
+  <aside class="notes"><p>Presses 1 to 3: the three parts of the eight minutes, in order. Press 4: what the audience does. Keep the eight minutes strict: the timer on the presenting slide is for that. The re-run happens inside the eight minutes; if the laptop fails, play the recorded backup and note it.</p></aside>
 </section>
 
 <section class="slide" id="predict-then-measure" data-label="The defence" data-lo="LO6 LO7">
@@ -43,27 +43,27 @@
   <h2>The assessor proposes a change; you predict its effect, then measure it</h2>
   <div class="flow">
     <div class="step c-teal"><b>1 · Propose</b>"Use one thread", "batch 8", "the 8-bit file", "a longer prompt"</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>2 · Predict</b>direction and rough size, with the reason: which limit binds</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>3 · Measure</b>re-run the benchmark with the change, live</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>4 · Explain</b>why the number matched the prediction, or why not</div>
+    <div class="arrow frag" data-frag="p">→</div>
+    <div class="step c-cyan frag" data-frag="p"><b>2 · Predict</b>direction and rough size, with the reason: which limit binds</div>
+    <div class="arrow frag" data-frag="m">→</div>
+    <div class="step c-coral frag" data-frag="m"><b>3 · Measure</b>re-run the benchmark with the change, live</div>
+    <div class="arrow frag" data-frag="e">→</div>
+    <div class="step c-purple frag" data-frag="e"><b>4 · Explain</b>why the number matched the prediction, or why not</div>
   </div>
-  <aside class="notes"><p>This is the authenticity check of the defence, from the course's assessment: the participant predicts the effect of a change the assessor proposes and then measures it. Choose a change the benchmark script supports without new code. A wrong prediction explained well scores better than a right one that cannot be explained.</p></aside>
+  <aside class="notes"><p>The proposal shows first. Presses 1 to 3: predict, measure, explain; before press 1, try it on the room with "use one thread" on the leaf classifier. This is the authenticity check of the defence, from the course's assessment: the participant predicts the effect of a change the assessor proposes and then measures it. Choose a change the benchmark script supports without new code. A wrong prediction explained well scores better than a right one that cannot be explained.</p></aside>
 </section>
 
 <section class="slide" id="common-gaps" data-label="Common gaps" data-lo="LO7">
   <div class="kicker">What reviewers flag most often</div>
   <h2>Five gaps to close before you present</h2>
   <ul class="bullets">
-    <li>A speed-up without the <b>machine, threads and batch</b> it was measured with.</li>
-    <li>A median from one run, without <b>repetitions or an interval</b>.</li>
-    <li>Quality checked overall but <b>not per group</b>.</li>
-    <li>Changes listed in the order they were tried, not by <b>measured impact</b>.</li>
-    <li>A README whose commands do not <b>reproduce</b> the table from a fresh clone.</li>
+    <li class="frag">A speed-up without the <b>machine, threads and batch</b> it was measured with.</li>
+    <li class="frag">A median from one run, without <b>repetitions or an interval</b>.</li>
+    <li class="frag">Quality checked overall but <b>not per group</b>.</li>
+    <li class="frag">Changes listed in the order they were tried, not by <b>measured impact</b>.</li>
+    <li class="frag">A README whose commands do not <b>reproduce</b> the table from a fresh clone.</li>
   </ul>
-  <aside class="notes"><p>Use the final preparation time to let participants check their own repository against this list. Each line maps to one rubric criterion.</p></aside>
+  <aside class="notes"><p>One gap per press; after each, ask who would be caught by it. Use the final preparation time to let participants check their own repository against this list. Each line maps to one rubric criterion.</p></aside>
 </section>
 
 <section class="slide order" id="running-order" data-label="Running order">
@@ -105,22 +105,22 @@
   <div class="kicker">Trainer review</div>
   <h2>What the presentations showed</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Strongest patterns</h4><p class="small mb0">What several projects got right.</p></div>
-    <div class="card c-coral"><h4>Common gaps</h4><p class="small mb0">What most projects would fix next.</p></div>
-    <div class="card c-purple"><h4>One surprise</h4><p class="small mb0">Something nobody expected.</p></div>
+    <div class="card c-teal frag"><h4>Strongest patterns</h4><p class="small mb0">What several projects got right.</p></div>
+    <div class="card c-coral frag"><h4>Common gaps</h4><p class="small mb0">What most projects would fix next.</p></div>
+    <div class="card c-purple frag"><h4>One surprise</h4><p class="small mb0">Something nobody expected.</p></div>
   </div>
-  <aside class="notes">Fill these in from your scoring notes during the last break. Name projects for strengths; keep gaps anonymous.</aside>
+  <aside class="notes">One card per press. Fill these in from your scoring notes during the last break. Name projects for strengths; keep gaps anonymous.</aside>
 </section>
 
 <section class="slide" id="what-next" data-label="After the course">
   <div class="kicker">After the course</div>
   <h2>Keep going</h2>
   <ul class="bullets">
-    <li><b>Your project stays yours:</b> keep it reproducible and add the next improvement you named today</li>
-    <li><b>The follow-up task:</b> re-run your benchmark on a second device and write a short comparison note: what moved, and why</li>
-    <li><b>Next Academy courses:</b> AE-205 for serving and monitoring a model under load; AE-401 for inference performance and cost at scale; AE-310 for fine-tuning, distillation and small models in practice</li>
+    <li class="frag"><b>Your project stays yours:</b> keep it reproducible and add the next improvement you named today</li>
+    <li class="frag"><b>The follow-up task:</b> re-run your benchmark on a second device and write a short comparison note: what moved, and why</li>
+    <li class="frag"><b>Next Academy courses:</b> AE-205 for serving and monitoring a model under load; AE-401 for inference performance and cost at scale; AE-310 for fine-tuning, distillation and small models in practice</li>
   </ul>
-  <aside class="notes"><p>Collect the repository links for scoring. Remind participants that the follow-up comparison note is tracked.</p></aside>
+  <aside class="notes"><p>One line per press. Collect the repository links for scoring. Remind participants that the follow-up comparison note is tracked.</p></aside>
 </section>
 
 <section class="slide dark" id="thanks" data-label="Thank you">
