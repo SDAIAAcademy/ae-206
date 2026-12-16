@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Explain why batching raises throughput and latency together
 - Choose a dynamic batcher's maximum batch and maximum wait for a latency budget
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#latency-vs-throughput] Latency is how long one request waits; throughput is how many finish per second
 
 *Two kinds of work at the advisory company*
@@ -60,9 +62,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **In the office: latency.** An agent photographs one leaf and waits. Budget: 15 ms at the 95th percentile.
 - **At night: throughput.** The office re-scores the day's archive. Nobody waits for one leaf; the job must finish.
 
-#### [day3#batch-sweep] Batching raises throughput until the cores are busy, and raises latency all the way
+#### [day3#batch-sweep] The leaf classifier at batch sizes from 1 to 64
 
-*Measured in Lab 3.1: the leaf classifier in PyTorch, four threads*
+*The leaf classifier in PyTorch, four threads*
 
 | Batch | Median ms per batch | ms per leaf | Leaves per s |
 | --- | --- | --- | --- |
@@ -73,6 +75,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 | 16 | 81.0 | 5.1 | 198 |
 | 32 | 212.2 | 6.6 | 151 |
 | 64 | 318.2 | 5.0 | 201 |
+
+Throughput rises until the cores are busy, near batch 8; the time of each batch rises all the way.
 
 #### [day3#batch-wait] A batch does not exist until its requests arrive
 
@@ -94,11 +98,11 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 - **Max wait** caps the extra latency a request can pay for company.
 - **Max batch** caps the memory and the time of one pass.
-- On a graphics processor, batch 1 leaves most of the device idle: batching buys even more there.
+- On a GPU, batch 1 leaves most of the device idle: batching buys more there.
 
-#### [day3#dynamic-batcher-sim] At the regional peak the batcher keeps up; in a quiet office its wait is pure cost
+#### [day3#dynamic-batcher-sim] Two traffic levels, with and without the batcher
 
-*Simulated in Lab 3.1 with the batch times of the course's run*
+*Simulated with the course's measured batch times*
 
 | Traffic | Setting | Median ms | p95 ms | Mean batch |
 | --- | --- | --- | --- | --- |
@@ -107,6 +111,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 | 150 leaves per second | max batch 8, max wait 10 ms | 26.8 | 53.0 | 3.1 |
 | 2 leaves per second | one leaf at a time | 7.9 | 7.9 | 1.0 |
 | 2 leaves per second | max batch 8, max wait 10 ms | 17.9 | 17.9 | 1.0 |
+
+At the regional peak the batcher keeps up; in a quiet office its wait is pure cost.
 
 #### [day3#checkpoint-1] Which setting for the regional peak?
 
@@ -144,29 +150,33 @@ Serve the leaf classifier at batch sizes from 1 to 64, add the time a request wa
 - Size a key-value cache from the model's shape
 - Decide which questions are answered on the device: data classification, no network, latency
 
-#### [day3#meet-questions-model] The questions model: a small open-weight model the course trained, shipped in the repository
+Course map: Day 3 of 4, session 2 of 4
+
+#### [day3#meet-questions-model] The questions model: a small language model the course trained, shipped in the repository
 
 *The language model on the laptop*
 
-- A decoder-only transformer: 6 layers, width 128, 4 heads, a context of 512.
-- 1.27 million parameters; one token is one character.
-- Trained on the advisory company's synthetic facts; it answers the farmer questions of the case.
+> **Recap.** A token is the unit of text a language model reads and writes. A decoder-only **transformer** writes one token per pass, each new token attending to all the earlier ones.
 
-- **Why so small.** Every lab runs on a laptop processor and nothing is downloaded. The arithmetic of prefill, decode and the cache is the same at any size.
+- The questions model is one: 6 layers, width 128, 4 heads, a context of 512 tokens.
+- 1.27 million parameters; one token is one character.
+- Trained on the case's synthetic farm facts.
+
+- **Why so small.** Every lab runs on a laptop, nothing downloaded; the arithmetic is the same at any size.
 
 #### [day3#prefill-decode] Reading the prompt is one big pass; writing the answer is one pass per token
 
-*Prefill and decode*
+*Two phases of one answer*
 
 1. **Prefill** all prompt tokens at once: many rows, compute-bound; ends with the first token
-2. **Decode** one token per pass, reading every weight and the cache: memory-bound at batch 1
+2. **Decode** one token per pass, reading every weight each time: memory-bound at batch 1
 
-- **Time to first token.** What the farmer feels before anything appears. Grows with the prompt.
+- **Time to first token (TTFT).** What the farmer feels before anything appears. Grows with the prompt.
 - **Tokens per second.** How fast the answer streams. Depends on bytes read per token.
 
-#### [day3#lm-measured] Time to first token grows with the context; decoding slows far less
+#### [day3#lm-measured] Three lengths of farm notes: first token and decode speed
 
-*Measured in Lab 3.2: farm notes before the question*
+*Farm notes pasted before the question*
 
 | Notes (characters) | Prompt tokens | TTFT ms | Decode tokens per s |
 | --- | --- | --- | --- |
@@ -174,11 +184,13 @@ Serve the leaf classifier at batch sizes from 1 to 64, add the time a request wa
 | 256 | 328 | 30.3 | 220 |
 | 448 | 432 | 45.1 | 163 |
 
+Time to first token grows with the context; decoding slows far less.
+
 #### [day3#output-cost] The wait for a whole answer grows with its length
 
 *Every output token is one more decode step*
 
-- **answer time = TTFT + (output tokens - 1) / decode speed.** The questions model, 64 characters of notes: TTFT 13.9 ms, 233 tokens per second (Lab 3.2).
+- **answer time = TTFT + (output tokens - 1) / decode speed.** The questions model, 64 characters of notes: TTFT 13.9 ms, 233 tokens per second.
 
 | Output tokens | Answer ms | Share in decode |
 | --- | --- | --- |
@@ -190,15 +202,17 @@ Serve the leaf classifier at batch sizes from 1 to 64, add the time a request wa
 
 *The most direct lever on a long wait*
 
-- Set a maximum number of output tokens in the runtime or the API call.
+- A maximum number of output tokens, set in the runtime or the API call, is an output cap.
 - Ask for the length the farmer needs: one sentence and the number.
-- A capped answer can stop mid-sentence: the application checks why generation stopped (AE-203).
+- A capped answer can stop mid-sentence: the application checks why generation stopped.
 
-- **At a real model's size.** 4 GB of weights read per token at the laptop's 33.7 GB/s (Day 1): at most about 8 tokens per second. 300 tokens take over 35 s; 80 tokens about 10 s.
+- **At a real model's size.** 4 GB of weights read per token at the laptop's 33.7 GB/s: at most about 8 tokens per second. 300 tokens take over 35 s; 80 tokens about 10 s.
 
-#### [day3#kv-cache] The cache keeps each token's key and value in every layer, so decode never recomputes them
+#### [day3#kv-cache] The key-value cache keeps what attention needs from every earlier token, in every layer, so decode never recomputes it
 
-*The key-value cache*
+*Not recomputing the past*
+
+> **Recap.** In each layer, attention compares the new token's query with every earlier token's **key**, and mixes their **values**.
 
 - **bytes = 2 x layers x (heads x head size) x tokens x bytes per number.** The questions model: 2 x 6 x 128 x tokens x 4 = 6,144 bytes per token.
 
@@ -208,7 +222,7 @@ Serve the leaf classifier at batch sizes from 1 to 64, add the time a request wa
 | 349 | 2,144.3 kB | 2,144.3 kB |
 | 472 | 2,900.0 kB | 2,900.0 kB |
 
-#### [day3#kv-scale] For a real assistant the cache is no longer small: it grows with every token and every conversation
+#### [day3#kv-scale] How large is the cache at a real model's shape?
 
 *The same formula at a real model's shape*
 
@@ -217,36 +231,41 @@ Serve the leaf classifier at batch sizes from 1 to 64, add the time a request wa
 | 16 layers, 8 key-value heads of 64 | 4,096 | 134 MB |
 | 32 layers, 8 key-value heads of 128 | 8,000 | 1.05 GB |
 
-On one laptop, cap the context and the number of open conversations; how a serving engine shares this memory across many conversations is AE-401's subject.
+The cache grows with every token and every conversation: on one laptop, cap both.
 
-#### [day3#route-by-classification] The advisory company routes farmer questions by data classification before by speed
+How a serving engine shares this memory across many conversations: AE-401.
+
+#### [day3#route-by-classification] Farmer questions are routed by data sensitivity before speed
 
 *Which questions may leave the laptop*
 
-- The advisory company applies the four levels of the **NDMO Data Classification Policy**: Top Secret, Secret, Restricted, Public.
-- The policy lists personally identifiable information (names, addresses, phone numbers, identity numbers) among its examples of Restricted data.
-- The data protection officer's rule: Restricted questions are answered **on the device only**; Public ones may go to a hosted model.
+> **Recap.** The Data Classification Policy of the National Data Management Office (NDMO) has four **classification levels**: Top Secret, Secret, Restricted, Public.
+
+- The policy gives personal data (names, addresses, phone numbers, identity numbers) as examples of Restricted data.
+- The data protection officer's rule: Restricted questions are answered **on the device only**; Public ones may go to a hosted model, run on a provider's servers.
 
 - Restricted: a question with a mobile number or an identity number
 - Public: "How often do I water tomatoes in Region A in summer?"
 
-#### [day3#routing-result] A router must never leak; keeping a Public question local only costs speed
+#### [day3#routing-result] What the routing rule sent out, and what it kept
 
-*Measured in Lab 3.2 on the 2,000 questions*
+*The routing rule on 2,000 questions*
 
 - **307** Restricted questions by the answer key
 - **0** Restricted questions the rule would send out
 - **0** Public questions kept on the device
 
-> **Patterns catch the formats they know.** A phone number written in words passes. A router is a control to test, not a guarantee.
+A routing rule must never leak; keeping a Public question on the device only costs speed.
+
+> **Patterns catch the formats they know.** A phone number written in words passes. A routing rule is a control to test, not a guarantee.
 
 #### [day3#on-device-offline] A small model on the device answers when the network cannot, and without a round trip
 
 *Why a small model on the device at all*
 
-- **Offline.** Some farm offices lose their link for hours. A hosted model then answers nothing; the questions model on the laptop still does.
+- **Offline.** Some farm offices lose their link for hours; then only the model on the laptop answers.
 - **No round trip.** A hosted answer waits at least one network round trip before its first token. The questions model's first token came in 14 to 45 ms.
-- **The price.** A small model knows its narrow task only. Open questions go to the hosted model when the office is online and the question is Public.
+- **The price.** A small model knows only its narrow task; open Public questions go to the hosted model when online.
 
 #### [day3#checkpoint-2] What grows with the context?
 
@@ -283,29 +302,33 @@ Measure the questions model's time to first token and decode speed at three cont
 - Compare 8-bit and 4-bit language model files on size, speed and answers
 - Re-measure quality by group after every quantisation
 
+Course map: Day 3 of 4, session 3 of 4
+
 #### [day3#quantisation-idea] Store numbers as small integers with a scale, and map them back when needed
 
-*Quantisation*
+*Fewer bits per number*
 
-- **real value = scale x (integer - zero point).** 8 bits give 256 levels; 4 bits give 16. The scale is chosen per tensor, per channel or per block of weights.
+- **real value = scale x (integer - zero point).** Storing numbers this way is quantisation. 8 bits give 256 levels; 4 bits give 16. The scale is chosen per tensor, per channel or per block of weights.
 
 - **Smaller files**: a quarter (8-bit) or an eighth (4-bit) of float32.
 - **Faster** only where kernels compute on integers or blocks.
-- **Lossy**: quality is measured again, by group.
+- **Lossy**: quality is measured again, by group, against a quality floor: the most quality the owner will give up, overall and per group.
 
-#### [day3#static-dynamic] Static quantisation calibrates activation ranges on real data; dynamic computes them on the fly
+#### [day3#static-dynamic] Static quantisation measures activation ranges ahead of time; dynamic computes them on the fly
 
 *For a classifier*
 
+Quantising a trained model as it is, without training again, is post-training quantisation. Measuring activation ranges on a few hundred representative inputs is calibration.
+
 |  | Weights | Activations | Needs |
 | --- | --- | --- | --- |
-| Static | 8-bit, ahead of time | 8-bit, ranges from calibration | a few hundred representative inputs |
+| Static | 8-bit, ahead of time | 8-bit, ranges from calibration | a calibration set |
 | Dynamic | 8-bit, ahead of time | ranges computed at run time | nothing; less speed on convolutions |
-| Quantisation-aware training | training sees the rounding and adapts to it | a training run |  |
+| **Quantisation-aware training** | training sees the rounding and adapts to it | a training run |  |
 
 #### [day3#calibration-reader] The calibration set must look like the field: all four crops, faint and clear cases
 
-*Lab 3.3, step 1*
+*Choosing the calibration set*
 
 ```python
 # file: Lab 3.3
@@ -321,25 +344,31 @@ quantize_static("classifier_pre.onnx", "classifier_int8.onnx", Reader(x_cal),
                 quant_format=QuantFormat.QDQ, per_channel=True)
 ```
 
-#### [day3#classifier-int8] The 8-bit file is a quarter of the size and slightly faster, with the same accuracy overall
+#### [day3#classifier-int8] The leaf classifier in 32 and 8 bits, on 2,000 held-out leaves
 
-*Measured in Lab 3.3: ONNX Runtime, batch 1, four threads*
+*A runtime for exported models, batch 1, four threads*
 
 | File | MB | Median ms | p95 ms | Accuracy | Date palm |
 | --- | --- | --- | --- | --- | --- |
 | Classifier 32-bit | 1.16 | 4.64 | 9.84 | 99.1% | 92.7% |
 | Classifier 8-bit | 0.31 | 3.98 | 7.86 | 99.1% | 93.8% |
 
+A quarter of the size, slightly faster, same accuracy overall; date palm moved 1.1 points, on a small group.
+
+Is that move real? A 95% confidence interval is a range computed from the data by a method that captures the true value in 95% of repeated samples.
+
 #### [day3#lm-quantised] The questions model in 8 and 4 bits: smaller files, and quality checked by language variety
 
-*Measured in Lab 3.3 on 200 farmer questions*
+*200 farmer questions, by language variety*
 
-| File | MB | tokens/s | Right | MSA | Gulf | Mixed |
+| File | MB | tokens/s | Right | Standard | Gulf | Mixed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 32-bit | 5.08 | 159 | 100% | 100% | 100% | 100% |
 | 8-bit, expanded once | 1.45 | 187 | 100% | 100% | 100% | 100% |
 | 4-bit, expanded once | 0.86 | 221 | 100% | 100% | 100% | 100% |
 | 4-bit, expanded per call | 0.86 | 51 | 100% | 100% | 100% | 100% |
+
+All four files answered every question right; only expanding per call slowed decoding.
 
 #### [day3#quant-speed] A smaller file is not a faster model: the runtime decides
 
@@ -385,16 +414,22 @@ Quantise the leaf classifier to 8 bits, load the supplied 8-bit and 4-bit files 
 - Recover accuracy with brief fine-tuning
 - Compare a pruned model with a smaller one trained from scratch
 
+Course map: Day 3 of 4, session 4 of 4
+
 #### [day3#pruning-kinds] Zeroing weights saves nothing on dense kernels; removing channels does
 
-*Pruning*
+*Removing weights*
 
-- **Unstructured.** Set the smallest weights to zero anywhere. The matrices keep their shape: a dense kernel multiplies zeros as fast as other numbers.
-- **Structured.** Remove whole filters (channels). Every matrix gets smaller, so every layer does less work.
+Removing or zeroing the weights that matter least is pruning.
+
+- **Unstructured.** Unstructured pruning sets the smallest weights to zero anywhere. The matrices keep their shape: a dense kernel multiplies zeros as fast as other numbers.
+- **Structured.** Structured pruning removes whole filters (channels). Every matrix gets smaller, so every layer does less work.
 
 #### [day3#channel-scores] Score each filter by its L1 norm, keep the top half, copy the weights
 
-*Lab 3.4*
+*Which channels to keep*
+
+A filter's L1 norm is the sum of the absolute values of its weights.
 
 ```python
 # file: Lab 3.4
@@ -405,24 +440,26 @@ pruned = U.prune_channels(base, keep)     # a smaller leaf classifier, weights c
 U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune
 ```
 
-#### [day3#pruning-results] Pruning breaks the model until it is fine-tuned; the small classifier, trained small, keeps the most accuracy
+#### [day3#pruning-results] Half the channels, four ways, against the leaf classifier
 
-*Measured in Lab 3.4: batch 1, PyTorch, four threads*
+*Batch 1, PyTorch, four threads*
 
 | Model | Parameters | MB | Median ms | Accuracy |
 | --- | --- | --- | --- | --- |
 | Leaf classifier | 288,746 | 1.17 | 12.8 | 99.1% |
 | Pruned, no fine-tune | 72,954 | 0.31 | 7.5 | 8.4% |
 | Pruned, 250 fine-tune steps | 72,954 | 0.31 | 7.8 | 95.6% |
-| Small classifier, trained small | 72,954 | 0.31 | 8.4 | 97.9% |
 | Pruned, one epoch (supplied) | 72,954 | 0.31 | 7.7 | 95.0% |
+| Small classifier, trained small | 72,954 | 0.31 | 8.4 | 97.9% |
 
-#### [day3#distillation-concept] Distillation trains the small model to imitate the large one's probabilities
+Pruning breaks the model until it is fine-tuned; the small classifier, trained small, keeps the most accuracy.
+
+#### [day3#distillation-concept] Distillation trains a small model to imitate a large one's probabilities
 
 *A third route, as a concept*
 
-- The teacher's output says not only "rust" but "rust, a little like leaf spot".
-- The student learns from those soft targets as well as the labels.
+- The large model, the teacher, says not only "rust" but "rust, a little like leaf spot".
+- The small model, the student, learns from those **soft targets** as well as the labels.
 - Often beats the same small model trained on labels alone.
 
 - **When to choose which.** Prune when you own a trained large model and want a cheap result; shrink or distil when you train anyway and want the simplest artefact.

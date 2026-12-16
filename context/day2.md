@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -53,16 +53,18 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Estimate activation memory from layer shapes and batch size
 - Explain the gap between an estimate and a measured peak
 
-#### [day2#four-parts-of-memory] Training memory has four parts, and only one grows with the batch
+Course map: Day 2 of 4, session 1 of 4
+
+#### [day2#four-parts-of-memory] What does one training step keep in memory?
 
 *What a training step holds*
 
 - **Weights.** 4 bytes per parameter in float32.
 - **Gradients.** One per weight: another 4 bytes.
-- **Optimiser state.** AdamW keeps two numbers per weight: 8 bytes.
-- **Activations.** What the forward pass keeps for the backward pass: grows with batch and image size.
+- **Optimiser state.** The optimiser state is what the optimiser keeps between steps. AdamW keeps two numbers per weight: 8 bytes.
+- **Activations.** The layer outputs the forward pass keeps for the backward pass are the activations. They grow with batch and image size.
 
-> **Rule of thumb.** 16 bytes per parameter before any activation, for float32 and AdamW.
+> **Rule of thumb.** Only the activations grow with the batch. Before them: 16 bytes per parameter, for float32 and AdamW.
 
 #### [day2#activation-estimate] Each convolution block keeps about two tensors the size of its output
 
@@ -76,9 +78,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 | 128 x 8 x 8 | 8,192 |
 | Sum, x 2 tensors x 4 bytes | about 3.5 MB per leaf |
 
-#### [day2#memory-measured] Activations dominate, and grow in proportion to the batch
+#### [day2#memory-measured] Estimate, saved activations and measured peak at three batch sizes
 
-*Measured in Lab 2.1: one AdamW step of the leaf classifier*
+*One AdamW step of the leaf classifier, by batch*
 
 | Batch | Estimate MB | Saved activations MB | Measured peak MB |
 | --- | --- | --- | --- |
@@ -86,7 +88,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 | 64 | 227 | 270 | 325 |
 | 256 | 894 | 1,078 | 1,165 |
 
-Saved activations are counted exactly by autograd hooks; the peak is the process's resident memory, sampled during the step.
+Activations dominate the peak and grow in proportion to the batch. Saved activations are counted exactly by autograd hooks; the peak is the process's resident memory, sampled during the step.
 
 #### [day2#memory-gaps] Each gap between estimate and measurement has a name
 
@@ -94,11 +96,11 @@ Saved activations are counted exactly by autograd hooks; the peak is the process
 
 - **Estimate < saved.** Pooling indices (8-byte integers) and the input batch were not counted.
 - **Saved < peak.** Gradients of activations and convolution work buffers are alive during the backward pass.
-- **Small batches.** Fixed costs dominate: weights, optimiser state, the allocator's own reserve.
+- **Small batches.** Fixed costs dominate: weights, optimiser state, memory the framework holds in reserve.
 
 > **LO3 evidence.** The estimate table next to the measured peaks, with each difference explained in a line.
 
-#### [day2#memory-scaling] For a language model, the fixed part is the problem before any batch
+#### [day2#memory-scaling] What does the rule of thumb say about a language model?
 
 *The same arithmetic, scaled up*
 
@@ -108,7 +110,7 @@ Saved activations are counted exactly by autograd hooks; the peak is the process
 | A 1 B parameter model | 4 GB | 16 GB |
 | A 7 B parameter model | 28 GB | 112 GB |
 
-That is why language models are trained in reduced precision with sharded optimiser state, and served with quantised weights (Day 3).
+For a language model the fixed part is the problem before any batch. That is why such models are trained in reduced precision with the optimiser state split across devices, and served with weights stored in fewer bits (Day 3).
 
 #### [day2#checkpoint-1] What happens at batch 512?
 
@@ -146,20 +148,22 @@ Estimate, then measure, peak training memory of the leaf classifier for weights,
 - Train with autocast and compare time and accuracy
 - Read whether a processor has native support before expecting a speed-up
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#number-formats] Sixteen bits buy half the bytes and give up range or precision
 
-*Number formats (recap of AE-202)*
+*Number formats*
 
 | Format | Bits | Exponent / fraction | Gives up |
 | --- | --- | --- | --- |
 | float32 | 32 | 8 / 23 | nothing: the reference |
-| float16 | 16 | 5 / 10 | range: small gradients underflow to zero |
+| float16 | 16 | 5 / 10 | range: very small numbers round to zero |
 | bfloat16 | 16 | 8 / 7 | precision: the range of float32, fewer digits |
-| int8 | 8 | integer with a scale | both, recovered by calibration (Day 3) |
+| int8 | 8 | integer with a scale | range and precision: each tensor needs its own scale (Day 3) |
 
 #### [day2#autocast] Autocast runs the heavy operations in 16 bits and keeps the rest in 32
 
-*Mixed precision*
+*16 bits where it pays*
 
 ```python
 # file: Lab 2.2
@@ -170,13 +174,15 @@ loss.backward()                      # gradients flow back
 opt.step()                           # float32 master weights
 ```
 
-- **Mixed**: weights and optimiser stay in float32; small updates would vanish in 16 bits.
+- Training this way is mixed precision: weights and optimiser state stay in float32, because small updates would vanish in 16 bits.
 - On a CPU, autocast defaults to bfloat16; on a GPU to float16.
-- float16 needs a **gradient scaler** to keep small gradients from underflowing.
+- float16 also needs a **gradient scaler**, for a reason the next slide measures.
 
-#### [day2#fp16-underflow-signs] float16 lost 3.5% of the questions model's gradients without a single error
+#### [day2#fp16-underflow-signs] The same backward pass in float32 and in float16, entry by entry
 
-*Measured: the questions model, one backward pass on 32 questions it already answers well*
+*Gradients in 16 bits*
+
+The questions model, one backward pass on 32 questions it already answers well.
 
 | Layer group | Entries | Zero in float16 only |
 | --- | --- | --- |
@@ -188,11 +194,14 @@ opt.step()                           # float32 master weights
 
 - Loss 0.000357 in both runs, no infinity or NaN: **not overflow**.
 - The same batch in float32 gives every one of these entries a nonzero gradient: **not the learning rate**.
-- Gradients that are zero only in float16 fell below its smallest number, about 6e-8: **underflow**.
+- Gradients that are zero only in float16 fell below its smallest number, about 6e-8: underflow.
+- float16 lost 3.5% of the questions model's gradients, and nothing raised an error.
 
-#### [day2#loss-scaling] A scale of 65,536 brings the lost gradients back; too large a scale overflows
+#### [day2#loss-scaling] Multiply the loss before the backward pass, divide the gradients after
 
-*The fix: scale the loss, unscale the gradients*
+*The fix*
+
+Loss scaling lifts small gradients into float16's range; dividing afterwards restores their size.
 
 | Loss scale | Lost | Inf or NaN | Error vs float32 |
 | --- | --- | --- | --- |
@@ -201,6 +210,12 @@ opt.step()                           # float32 master weights
 | 65,536 | 0.00% | 0 | 0.29% |
 | 16.8 million | 0.00% | 0 | 0.29% |
 | 4.3 billion | 0.00% | 1.2 million | unusable |
+
+A scale of 65,536 brings the lost gradients back; too large a scale overflows.
+
+#### [day2#grad-scaler] A gradient scaler picks the scale and skips a step that overflowed
+
+*In code*
 
 ```python
 # file: float16 with a scaler
@@ -214,27 +229,31 @@ scaler.step(opt)                # skipped on inf or NaN
 scaler.update()                 # adjust the scale
 ```
 
-PyTorch's scaler starts at 65,536, halves the scale and skips the step when it finds inf or NaN, and doubles it after 2,000 clean steps.
+- PyTorch's scaler starts at a scale of 65,536.
+- It finds inf or NaN: it halves the scale and skips the step.
+- After 2,000 clean steps it doubles the scale.
+- bfloat16 keeps float32's range, so it needs no scaler.
 
-#### [day2#hardware-support] Reduced precision is faster only where the hardware computes in it
+#### [day2#hardware-support] Is reduced precision faster on this laptop?
 
 *Ask the hardware first*
 
+- A blog post told the engineer that "mixed precision makes training twice as fast".
 - `torch.backends.cpu.get_cpu_capability()` names the vector extensions in use.
-- The course laptop reports **AVX2**: no native bfloat16 arithmetic, so every bfloat16 number is converted to float32 and back.
+- The course laptop reports **AVX2**: no native bfloat16 arithmetic.
 
-- **Predict before you run.** Write down faster, same or slower. Then measure.
+- **Predict before you run.** Write down faster, same or slower, and by how much. Then measure.
 
-#### [day2#precision-result] On a processor without native bfloat16, autocast made each step 24 times slower, at the same accuracy
+#### [day2#precision-result] float32 and bfloat16 autocast on the course laptop
 
-*Measured in Lab 2.2: 12 steps of 64 leaves from the warm-start checkpoint*
+*12 steps of 64 leaves, from the same starting weights*
 
 | Setting | ms per step | Leaves per s | Peak MB | Val accuracy |
 | --- | --- | --- | --- | --- |
 | float32 | 929 | 69 | 324 | 0.777 |
 | bfloat16 autocast | 22,252 | 3 | 280 | 0.776 |
 
-The blog post's "twice as fast" may hold on its hardware. On this one, the measurement decides.
+Without native bfloat16, autocast made each step 24 times slower, at the same accuracy: reduced precision is faster only where the hardware computes in it. The blog post's "twice as fast" may hold on its hardware; on this one, the measurement decides.
 
 #### [day2#claims-and-hardware] A speed-up without its hardware, settings and quality is not a result
 
@@ -281,11 +300,13 @@ Train the leaf classifier from a warm-start checkpoint with and without bfloat16
 - Trade recomputation for memory with activation checkpointing
 - Verify that a memory saving did not change the gradient
 
-#### [day2#effective-batch] The engineer's recipe needs an effective batch of 256; the budget allows 400 MB
+Course map: Day 2 of 4, session 3 of 4
+
+#### [day2#effective-batch] The engineer's recipe needs a batch of 256; the budget allows 400 MB
 
 *The problem*
 
-**1,174 MB** measured peak of one batch of 256 (Lab 2.3)
+**1,174 MB** measured peak of one batch of 256
 
 - The field support lead's rule: monthly retraining on a farm-office laptop may use at most 400 MB above the process at rest.
 - The learning rate and schedule were tuned for 256: a smaller batch changes training.
@@ -293,7 +314,7 @@ Train the leaf classifier from a warm-start checkpoint with and without bfloat16
 
 #### [day2#gradient-accumulation] Four micro-batches of 64, one optimiser step
 
-*Gradient accumulation*
+*Splitting the batch*
 
 ```python
 # file: Lab 2.3
@@ -304,24 +325,27 @@ opt.step()
 opt.zero_grad()
 ```
 
+- Adding up the gradients of several micro-batches before one update is gradient accumulation; the update sees an effective batch of 4 x 64 = 256.
 - Divide each loss by the number of micro-batches: the sum is the mean over 256.
 - Activations of one micro-batch at a time: about a quarter of the memory.
 - Costs time: four smaller calls do less work in parallel.
 
-#### [day2#same-gradient] Accumulation equals a large batch only for layers that treat each example alone
+#### [day2#same-gradient] Is the accumulated gradient the gradient of one batch of 256?
 
-*Checked in Lab 2.3*
+*Is it the same computation?*
+
+Batch norm normalises each channel with the mean and variance of the current batch in training, or with stored averages at inference, then applies a learned scale and shift.
 
 | Batch norm mode | Largest relative gradient difference |
 | --- | --- |
-| Evaluation (stored statistics) | 3.8e-05 |
-| Training (statistics per batch) | 1.2 |
+| Evaluation (stored averages) | 3.8e-05 |
+| Training (statistics of each batch) | 1.2 |
 
-With batch norm, each micro-batch is normalised by its own statistics. It usually trains fine; it is not the same computation.
+Accumulation equals a large batch only for layers that treat each example alone. With batch norm, each micro-batch is normalised by its own statistics: it usually trains fine, but it is not the same computation.
 
-#### [day2#activation-checkpointing] Keep a few activations, recompute the rest during the backward pass
+#### [day2#activation-checkpointing] Activation checkpointing: keep a few activations, recompute the rest in the backward pass
 
-*Activation checkpointing*
+*Recompute instead of keeping*
 
 ```python
 # file: Lab 2.3
@@ -335,15 +359,17 @@ logits = model.head(feats.mean(dim=(2, 3)))
 - Trades about one extra forward pass for memory.
 - The idea is from Chen et al., 2016: memory that grows more slowly than depth.
 
-#### [day2#fit-table] Accumulation fits; checkpointing cuts memory, not enough here
+#### [day2#fit-table] Three ways to train with a batch of 256, measured
 
-*Measured in Lab 2.3, budget 400 MB*
+*Against the 400 MB budget*
 
 | Method | Peak MB | Fits | s per step | Time |
 | --- | --- | --- | --- | --- |
 | One batch of 256 | 1,174 | no | 3.63 | 1.00x |
 | Accumulation, 4 x 64 | 319 | yes | 3.67 | 1.01x |
 | Checkpointing, 4 segments, 256 | 807 | no | 4.62 | 1.27x |
+
+Accumulation fits at almost no cost in time; checkpointing cuts memory, but not enough here.
 
 #### [day2#checkpoint-3] What does activation checkpointing reduce?
 
@@ -381,13 +407,17 @@ Fit an effective batch of 256 into the advisory company's training memory budget
 - Measure a compiler's first-call cost against its steady-state gain
 - Complete a results table of time, memory and accuracy per setting
 
+Course map: Day 2 of 4, session 4 of 4
+
 #### [day2#why-fusion] Separate operations read and write the whole activation each time
 
-*Operator fusion*
+*Fewer trips to memory*
 
 **Convolution** writes z → **Batch norm** reads z, writes y → **ReLU** reads y, writes y
 
-> **Fused.** One kernel computes the convolution, the affine map and the ReLU while the data is still in cache: one write instead of three.
+Each step runs as its own kernel: one compiled routine that reads its inputs from memory and writes its output back.
+
+> **Fused.** Operator fusion merges them into one kernel that computes the convolution, the scale and shift and the ReLU while the data is still in cache: one write instead of three.
 
 #### [day2#fold-batch-norm] At inference, batch norm folds into the convolution's weights
 
@@ -400,23 +430,23 @@ W_new = conv.weight * s.reshape(-1, 1, 1, 1)
 b_new = bn.bias - bn.running_mean * s
 ```
 
-- At inference batch norm is a fixed affine map per channel; a convolution is linear: the two combine.
+- At inference batch norm is a fixed scale and shift per channel; a convolution is linear: the two combine.
 - Not during training: the statistics change every batch.
-- Outputs agree to rounding: largest logit difference 5.7e-06 in Lab 2.4.
+- Outputs agree to rounding: largest logit difference 5.7e-06.
 
-#### [day2#compilers] A compiler captures the graph, fuses operations and generates code once
+#### [day2#compilers] A compiler records the model once, fuses its operations and generates code
 
-*Compilation*
+*Fusion done by a tool*
 
-- `torch.compile(model)`: capture on the first call, then reuse the generated code.
-- Its default backend generates C++ for processors: it needs a C++ compiler.
-- Colab, Linux and macOS usually have one; the course's Windows laptop did not.
+- Without one, PyTorch runs each operation as the Python line reaches it: eager mode.
+- `torch.compile(model)` records the operations on the first call as a computation graph, then reuses the code generated from it.
+- Its default backend generates C++ for processors, so it needs a C++ compiler: Colab, Linux and macOS usually have one; the course's Windows laptop did not.
 
 - **Two numbers, always.** The first-call cost (capture and code generation) and the steady-state speed per call.
 
-#### [day2#compile-result] Folding batch norm bought 6%; compiling bought nothing here, after a 13-second first call
+#### [day2#compile-result] Eager, folded and compiled on the course laptop
 
-*Measured in Lab 2.4: inference, batch 32*
+*Inference, batch 32, the same leaves*
 
 | Setting | ms per batch | Leaves per s | Accuracy |
 | --- | --- | --- | --- |
@@ -424,9 +454,9 @@ b_new = bn.bias - bn.running_mean * s
 | Batch norm folded | 122.3 | 262 | 99.1% |
 | Folded and compiled (aot_eager) | 135.0 | 237 | 99.1% |
 
-First call with compilation: 13.0 s (backend aot_eager).
+Folding batch norm bought 6%; compiling bought nothing here, after a first call of 13.0 s (backend aot_eager).
 
-#### [day2#lo4-results] One table: time, throughput, peak memory and accuracy per setting
+#### [day2#lo4-results] One table: time, leaves per second, peak memory and accuracy per setting
 
 *The day's evidence*
 
@@ -434,7 +464,7 @@ First call with compilation: 13.0 s (backend aot_eager).
 - Inference rows: eager, batch norm folded, compiled.
 - Each row names its machine, batch and threads.
 
-- **LO4 evidence.** A results table with time per step, throughput, peak memory and accuracy for each setting.
+- **LO4 evidence.** A results table with time per step, leaves per second, peak memory and accuracy for each setting.
 
 #### [day2#checkpoint-4] Is compilation worth it here?
 
@@ -474,4 +504,4 @@ Fold batch norm into the leaf classifier's convolutions by hand, compile the mod
 
 *Tomorrow · Day 3*
 
-Tomorrow you serve the leaf classifier at batch sizes from 1 to 64, run the questions model on the laptop and size its key-value cache, decide which farmer questions may leave the device, then quantise and prune both models and measure what each change costs in quality.
+Tomorrow you serve the leaf classifier at batch sizes from 1 to 64 and run the questions model on the laptop, measuring the memory its answers take. You decide which farmer questions may leave the device, then make both models smaller and measure what each change costs in quality.

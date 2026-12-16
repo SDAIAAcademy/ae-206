@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -25,12 +25,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 #### [day1#four-days-one-machine] Four days on one laptop, from raw data to a served prediction
 
-*The course at a glance*
-
-- **Day 1 · Measure first.** The machine's limits, timers, profilers, an input-bound pipeline.
-- **Day 2 · Memory and training.** Where memory goes, mixed precision, accumulation, checkpointing, compilation.
-- **Day 3 · Inference and compression.** Batching, a language model on a laptop, quantisation, pruning.
-- **Day 4 · Export and benchmark.** A portable runtime, a benchmark you can trust, quality by group, a budget.
+*The course*
 
 > **Day 5 · Capstone.** An optimisation study on a model you choose, in a public repository, defended in eight minutes with a live re-run of your benchmark.
 
@@ -50,7 +45,7 @@ A private farm-advisory company (fictional), called the advisory company from he
 
 1. Colab: open `00_setup_check.ipynb` from the course page and run all cells.
 2. Laptop: `git clone` the course, then in `labs/` run `uv sync` and `uv run jupyter lab`.
-3. The check prints your processor, threads and memory, builds the held-out leaves and answers one farmer question.
+3. It prints your processor, threads and memory.
 4. Its last line says whether this machine can compile models (Lab 2.4).
 
 - **Quick mode.** Set `AE206_QUICK=1` for smaller runs. Every solution finishes in minutes on a laptop processor.
@@ -65,6 +60,10 @@ A private farm-advisory company (fictional), called the advisory company from he
 - **Session 3 · Profiling a training step**: The anatomy of a training step, read with timers and with the framework's profiler
 - **Session 4 · Fixing an input-bound pipeline**: Decoding, file formats, parallel workers and caching: removing an input bottleneck
 
+#### [day1#course-map] The course at a glance
+
+*Machine Learning Systems on One Machine*
+
 ### Session 1: Compute, memory and bandwidth
 
 #### [day1#s1] Compute, memory and bandwidth
@@ -75,13 +74,26 @@ A private farm-advisory company (fictional), called the advisory company from he
 - Place a layer on a roofline from its arithmetic intensity
 - Name the binding limit of a described workload
 
+Course map: Day 1 of 4, session 1 of 4
+
+#### [day1#course-assumes] What this course assumes you know
+
+*Refresher*
+
+- A batch is the group of examples one call processes; an epoch is one pass over the training set.
+- A training step runs the forward pass to the loss, the backward pass for each weight's gradient, then the optimiser's update.
+- Inference runs only the forward pass of a trained model, on a new input, to get its prediction.
+- A float32 number takes 32 bits, or 4 bytes: the default for weights and data.
+
+More depth: AE-202.
+
 #### [day1#three-limits] Every step is limited by compute, memory capacity or memory bandwidth
 
 *What can make a step slow*
 
-- **Compute.** Floating-point operations per second the processor can do. A large matrix product runs into this roof.
-- **Capacity.** Bytes that fit at all. Too many and the run fails, or spills to slower memory. Day 2 is about this one.
-- **Bandwidth.** Bytes per second between memory and the cores. Elementwise layers and decoding one token at a time run into this roof.
+- **Compute.** Floating-point operations (**FLOPs**) per second the processor can do. A large matrix product runs into this roof.
+- **Memory capacity.** Bytes that fit at all. Too many and the run fails, or spills to slower memory.
+- **Memory bandwidth.** Bytes per second between memory and the cores. Elementwise layers, and a language model writing its answer, run into this roof.
 
 > **What goes wrong.** Optimising the limit that does not bind. Fewer FLOPs do not help a step that waits for memory.
 
@@ -89,33 +101,37 @@ A private farm-advisory company (fictional), called the advisory company from he
 
 *Before any timer*
 
-| Layer | FLOPs | Bytes moved (float32) | Intensity |
+| Layer | FLOPs | Bytes moved (float32) | FLOPs per byte |
 | --- | --- | --- | --- |
 | A · fully connected, batch 512, 1,024 to 1,024 | 2 x 512 x 1,024 x 1,024 = 1.07 G | 4 x (input + weight + output) = 8.4 MB | 128 FLOP/byte |
 | B · add a bias, then ReLU, on 4,096 x 4,096 | 2 per element = 0.034 G | read and write each element = 134 MB | 0.25 FLOP/byte |
 
-Arithmetic intensity = FLOPs divided by bytes moved. It is a property of the layer, not of the machine.
+FLOPs divided by bytes moved is the layer's arithmetic intensity: a property of the layer, not of the machine.
 
 #### [day1#roofline-rule] Attainable speed is the lower of two roofs
 
-*The roofline idea*
+*Two roofs*
 
-- **attainable = min(peak, intensity x bandwidth).** Below the ridge point a layer waits for memory; above it, for arithmetic.
-- **Ridge point = peak / bandwidth.** The intensity at which the two roofs meet.
+- **attainable = min(peak, intensity x bandwidth).** Drawn against intensity, the two roofs form the roofline.
+- **Ridge point = peak / bandwidth.** The ridge point is the intensity where the roofs meet. Below it a layer waits for memory; above it, for arithmetic.
 
 - A **floor on time**, never a promise: real layers sit under their roof.
 - It tells you **which roof** to push: fewer bytes or fewer FLOPs.
 - Batching raises intensity: the weights are read once for more rows.
 
-#### [day1#this-laptop] A thin laptop: 138 GFLOP/s, 33.7 GB/s, a ridge at 4.1 FLOP per byte
+#### [day1#this-laptop] A thin laptop's two roofs, and where layers A and B sit
 
-*Measured in Lab 1.1 on the course's laptop*
+*Measured on the course's laptop*
 
 - **138** GFLOP/s, a 2,048-square matrix product, 4 threads
 - **33.7** GB/s, a 256 MB copy
 - **4.1** FLOP per byte at the ridge
 
-Layer A (128 FLOP/byte) is far above the ridge: compute-bound. Layer B (0.25) is far below: memory-bound. Measured: A 6.7 ms against a predicted 7.8 ms; B 6.9 ms against 4.0 ms.
+Layer A (128 FLOP/byte) is far above the ridge: compute-bound.
+
+Layer B (0.25) is far below: memory-bound.
+
+Measured: A 6.7 ms against a predicted 7.8 ms; B 6.9 ms against 4.0 ms.
 
 #### [day1#caches-and-reuse] Data reused close to the cores is cheap; data fetched from main memory is not
 
@@ -128,7 +144,7 @@ Layer A (128 FLOP/byte) is far above the ridge: compute-bound. Layer B (0.25) is
 
 > **Why the matrix product is fast.** It works on tiles that stay in cache and reuses each number many times. The 256 MB copy cannot: it reads everything once.
 
-#### [day1#cpu-gpu-npu] Each processor trades generality for throughput on dense arithmetic
+#### [day1#cpu-gpu-npu] Each processor trades generality for speed on dense arithmetic
 
 *CPUs, GPUs and neural accelerators*
 
@@ -184,7 +200,9 @@ Measure the laptop's peak compute and bandwidth, estimate the arithmetic intensi
 - Report a distribution with its median and tail percentiles
 - Show how background load changes the tail
 
-#### [day1#right-clock] Time with a monotonic clock, around the call, many times
+Course map: Day 1 of 4, session 2 of 4
+
+#### [day1#right-clock] Time with the right clock, around the call, many times
 
 *Timers*
 
@@ -198,40 +216,42 @@ for _ in range(100):
     ms.append((time.perf_counter() - t0) * 1000)
 ```
 
-- `perf_counter` never jumps; `time.time` follows the wall clock, which can be adjusted.
+- `perf_counter` is monotonic: it never jumps back. `time.time` follows the wall clock, which can be adjusted.
 - On a GPU, call `torch.cuda.synchronize()` before reading the clock: the work is asynchronous.
 - One timing is an anecdote. A hundred are a distribution.
 
-#### [day1#latency-distribution] Latency has a floor and a long right tail
+#### [day1#latency-distribution] Latency, the time one call takes, measured 100 times
 
-*Measured in Lab 1.2: one leaf classifier inference, batch 1, 100 calls*
+*One leaf classifier inference, batch 1, 100 calls*
+
+> **Recap.** The 95th percentile (p95) of many timings is the value 95% of them do not exceed; the median is the 50th.
 
 - **5.7 ms** median
 - **7.4 ms** 95th percentile
 - **8.4 ms** 99th percentile
 
-> **Report the median and the 95th percentile.** The mean is pulled up by the tail; a standard deviation assumes a bell curve that latency never has.
+> **Report the median and the 95th percentile.** The mean is pulled up by the slow tail; a standard deviation assumes a bell curve that latency never has.
 
-#### [day1#cold-start] The first call is a different event: report it, do not average it
+#### [day1#cold-start] The first call of a freshly loaded model is a different event
 
 *The first calls*
 
-**1.3 x** the warm median, for the first call of a freshly loaded model (Lab 1.2)
+**1.3 x** the warm median, for the first call of a freshly loaded model
 
-- The first call allocates memory, picks kernels and fills caches.
+- It allocates memory, picks its code paths and fills caches: a cold start.
 - A user who opens the app pays it once; a benchmark that includes it in 100 calls hides both numbers.
 - So: warm up, then time; and time the cold start on its own.
 
-#### [day1#background-load] Background load moves the tail before the median
+#### [day1#background-load] The same calls on a quiet laptop and on a busy one
 
-*Measured in Lab 1.2 with two busy processes*
+*Background load*
 
 | Machine state | Median ms | p95 ms | p99 ms |
 | --- | --- | --- | --- |
 | Quiet | 5.7 | 7.4 | 8.4 |
 | Two processes computing in a loop | 4.3 | 9.0 | 17.6 |
 
-A farm-office laptop runs a browser, a sync client and an antivirus scan. Write what else was running next to every number.
+Load moved the tail first: p99 doubled. A farm-office laptop runs a browser, a sync client and an antivirus scan. Write what else was running next to every number.
 
 #### [day1#timing-rule] Warm up, repeat, report percentiles and the conditions
 
@@ -239,12 +259,12 @@ A farm-office laptop runs a browser, a sync client and an antivirus scan. Write 
 
 1. **1 · Warm up** untimed calls first; the cold start reported apart
 2. **2 · Repeat** at least 100 calls on fixed inputs
-3. **3 · Summarise** median and 95th percentile, later with intervals
+3. **3 · Summarise** median and 95th percentile
 4. **4 · Record** processor, threads, power mode, what else ran
 
 #### [day1#timers-vs-profilers] A timer says how long; a profiler says what ran
 
-*Timers and profilers*
+*Two tools*
 
 - **Timers.** Cheap, honest about wall time, blind to what happened inside. Put them around phases you name.
 - **Profilers.** Record every operator or sample every call stack. Show where time goes inside a phase, with some overhead of their own.
@@ -287,6 +307,8 @@ Time one leaf classifier inference 100 times, plot the distribution and show how
 - Read a profiler table sorted by self time
 - Name the largest bottleneck from the measurements
 
+Course map: Day 1 of 4, session 3 of 4
+
 #### [day1#step-anatomy] A training step has four phases, and any of them can be the slow one
 
 *A training step*
@@ -298,7 +320,7 @@ Time one leaf classifier inference 100 times, plot the distribution and show how
 
 > **What goes wrong.** Buying a faster processor for a step that waits for its data.
 
-#### [day1#training-script] The engineer's loader decodes a 224-pixel PNG and rotates it at full size, for every leaf, every epoch
+#### [day1#training-script] The engineer's loader, as handed over
 
 *The supplied slow script*
 
@@ -325,48 +347,50 @@ t4 = time.perf_counter()
 # GPU: torch.cuda.synchronize() before each perf_counter()
 ```
 
-#### [day1#profiler-table] The profiler table: sort by self time, read the top rows
+#### [day1#step-ranking] Four phases of the engineer's step, timed
 
-*Measured in Lab 1.3 with torch.profiler*
-
-| Row | Self CPU ms | What it is |
-| --- | --- | --- |
-| `enumerate(DataLoader)` | 879.0 | the loader: reading, decoding and rotating the PNG leaves |
-| `aten::convolution_backward` | 431.2 | gradients of the six convolutions |
-| `aten::mkldnn_convolution` | 180.5 | the six convolutions, forward |
-| `aten::max_pool2d_with_indices` | 41.8 | max pooling, forward |
-| `aten::native_batch_norm` | 36.1 | batch norm, forward |
-
-**Self** time is spent in the operator itself; **total** includes what it calls.
-
-#### [day1#step-ranking] The engineer's step is input-bound: loading is the largest phase
-
-*Measured in Lab 1.3: median of the timed steps, batch 64*
+*Median of the timed steps, batch 64*
 
 | Item | Value |
 | --- | --- |
 | Loading | 1,420 ms, 66% |
-| Backward | 385 ms, 18% |
 | Forward | 342 ms, 16% |
+| Backward | 385 ms, 18% |
 | Optimiser | 5 ms, 0.2% |
 
-One step: 2,142 ms. One epoch of 16,000 leaves at this rate: about 9 minutes.
+Loading is the largest phase: the step is input-bound. One step: 2,142 ms. One epoch of 16,000 leaves at this rate: about 9 minutes.
 
 #### [day1#amdahl-ceiling] Removing one phase can never beat the sum of the others
 
 *The ceiling of a fix*
 
-**2.9 x** the most the step can gain if loading cost nothing (Lab 1.3)
+**2.9 x** the most the step can gain if loading cost nothing
 
-- Speed-up limit = 1 / (1 - share of the phase you fix).
+- Speed-up limit = 1 / (1 - share of the phase you fix): Amdahl's law.
 - Compute this before you start: it says whether the fix is worth a day.
 - After the fix, the next phase is the bottleneck: measure again.
 
-#### [day1#flame-graphs] A flame graph shows the whole program, loader included
+#### [day1#profiler-table] The profiler table: sort by self time, read the top rows
 
-*Python-level profilers*
+*The framework's profiler*
 
-- **Sampling profilers** (py-spy) read the call stack many times a second; width of a tower is time.
+| Row | Self CPU ms | What it is |
+| --- | --- | --- |
+| `enumerate(DataLoader)` | 879.0 | the whole data loader, as one row |
+| `aten::convolution_backward` | 431.2 | gradients of the six convolutions |
+| `aten::mkldnn_convolution` | 180.5 | the six convolutions, forward |
+| `aten::max_pool2d_with_indices` | 41.8 | max pooling, forward |
+| `aten::native_batch_norm` | 36.1 | normalisation layers, forward |
+
+**Self** time is spent in the operator itself; **total** includes what it calls.
+
+The loader is one row: the profiler says loading is slow, not why.
+
+#### [day1#flame-graphs] A Python-level profiler sees the whole program, loader included
+
+*Seeing inside the loader*
+
+- A **sampling profiler** (py-spy) reads the call stack many times a second and draws a flame graph: each tower is a call stack, its width the time.
 - **Scalene** separates Python time, native time and memory per line.
 - **memray** tracks every allocation (Linux and macOS only).
 
@@ -412,6 +436,8 @@ Profile one step of the slow training script on the field app's PNG export and r
 - Add parallel loading and a cache of preprocessed data
 - Measure the speed-up and say which change bought it
 
+Course map: Day 1 of 4, session 4 of 4
+
 #### [day1#input-bound] A step is input-bound when the model waits for its next batch
 
 *Input-bound against compute-bound*
@@ -423,7 +449,7 @@ Profile one step of the slow training script on the field app's PNG export and r
 
 #### [day1#formats-decode] Decoding is compute too, and the file format sets its price
 
-*Measured in Lab 1.4: one leaf, 50 decodes*
+*One leaf, decoded 50 times*
 
 | Format of one leaf | Decode ms | Size kB |
 | --- | --- | --- |
@@ -434,7 +460,7 @@ JPEG is lossy: the two decoded leaves differ by 2.5 of 255 per pixel on average.
 
 #### [day1#parallel-workers] Workers prepare the next batches while the model trains on this one
 
-*Parallel loading and prefetching*
+*Loading in parallel*
 
 ```python
 # file: Lab 1.4
@@ -452,7 +478,7 @@ DataLoader(ds, batch_size=64, shuffle=True,
 
 *Caching preprocessed data*
 
-**50 MB** for 4,096 leaves as one uint8 array, built once in 88 s (Lab 1.4)
+**50 MB** for 4,096 leaves as one uint8 array, built once in 88 s
 
 - The cache is right when preprocessing is the same every epoch.
 - It is wrong when augmentation must differ each epoch at full size, or when the data changes faster than the cache.
@@ -461,7 +487,7 @@ DataLoader(ds, batch_size=64, shuffle=True,
 
 #### [day1#pipeline-before-after] The before-and-after table is the evidence, not the code change
 
-*Measured in Lab 1.4, full mode*
+*The evidence*
 
 | Pipeline | Step ms | Loading ms | Speed-up |
 | --- | --- | --- | --- |
@@ -510,4 +536,4 @@ Add parallel loading, a cache of decoded images and a faster image format to the
 
 *Tomorrow · Day 2*
 
-Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then test mixed precision, gradient accumulation, activation checkpointing and compilation on the leaf classifier. Bring your Lab 1.1 peak and bandwidth figures.
+Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then try four ways to train the leaf classifier in less memory or less time, and measure each. Bring your Lab 1.1 peak and bandwidth figures.

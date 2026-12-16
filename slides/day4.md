@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.3.0"
+version: "2027.4.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -53,12 +53,16 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Check runtime outputs against the original within a tolerance
 - Compare graph optimisation levels of a runtime
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#why-export] An exported file carries the graph and the weights, without the training stack
 
-*Exchange formats*
+*Leaving the training framework*
+
+A file format that one framework writes and many runtimes read is an exchange format. The labs use ONNX (Open Neural Network Exchange).
 
 - **Smaller install.** A runtime instead of a training framework on every farm laptop.
-- **Optimised once.** Fusions and constant folding happen when the session opens, not at every start-up compile.
+- **Optimised once.** Fusions and other rewrites of the graph happen when the runtime loads the file, not in a compile at every start.
 - **One file, many devices.** The same file on Windows, Linux and phones, with the runtime for each.
 
 #### [day4#runtimes-map] Choose the runtime by the device and the model family
@@ -67,13 +71,15 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 | Target | Examples | What they add |
 | --- | --- | --- |
-| Processors in laptops and servers | ONNX Runtime | graph optimisation, 8-bit kernels, many execution providers |
+| Processors in laptops and servers | ONNX Runtime | graph optimisation, 8-bit kernels, back ends for many processors and accelerators |
 | Phones and embedded devices | ExecuTorch, LiteRT | small binaries, mobile accelerators |
 | Small language models on a laptop | llama.cpp, Ollama | quantised GGUF files, kernels on quantised blocks, a key-value cache |
 
-#### [day4#parity-two-halves] Parity has two halves: the model in the file and the preprocessing around it
+#### [day4#parity-two-halves] Two halves to check: the model in the file and the preprocessing around it
 
-*Lab 4.1: the engineer's export "gives different answers"*
+*A file that disagrees*
+
+The engineer says her exported file "gives different answers". Parity means the exported pipeline gives the original's outputs, within a stated tolerance, on the same inputs.
 
 - symptom: same class on 6 of 64 leaves
 - test 1: give the runtime PyTorch's own input tensor: difference 4.8e-06
@@ -81,7 +87,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 > **The robust fix.** Export the preprocessing inside the file, so the runtime takes raw pixels and nobody can forget a step.
 
-#### [day4#export-dynamic] Export in evaluation mode, with a dynamic batch axis
+#### [day4#export-dynamic] Export in evaluation mode, with the batch size left open
 
 *The second fault: a fixed batch*
 
@@ -94,19 +100,19 @@ torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), "classifier.onnx",
                   dynamic_axes={"image": {0: "batch"}, "logits": {0: "batch"}})
 ```
 
-The engineer's file was traced with one leaf: batch 8 fails at run time. The night archive needs batches (Day 3).
+The engineer's file was traced with one leaf, so batch 8 fails at run time. Declaring the first axis a dynamic batch axis lets one file take any batch size, which the night archive needs (Day 3).
 
 #### [day4#parity-tolerance] State the tolerance, then prove it on many inputs
 
-*Measured in Lab 4.1 on 500 held-out leaves*
+*500 held-out leaves*
 
-- **4.8e-06** largest absolute logit difference
 - **1e-4** the tolerance stated before the test
+- **4.8e-06** largest absolute logit difference
 - **100%** leaves with the same class
 
-#### [day4#graph-levels] The runtime's graph optimisations do Day 2's fusion for you
+#### [day4#graph-levels] Four levels of the runtime's graph optimisation, timed
 
-*Measured in Lab 4.1: batch 1, four threads*
+*ONNX Runtime, batch 1, four threads*
 
 | Setting | Median ms | p95 ms |
 | --- | --- | --- |
@@ -115,6 +121,8 @@ The engineer's file was traced with one leaf: batch 8 fails at run time. The nig
 | Extended | 8.2 | 17.8 |
 | All | 4.5 | 8.7 |
 | PyTorch eager, for comparison | 12.3 | 30.0 |
+
+The runtime's graph optimisations do Day 2's fusion for you: the full level more than halves the median.
 
 #### [day4#checkpoint-1] Where do you look first?
 
@@ -152,6 +160,8 @@ Export the leaf classifier to ONNX, find why the supplied export does not match,
 - Report percentiles with bootstrap confidence intervals
 - Re-run a benchmark and judge the agreement
 
+Course map: Day 4 of 4, session 2 of 4
+
 #### [day4#benchmark-design] Control what you can, record what you cannot
 
 *Benchmark design*
@@ -176,7 +186,7 @@ Export the leaf classifier to ONNX, find why the supplied export does not match,
 - The file (`mix.npy`) makes a re-run see the same inputs.
 - For a language model the mix is prompts of the field's lengths.
 
-#### [day4#bootstrap-interval] A bootstrap interval says how far the median could move on a re-run
+#### [day4#bootstrap-interval] How far could the median move on a re-run?
 
 *Percentiles with intervals*
 
@@ -188,18 +198,20 @@ boots = np.percentile(
 low, high = np.percentile(boots, [2.5, 97.5])
 ```
 
-- Resample the timings with replacement, recompute the percentile, 2,000 times.
-- The middle 95% of those values is the interval.
+- Resampling the timings with replacement and recomputing the percentile, 2,000 times, is the bootstrap.
+- The middle 95% of those values is the interval: how far the median could move on a re-run.
 - The 95th percentile's interval is wider: it rests on fewer calls.
 
-#### [day4#benchmark-report] The 8-bit file is about twice as fast at the median, and the two intervals do not overlap
+#### [day4#benchmark-report] The two classifier files, with intervals
 
-*Measured in Lab 4.2: batch 1, 300 calls after 30 warm-up, four threads*
+*Batch 1, 300 calls after 30 warm-up, four threads*
 
 | Variant | Median ms [95% interval] | p95 ms [95% interval] | MB |
 | --- | --- | --- | --- |
 | Classifier 32-bit | 4.18 [4.08, 4.37] | 7.99 [7.60, 9.02] | 1.16 |
 | Classifier 8-bit | 2.17 [2.06, 2.30] | 5.15 [4.25, 5.76] | 0.31 |
+
+The 8-bit file is about twice as fast at the median, and the two intervals do not overlap.
 
 Re-run on the same laptop: medians moved +7.5% (32-bit) and +8.6% (8-bit), both within 10%.
 
@@ -247,6 +259,8 @@ Write a benchmark of two leaf classifier variants with warm-up, repetitions and 
 - Put an interval on an accuracy difference
 - Accept or reject a variant on the quality floor by crop type
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#quality-floor] At most 1 point lost overall and 2 points on any crop
 
 *The advisory company's quality floor*
@@ -257,26 +271,32 @@ Write a benchmark of two leaf classifier variants with warm-up, repetitions and 
 
 - **The farmers behind a group.** Date palm is one leaf in ten in the data and the main crop of many farms in some regions.
 
-#### [day4#paired-comparison] Compare two models on the same leaves; only the disagreements carry information
+#### [day4#paired-comparison] A paired comparison scores two models on the same leaves; only the disagreements carry information
 
-*A paired comparison*
+*Same leaves, two models*
 
 |  | Variant right | Variant wrong |
 | --- | --- | --- |
 | Original right | both right | **b**: lost |
 | Original wrong | **c**: gained | both wrong |
 
-Difference in accuracy = (c - b) / n. McNemar's exact test asks whether b and c could come from a fair coin.
+Difference in accuracy = (c - b) / n.
 
-#### [day4#quality-by-crop] Only the 8-bit file survives; pruning loses 23 points on date palm, the smallest crop
+McNemar's exact test asks whether b and c could come from a fair coin.
 
-*Measured in Lab 4.3 on the 2,000 held-out leaves*
+#### [day4#quality-by-crop] Three variants against the floor, overall and by crop
+
+*2,000 held-out leaves, against the 32-bit model*
+
+Verdict rule: reject when an estimate breaks the floor; uncertain when its interval reaches below the floor; accept otherwise.
 
 | Variant | Overall [95%] | Tomato | Cucumber | Citrus | Date palm | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | 8-bit | +0.0 [-0.1, +0.3] | +0.0 [+0.0, +0.0] | +0.0 [+0.0, +0.0] | -0.2 [-0.6, +0.0] | +1.0 [+0.0, +2.6] | accept |
 | Pruned | -4.1 [-5.0, -3.2] | -1.4 [-2.4, -0.6] | -1.0 [-1.8, -0.3] | -4.0 [-5.7, -2.4] | -23.3 [-30.1, -17.1] | reject |
 | Small classifier | -1.2 [-1.7, -0.6] | -0.4 [-1.0, +0.0] | -0.2 [-0.5, +0.0] | +0.0 [+0.0, +0.0] | -9.8 [-15.0, -5.2] | reject |
+
+Only the 8-bit file survives; pruning loses 23 points on date palm, the smallest crop.
 
 #### [day4#uncertain-verdict] An uncertain verdict is a request for evidence, not a pass
 
@@ -324,20 +344,22 @@ Evaluate each compressed leaf classifier on the held-out set against the origina
 - Resize inputs on the device and move writes the reply does not need off the request path
 - Order changes by measured impact against a budget for the whole path
 
-#### [day4#request-path] The agent waits for the whole path, not for the model
+Course map: Day 4 of 4, session 4 of 4
 
-*From photo to answer*
+#### [day4#request-path] Every stage between the agent's photo and the answer
+
+*The whole wait*
 
 1. **Phone** scale the photo, encode it
 2. **Network** round trip and upload
 3. **Laptop** decode, resize, the classifier
 4. **Writes** farm record, audit copy to head office
 
-The field app traced every stage of 400 requests of one day. Lab 4.4 starts from that trace.
+Together these stages form the request path: the agent waits for all of it. The field app traced every stage of 400 requests of one day.
 
-#### [day4#stage-table] The upload is half of the wait; the model is a thousandth
+#### [day4#stage-table] Where the whole request's time goes
 
-*Measured in Lab 4.4 on the 400 traced requests*
+*400 traced requests of one day*
 
 | Stage | Median ms | p95 ms | Share of the wait |
 | --- | --- | --- | --- |
@@ -350,17 +372,19 @@ The field app traced every stage of 400 requests of one day. Lab 4.4 starts from
 | Audit copy to head office | 279.0 | 703.9 | 28.0% |
 | **Whole request** | 1,098 | 2,067 | 100% |
 
-#### [day4#resize-on-phone] Resize on the phone to the leaf classifier's 64 pixels: the photo is 17 times smaller
+The upload is half of the wait; the model is a thousandth. The budget is 800 ms at the 95th percentile.
+
+#### [day4#resize-on-phone] Resize on the phone to the leaf classifier's 64 pixels
 
 *Fix 1: send only what the model keeps*
 
 - **118.8 kB** median photo the app sends today, 224 pixels
-- **6.8 kB** the same leaf resized on the phone to 64 pixels
+- **6.8 kB** the same leaf resized on the phone to 64 pixels: 17 times smaller
 - **2,067 → 943** milliseconds at p95 for the whole request
 
 The laptop also decodes less: under 1 ms instead of 15 to 20 ms per photo on the course laptop.
 
-#### [day4#same-filter] The phone must resize with the laptop's filter, or the classes move
+#### [day4#same-filter] Two resizing filters on the phone, against the laptop's
 
 *Parity again, this time on the phone*
 
@@ -369,20 +393,20 @@ The laptop also decodes less: under 1 ms instead of 15 to 20 ms per photo on the
 | Bilinear, as the laptop does | 0 | 40 of 40 leaves |
 | Nearest neighbour | 116 | 18 of 40 leaves |
 
-Moving a preprocessing step to another device is an export: check parity on many inputs.
+The phone must resize with the laptop's filter, or the classes move. Moving a preprocessing step to another device is an export: check parity on many inputs.
 
-#### [day4#writes-off-path] Writes the agent does not need leave the request path through an outbox
+#### [day4#writes-off-path] Which writes must the reply wait for?
 
 *Fix 2: the reply does not wait for every write*
 
 - **Stays on the path.** The farm record: the agent must not leave the farm without it. 5 ms at the median.
-- **Leaves the path.** The audit copy for head office: put in an outbox at once; a worker sends it in the background. 279 ms at the median.
+- **Leaves the path.** The audit copy for head office: put at once in an outbox, a queue the reply does not wait for; a worker sends it in the background. 279 ms at the median.
 
-> **Nothing may be lost.** The outbox is a table written in the same transaction as the record, so a restart keeps it. AE-204 treats durable queues and retries.
+> **Nothing may be lost.** The outbox is a table written in the same transaction as the record, so a restart keeps it.
 
-#### [day4#path-after] Two changes take the tail from 2,067 ms to 311 ms, inside the 800 ms budget
+#### [day4#path-after] The whole request's tail after each fix
 
-*Measured in Lab 4.4: p95 of the whole request*
+*p95 of the whole request*
 
 | Item | Value |
 | --- | --- |
@@ -390,7 +414,7 @@ Moving a preprocessing step to another device is an export: check parity on many
 | Resized on the phone | 943 ms |
 | And audit copy off the path | 311 ms |
 
-The first fix alone still missed the budget. After it, the audit copy became the largest stage.
+Two changes take the tail from 2,067 ms to 311 ms, inside the 800 ms budget. The first fix alone still missed it; after it, the audit copy became the largest stage.
 
 #### [day4#case-budget] Six lines, each measured, each with its margin
 
@@ -405,9 +429,9 @@ The first fix alone still missed the budget. After it, the audit copy became the
 | Quality overall | within 1 point of the 32-bit model on the held-out set |
 | Quality per crop | within 2 points of the 32-bit model on every crop |
 
-#### [day4#results-table] Only the 8-bit file meets every model line; the faster pruned model fails on date palm
+#### [day4#results-table] Five variants against the model lines of the budget
 
-*Supplied to Lab 4.4: every variant on one laptop*
+*Every variant on one laptop*
 
 | Variant | Runtime | MB | p95 ms | Peak MB | Accuracy | Worst crop | Budget |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -416,6 +440,8 @@ The first fix alone still missed the budget. After it, the audit copy became the
 | Classifier 8-bit | ONNX Runtime | 0.31 | 1.6 | 66 | 99.1% | citrus, -0.2 points | meets every line |
 | Classifier pruned | ONNX Runtime | 0.29 | 1.1 | 65 | 95.0% | date palm, -23.3 points | fails: quality, date palm |
 | Small classifier | ONNX Runtime | 0.29 | 1.2 | 65 | 97.9% | date palm, -9.8 points | fails: quality, date palm |
+
+Only the 8-bit file meets every model line; the faster pruned model fails on date palm.
 
 #### [day4#order-by-impact] List changes by measured impact, largest first, each with its check
 

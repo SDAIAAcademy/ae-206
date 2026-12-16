@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.0.5",
+  "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T12:09:41Z",
-    "version": "2027.3.0",
-    "commit": "ea4fa22"
+    "at": "2026-12-16T00:55:31Z",
+    "version": "2027.4.0",
+    "commit": "df15126"
   },
   "lang": "en",
   "dir": "ltr",
@@ -24,7 +24,7 @@
       "n": 2,
       "session": 0,
       "title": "Four days on one laptop, from raw data to a served prediction",
-      "text": "The course at a glance Four days on one laptop, from raw data to a served prediction Day 1 · Measure first The machine's limits, timers, profilers, an input-bound pipeline. Day 2 · Memory and training Where memory goes, mixed precision, accumulation, checkpointing, compilation. Day 3 · Inference and compression Batching, a language model on a laptop, quantisation, pruning. Day 4 · Export and benchmark A portable runtime, a benchmark you can trust, quality by group, a budget. Day 5 · Capstone. An optimisation study on a model you choose, in a public repository, defended in eight minutes with a live re-run of your benchmark.",
+      "text": "The course Four days on one laptop, from raw data to a served prediction Day 5 · Capstone. An optimisation study on a model you choose, in a public repository, defended in eight minutes with a live re-run of your benchmark.",
       "href": "../slides/day1.html#four-days-one-machine"
     },
     {
@@ -42,7 +42,7 @@
       "n": 4,
       "session": 0,
       "title": "Run the setup check now: it builds the data and loads both models",
-      "text": "Before Session 1 Run the setup check now: it builds the data and loads both models Colab: open 00_setup_check.ipynb from the course page and run all cells. Laptop: git clone the course, then in labs/ run uv sync and uv run jupyter lab. The check prints your processor, threads and memory, builds the held-out leaves and answers one farmer question. Its last line says whether this machine can compile models (Lab 2.4). Quick mode Set AE206_QUICK=1 for smaller runs. Every solution finishes in minutes on a laptop processor. Write down your machine Every number this week is a number on a machine.",
+      "text": "Before Session 1 Run the setup check now: it builds the data and loads both models Colab: open 00_setup_check.ipynb from the course page and run all cells. Laptop: git clone the course, then in labs/ run uv sync and uv run jupyter lab. It prints your processor, threads and memory. Its last line says whether this machine can compile models (Lab 2.4). Quick mode Set AE206_QUICK=1 for smaller runs. Every solution finishes in minutes on a laptop processor. Write down your machine Every number this week is a number on a machine.",
       "href": "../slides/day1.html#setup-check"
     },
     {
@@ -56,53 +56,71 @@
     },
     {
       "deck": "day1",
-      "id": "s1",
+      "id": "course-map",
       "n": 6,
+      "session": 0,
+      "title": "The course at a glance",
+      "text": "Machine Learning Systems on One Machine The course at a glance Day 1 You are here Measure first Compute, memory and bandwidth Lab 1.1 Timers, profilers and noise Lab 1.2 Profiling a training step Lab 1.3 Fixing an input-bound pipeline Lab 1.4 Day 2 Memory and training efficiency Where memory goes Lab 2.1 Mixed precision Lab 2.2 Accumulation and checkpointing Lab 2.3 Compilation and fusion Lab 2.4 Day 3 Inference and compression Latency, throughput and dynamic batching Lab 3.1 A small language model on the device Lab 3.2 Quantisation Lab 3.3 Pruning or a smaller model Lab 3.4 Day 4 Export and benchmark Export to a portable runtime Lab 4.1 A benchmark you can trust Lab 4.2 Quality must survive Lab 4.3 From photo to answer: the request path Lab 4.4 Capstone An optimisation study and its defence",
+      "href": "../slides/day1.html#course-map"
+    },
+    {
+      "deck": "day1",
+      "id": "s1",
+      "n": 7,
       "session": 1,
       "title": "Compute, memory and bandwidth",
-      "text": "Session 1 Compute, memory and bandwidth Estimate the FLOPs and bytes moved of a layer Place a layer on a roofline from its arithmetic intensity Name the binding limit of a described workload 01",
+      "text": "Session 1 Compute, memory and bandwidth Estimate the FLOPs and bytes moved of a layer Place a layer on a roofline from its arithmetic intensity Name the binding limit of a described workload 01 Day 1 Measure first You are here Day 2 Memory and training efficiency Day 3 Inference and compression Day 4 Export and benchmark Capstone",
       "href": "../slides/day1.html#s1"
     },
     {
       "deck": "day1",
+      "id": "course-assumes",
+      "n": 8,
+      "session": 1,
+      "title": "What this course assumes you know",
+      "text": "Refresher What this course assumes you know A batch is the group of examples one call processes; an epoch is one pass over the training set. A training step runs the forward pass to the loss, the backward pass for each weight's gradient, then the optimiser's update. Inference runs only the forward pass of a trained model, on a new input, to get its prediction. A float32 number takes 32 bits, or 4 bytes: the default for weights and data. More depth: AE-202.",
+      "href": "../slides/day1.html#course-assumes"
+    },
+    {
+      "deck": "day1",
       "id": "three-limits",
-      "n": 7,
+      "n": 9,
       "session": 1,
       "title": "Every step is limited by compute, memory capacity or memory bandwidth",
-      "text": "What can make a step slow Every step is limited by compute, memory capacity or memory bandwidth Compute Floating-point operations per second the processor can do. A large matrix product runs into this roof. Capacity Bytes that fit at all. Too many and the run fails, or spills to slower memory. Day 2 is about this one. Bandwidth Bytes per second between memory and the cores. Elementwise layers and decoding one token at a time run into this roof. What goes wrong. Optimising the limit that does not bind. Fewer FLOPs do not help a step that waits for memory.",
+      "text": "What can make a step slow Every step is limited by compute, memory capacity or memory bandwidth Compute Floating-point operations (FLOPs) per second the processor can do. A large matrix product runs into this roof. Memory capacity Bytes that fit at all. Too many and the run fails, or spills to slower memory. Memory bandwidth Bytes per second between memory and the cores. Elementwise layers, and a language model writing its answer, run into this roof. What goes wrong. Optimising the limit that does not bind. Fewer FLOPs do not help a step that waits for memory.",
       "href": "../slides/day1.html#three-limits"
     },
     {
       "deck": "day1",
       "id": "count-flops-bytes",
-      "n": 8,
+      "n": 10,
       "session": 1,
       "title": "Count FLOPs and bytes by hand: it takes two lines",
-      "text": "Before any timer Count FLOPs and bytes by hand: it takes two lines Layer FLOPs Bytes moved (float32) Intensity A · fully connected, batch 512, 1,024 to 1,024 2 x 512 x 1,024 x 1,024 = 1.07 G 4 x (input + weight + output) = 8.4 MB 128 FLOP/byte B · add a bias, then ReLU, on 4,096 x 4,096 2 per element = 0.034 G read and write each element = 134 MB 0.25 FLOP/byte Arithmetic intensity = FLOPs divided by bytes moved. It is a property of the layer, not of the machine.",
+      "text": "Before any timer Count FLOPs and bytes by hand: it takes two lines Layer FLOPs Bytes moved (float32) FLOPs per byte A · fully connected, batch 512, 1,024 to 1,024 2 x 512 x 1,024 x 1,024 = 1.07 G 4 x (input + weight + output) = 8.4 MB 128 FLOP/byte B · add a bias, then ReLU, on 4,096 x 4,096 2 per element = 0.034 G read and write each element = 134 MB 0.25 FLOP/byte FLOPs divided by bytes moved is the layer's arithmetic intensity: a property of the layer, not of the machine.",
       "href": "../slides/day1.html#count-flops-bytes"
     },
     {
       "deck": "day1",
       "id": "roofline-rule",
-      "n": 9,
+      "n": 11,
       "session": 1,
       "title": "Attainable speed is the lower of two roofs",
-      "text": "The roofline idea Attainable speed is the lower of two roofs attainable = min(peak, intensity x bandwidth) Below the ridge point a layer waits for memory; above it, for arithmetic. Ridge point = peak / bandwidth The intensity at which the two roofs meet. A floor on time, never a promise: real layers sit under their roof. It tells you which roof to push: fewer bytes or fewer FLOPs. Batching raises intensity: the weights are read once for more rows.",
+      "text": "Two roofs Attainable speed is the lower of two roofs attainable = min(peak, intensity x bandwidth) Drawn against intensity, the two roofs form the roofline. Ridge point = peak / bandwidth The ridge point is the intensity where the roofs meet. Below it a layer waits for memory; above it, for arithmetic. A floor on time, never a promise: real layers sit under their roof. It tells you which roof to push: fewer bytes or fewer FLOPs. Batching raises intensity: the weights are read once for more rows.",
       "href": "../slides/day1.html#roofline-rule"
     },
     {
       "deck": "day1",
       "id": "this-laptop",
-      "n": 10,
+      "n": 12,
       "session": 1,
-      "title": "A thin laptop: 138 GFLOP/s, 33.7 GB/s, a ridge at 4.1 FLOP per byte",
-      "text": "Measured in Lab 1.1 on the course's laptop A thin laptop: 138 GFLOP/s, 33.7 GB/s, a ridge at 4.1 FLOP per byte 138 GFLOP/s, a 2,048-square matrix product, 4 threads 33.7 GB/s, a 256 MB copy 4.1 FLOP per byte at the ridge Layer A (128 FLOP/byte) is far above the ridge: compute-bound. Layer B (0.25) is far below: memory-bound. Measured: A 6.7 ms against a predicted 7.8 ms; B 6.9 ms against 4.0 ms.",
+      "title": "A thin laptop's two roofs, and where layers A and B sit",
+      "text": "Measured on the course's laptop A thin laptop's two roofs, and where layers A and B sit 138 GFLOP/s, a 2,048-square matrix product, 4 threads 33.7 GB/s, a 256 MB copy 4.1 FLOP per byte at the ridge Layer A (128 FLOP/byte) is far above the ridge: compute-bound. Layer B (0.25) is far below: memory-bound. Measured: A 6.7 ms against a predicted 7.8 ms; B 6.9 ms against 4.0 ms.",
       "href": "../slides/day1.html#this-laptop"
     },
     {
       "deck": "day1",
       "id": "caches-and-reuse",
-      "n": 11,
+      "n": 13,
       "session": 1,
       "title": "Data reused close to the cores is cheap; data fetched from main memory is not",
       "text": "Caches and data movement Data reused close to the cores is cheap; data fetched from main memory is not Registers a few hundred bytes per core → L1 and L2 caches tens of kilobytes to a few megabytes → Last-level cache megabytes, shared → Main memory gigabytes, the bandwidth you measured Why the matrix product is fast. It works on tiles that stay in cache and reuses each number many times. The 256 MB copy cannot: it reads everything once.",
@@ -111,16 +129,16 @@
     {
       "deck": "day1",
       "id": "cpu-gpu-npu",
-      "n": 12,
+      "n": 14,
       "session": 1,
-      "title": "Each processor trades generality for throughput on dense arithmetic",
-      "text": "CPUs, GPUs and neural accelerators Each processor trades generality for throughput on dense arithmetic CPU Few strong cores with wide vector units. Good at branches, small batches and everything around the model. GPU Thousands of simple lanes and very high memory bandwidth. Needs large, regular work to stay busy. Neural accelerator Fixed-function units for matrix products in low precision, on many new laptops and phones. Needs a runtime that supports it. Same roofline, different numbers. Each has its own peak and bandwidth, so the same layer can bind differently on each.",
+      "title": "Each processor trades generality for speed on dense arithmetic",
+      "text": "CPUs, GPUs and neural accelerators Each processor trades generality for speed on dense arithmetic CPU Few strong cores with wide vector units. Good at branches, small batches and everything around the model. GPU Thousands of simple lanes and very high memory bandwidth. Needs large, regular work to stay busy. Neural accelerator Fixed-function units for matrix products in low precision, on many new laptops and phones. Needs a runtime that supports it. Same roofline, different numbers. Each has its own peak and bandwidth, so the same layer can bind differently on each.",
       "href": "../slides/day1.html#cpu-gpu-npu"
     },
     {
       "deck": "day1",
       "id": "analytical-model",
-      "n": 13,
+      "n": 15,
       "session": 1,
       "title": "An analytical model gives the first estimate; the measurement checks it",
       "text": "Pre-work, used today An analytical model gives the first estimate; the measurement checks it Pre-work (labs/prework/): a reading and a roofline estimate for four workloads, by hand or with a spreadsheet. MLSys·im , from the open Machine Learning Systems textbook, models training and inference analytically. An estimate within a factor of two is useful: it says which limit to look at. LO1 evidence A worked estimate for each of four workloads that matches the reference within a stated margin, done without AI in the supervised check.",
@@ -129,7 +147,7 @@
     {
       "deck": "day1",
       "id": "checkpoint-1",
-      "n": 14,
+      "n": 16,
       "session": 1,
       "title": "Which layer gets faster with fewer FLOPs?",
       "text": "Checkpoint Which layer gets faster with fewer FLOPs? On a laptop with a ridge point of 3 FLOP per byte, you can halve the FLOPs of one layer. Which layer's time falls most? A matrix product with an intensity of 120 FLOP per byte An elementwise ReLU with an intensity of 0.25 FLOP per byte A layer sitting exactly at the ridge point All three equally, since time is FLOPs over peak",
@@ -138,7 +156,7 @@
     {
       "deck": "day1",
       "id": "lab-1-1",
-      "n": 15,
+      "n": 17,
       "session": 1,
       "title": "Two layers on the roofline",
       "text": "Lab 1.1 · 25 min Two layers on the roofline Measure the laptop's peak compute and bandwidth, estimate the arithmetic intensity of a matrix product and an elementwise layer, predict which one is memory-bound, then time both and place them on a roofline. Open in Colab Measure peak compute with a large matrix product 5 min Measure bandwidth with a large copy 4 min Estimate FLOPs and bytes of both layers by hand 6 min Predict, then time both layers 5 min Place both on the roofline 5 min ✱ Stretch: Repeat the matrix product at batch 1 and watch it slide under the bandwidth roof",
@@ -147,70 +165,70 @@
     {
       "deck": "day1",
       "id": "s2",
-      "n": 16,
+      "n": 18,
       "session": 2,
       "title": "Timers, profilers and noise",
-      "text": "Session 2 Timers, profilers and noise Time a call correctly with a monotonic clock and warm-up Report a distribution with its median and tail percentiles Show how background load changes the tail 02",
+      "text": "Session 2 Timers, profilers and noise Time a call correctly with a monotonic clock and warm-up Report a distribution with its median and tail percentiles Show how background load changes the tail 02 Day 1 Measure first You are here Day 2 Memory and training efficiency Day 3 Inference and compression Day 4 Export and benchmark Capstone",
       "href": "../slides/day1.html#s2"
     },
     {
       "deck": "day1",
       "id": "right-clock",
-      "n": 17,
+      "n": 19,
       "session": 2,
-      "title": "Time with a monotonic clock, around the call, many times",
-      "text": "Timers Time with a monotonic clock, around the call, many times ms = [] for _ in range(100): t0 = time.perf_counter() with torch.no_grad(): model(leaf) ms.append((time.perf_counter() - t0) * 1000) perf_counter never jumps; time.time follows the wall clock, which can be adjusted. On a GPU, call torch.cuda.synchronize() before reading the clock: the work is asynchronous. One timing is an anecdote. A hundred are a distribution.",
+      "title": "Time with the right clock, around the call, many times",
+      "text": "Timers Time with the right clock, around the call, many times ms = [] for _ in range(100): t0 = time.perf_counter() with torch.no_grad(): model(leaf) ms.append((time.perf_counter() - t0) * 1000) perf_counter is monotonic: it never jumps back. time.time follows the wall clock, which can be adjusted. On a GPU, call torch.cuda.synchronize() before reading the clock: the work is asynchronous. One timing is an anecdote. A hundred are a distribution.",
       "href": "../slides/day1.html#right-clock"
     },
     {
       "deck": "day1",
       "id": "latency-distribution",
-      "n": 18,
+      "n": 20,
       "session": 2,
-      "title": "Latency has a floor and a long right tail",
-      "text": "Measured in Lab 1.2: one leaf classifier inference, batch 1, 100 calls Latency has a floor and a long right tail 5.7 ms median 7.4 ms 95th percentile 8.4 ms 99th percentile Report the median and the 95th percentile. The mean is pulled up by the tail; a standard deviation assumes a bell curve that latency never has.",
+      "title": "Latency, the time one call takes, measured 100 times",
+      "text": "One leaf classifier inference, batch 1, 100 calls Latency, the time one call takes, measured 100 times Recap. The 95th percentile (p95) of many timings is the value 95% of them do not exceed; the median is the 50th. 5.7 ms median 7.4 ms 95th percentile 8.4 ms 99th percentile Report the median and the 95th percentile. The mean is pulled up by the slow tail; a standard deviation assumes a bell curve that latency never has.",
       "href": "../slides/day1.html#latency-distribution"
     },
     {
       "deck": "day1",
       "id": "cold-start",
-      "n": 19,
+      "n": 21,
       "session": 2,
-      "title": "The first call is a different event: report it, do not average it",
-      "text": "The first calls The first call is a different event: report it, do not average it 1.3 x the warm median, for the first call of a freshly loaded model (Lab 1.2) The first call allocates memory, picks kernels and fills caches. A user who opens the app pays it once; a benchmark that includes it in 100 calls hides both numbers. So: warm up, then time; and time the cold start on its own.",
+      "title": "The first call of a freshly loaded model is a different event",
+      "text": "The first calls The first call of a freshly loaded model is a different event 1.3 x the warm median, for the first call of a freshly loaded model It allocates memory, picks its code paths and fills caches: a cold start. A user who opens the app pays it once; a benchmark that includes it in 100 calls hides both numbers. So: warm up, then time; and time the cold start on its own.",
       "href": "../slides/day1.html#cold-start"
     },
     {
       "deck": "day1",
       "id": "background-load",
-      "n": 20,
+      "n": 22,
       "session": 2,
-      "title": "Background load moves the tail before the median",
-      "text": "Measured in Lab 1.2 with two busy processes Background load moves the tail before the median Machine state Median ms p95 ms p99 ms Quiet 5.7 7.4 8.4 Two processes computing in a loop 4.3 9.0 17.6 A farm-office laptop runs a browser, a sync client and an antivirus scan. Write what else was running next to every number.",
+      "title": "The same calls on a quiet laptop and on a busy one",
+      "text": "Background load The same calls on a quiet laptop and on a busy one Machine state Median ms p95 ms p99 ms Quiet 5.7 7.4 8.4 Two processes computing in a loop 4.3 9.0 17.6 Load moved the tail first: p99 doubled. A farm-office laptop runs a browser, a sync client and an antivirus scan. Write what else was running next to every number.",
       "href": "../slides/day1.html#background-load"
     },
     {
       "deck": "day1",
       "id": "timing-rule",
-      "n": 21,
+      "n": 23,
       "session": 2,
       "title": "Warm up, repeat, report percentiles and the conditions",
-      "text": "The rule for the week Warm up, repeat, report percentiles and the conditions 1 · Warm up untimed calls first; the cold start reported apart → 2 · Repeat at least 100 calls on fixed inputs → 3 · Summarise median and 95th percentile, later with intervals → 4 · Record processor, threads, power mode, what else ran",
+      "text": "The rule for the week Warm up, repeat, report percentiles and the conditions 1 · Warm up untimed calls first; the cold start reported apart → 2 · Repeat at least 100 calls on fixed inputs → 3 · Summarise median and 95th percentile → 4 · Record processor, threads, power mode, what else ran",
       "href": "../slides/day1.html#timing-rule"
     },
     {
       "deck": "day1",
       "id": "timers-vs-profilers",
-      "n": 22,
+      "n": 24,
       "session": 2,
       "title": "A timer says how long; a profiler says what ran",
-      "text": "Timers and profilers A timer says how long; a profiler says what ran Timers Cheap, honest about wall time, blind to what happened inside. Put them around phases you name. Profilers Record every operator or sample every call stack. Show where time goes inside a phase, with some overhead of their own. Use both. Timers to find the slow phase, a profiler to find why it is slow, timers again to prove the fix.",
+      "text": "Two tools A timer says how long; a profiler says what ran Timers Cheap, honest about wall time, blind to what happened inside. Put them around phases you name. Profilers Record every operator or sample every call stack. Show where time goes inside a phase, with some overhead of their own. Use both. Timers to find the slow phase, a profiler to find why it is slow, timers again to prove the fix.",
       "href": "../slides/day1.html#timers-vs-profilers"
     },
     {
       "deck": "day1",
       "id": "checkpoint-2",
-      "n": 23,
+      "n": 25,
       "session": 2,
       "title": "Which number goes in the budget?",
       "text": "Checkpoint Which number goes in the budget? 100 warm calls of the leaf classifier: mean 6.1 ms, median 5.2 ms, 95th percentile 9.8 ms, first call 140 ms. The budget from the head of advisory products says \"per leaf, in the office\". Which number do you compare with it? The mean, 6.1 ms The median, 5.2 ms The 95th percentile, 9.8 ms, with the cold start reported apart The first call, 140 ms",
@@ -219,7 +237,7 @@
     {
       "deck": "day1",
       "id": "lab-1-2",
-      "n": 24,
+      "n": 26,
       "session": 2,
       "title": "Noise in one inference",
       "text": "Lab 1.2 · 25 min Noise in one inference Time one leaf classifier inference 100 times, plot the distribution and show how the first calls and a busy machine change it. Open in Colab Time one inference 100 times 5 min Plot the distribution and read its percentiles 5 min Cold start: the first calls against the rest 5 min Background load: repeat while another process computes 6 min Write the timing rule for the course 4 min ✱ Stretch: Change the thread count and see which percentile moves most",
@@ -228,16 +246,16 @@
     {
       "deck": "day1",
       "id": "s3",
-      "n": 25,
+      "n": 27,
       "session": 3,
       "title": "Profiling a training step",
-      "text": "Session 3 Profiling a training step Split a training step into loading, forward, backward and optimiser time Read a profiler table sorted by self time Name the largest bottleneck from the measurements 03",
+      "text": "Session 3 Profiling a training step Split a training step into loading, forward, backward and optimiser time Read a profiler table sorted by self time Name the largest bottleneck from the measurements 03 Day 1 Measure first You are here Day 2 Memory and training efficiency Day 3 Inference and compression Day 4 Export and benchmark Capstone",
       "href": "../slides/day1.html#s3"
     },
     {
       "deck": "day1",
       "id": "step-anatomy",
-      "n": 26,
+      "n": 28,
       "session": 3,
       "title": "A training step has four phases, and any of them can be the slow one",
       "text": "A training step A training step has four phases, and any of them can be the slow one 1 · Load read, decode, augment, batch → 2 · Forward compute the loss → 3 · Backward compute the gradients → 4 · Optimiser update the weights What goes wrong. Buying a faster processor for a step that waits for its data.",
@@ -246,16 +264,16 @@
     {
       "deck": "day1",
       "id": "training-script",
-      "n": 27,
+      "n": 29,
       "session": 3,
-      "title": "The engineer's loader decodes a 224-pixel PNG and rotates it at full size, for every leaf, every epoch",
-      "text": "The supplied slow script The engineer's loader decodes a 224-pixel PNG and rotates it at full size, for every leaf, every epoch img = Image.open(self.folder / name).convert(\"RGB\") # decode a PNG img = img.rotate(angle, resample=Image.BILINEAR) # augment at 224 px img = img.resize((64, 64), Image.BILINEAR) # then shrink x = torch.tensor(np.array(img), dtype=torch.float32) # one leaf at a time # ... in the main process: num_workers=0",
+      "title": "The engineer's loader, as handed over",
+      "text": "The supplied slow script The engineer's loader, as handed over img = Image.open(self.folder / name).convert(\"RGB\") # decode a PNG img = img.rotate(angle, resample=Image.BILINEAR) # augment at 224 px img = img.resize((64, 64), Image.BILINEAR) # then shrink x = torch.tensor(np.array(img), dtype=torch.float32) # one leaf at a time # ... in the main process: num_workers=0",
       "href": "../slides/day1.html#training-script"
     },
     {
       "deck": "day1",
       "id": "phase-timers",
-      "n": 28,
+      "n": 30,
       "session": 3,
       "title": "Four timers split the step; on a GPU, synchronise before each reading",
       "text": "Timers around phases Four timers split the step; on a GPU, synchronise before each reading t0 = time.perf_counter(); x, y = next(batches) t1 = time.perf_counter(); loss = F.cross_entropy(model(x), y) t2 = time.perf_counter(); loss.backward() t3 = time.perf_counter(); opt.step(); opt.zero_grad() t4 = time.perf_counter() # GPU: torch.cuda.synchronize() before each perf_counter()",
@@ -263,44 +281,44 @@
     },
     {
       "deck": "day1",
-      "id": "profiler-table",
-      "n": 29,
-      "session": 3,
-      "title": "The profiler table: sort by self time, read the top rows",
-      "text": "Measured in Lab 1.3 with torch.profiler The profiler table: sort by self time, read the top rows Row Self CPU ms What it is enumerate(DataLoader) 879.0 the loader: reading, decoding and rotating the PNG leaves aten::convolution_backward 431.2 gradients of the six convolutions aten::mkldnn_convolution 180.5 the six convolutions, forward aten::max_pool2d_with_indices 41.8 max pooling, forward aten::native_batch_norm 36.1 batch norm, forward Self time is spent in the operator itself; total includes what it calls.",
-      "href": "../slides/day1.html#profiler-table"
-    },
-    {
-      "deck": "day1",
       "id": "step-ranking",
-      "n": 30,
+      "n": 31,
       "session": 3,
-      "title": "The engineer's step is input-bound: loading is the largest phase",
-      "text": "Measured in Lab 1.3: median of the timed steps, batch 64 The engineer's step is input-bound: loading is the largest phase Loading 1,420 ms, 66% Backward 385 ms, 18% Forward 342 ms, 16% Optimiser 5 ms, 0.2% One step: 2,142 ms. One epoch of 16,000 leaves at this rate: about 9 minutes.",
+      "title": "Four phases of the engineer's step, timed",
+      "text": "Median of the timed steps, batch 64 Four phases of the engineer's step, timed Loading 1,420 ms, 66% Forward 342 ms, 16% Backward 385 ms, 18% Optimiser 5 ms, 0.2% Loading is the largest phase: the step is input-bound. One step: 2,142 ms. One epoch of 16,000 leaves at this rate: about 9 minutes.",
       "href": "../slides/day1.html#step-ranking"
     },
     {
       "deck": "day1",
       "id": "amdahl-ceiling",
-      "n": 31,
+      "n": 32,
       "session": 3,
       "title": "Removing one phase can never beat the sum of the others",
-      "text": "The ceiling of a fix Removing one phase can never beat the sum of the others 2.9 x the most the step can gain if loading cost nothing (Lab 1.3) Speed-up limit = 1 / (1 - share of the phase you fix). Compute this before you start: it says whether the fix is worth a day. After the fix, the next phase is the bottleneck: measure again.",
+      "text": "The ceiling of a fix Removing one phase can never beat the sum of the others 2.9 x the most the step can gain if loading cost nothing Speed-up limit = 1 / (1 - share of the phase you fix): Amdahl's law. Compute this before you start: it says whether the fix is worth a day. After the fix, the next phase is the bottleneck: measure again.",
       "href": "../slides/day1.html#amdahl-ceiling"
     },
     {
       "deck": "day1",
-      "id": "flame-graphs",
-      "n": 32,
+      "id": "profiler-table",
+      "n": 33,
       "session": 3,
-      "title": "A flame graph shows the whole program, loader included",
-      "text": "Python-level profilers A flame graph shows the whole program, loader included Sampling profilers (py-spy) read the call stack many times a second; width of a tower is time. Scalene separates Python time, native time and memory per line. memray tracks every allocation (Linux and macOS only). py-spy record -o artifacts/retrain.svg \\ -- python retrain_classifier.py --steps 10",
+      "title": "The profiler table: sort by self time, read the top rows",
+      "text": "The framework's profiler The profiler table: sort by self time, read the top rows Row Self CPU ms What it is enumerate(DataLoader) 879.0 the whole data loader, as one row aten::convolution_backward 431.2 gradients of the six convolutions aten::mkldnn_convolution 180.5 the six convolutions, forward aten::max_pool2d_with_indices 41.8 max pooling, forward aten::native_batch_norm 36.1 normalisation layers, forward Self time is spent in the operator itself; total includes what it calls. The loader is one row: the profiler says loading is slow, not why.",
+      "href": "../slides/day1.html#profiler-table"
+    },
+    {
+      "deck": "day1",
+      "id": "flame-graphs",
+      "n": 34,
+      "session": 3,
+      "title": "A Python-level profiler sees the whole program, loader included",
+      "text": "Seeing inside the loader A Python-level profiler sees the whole program, loader included A sampling profiler (py-spy) reads the call stack many times a second and draws a flame graph: each tower is a call stack, its width the time. Scalene separates Python time, native time and memory per line. memray tracks every allocation (Linux and macOS only). py-spy record -o artifacts/retrain.svg \\ -- python retrain_classifier.py --steps 10",
       "href": "../slides/day1.html#flame-graphs"
     },
     {
       "deck": "day1",
       "id": "checkpoint-3",
-      "n": 33,
+      "n": 35,
       "session": 3,
       "title": "What do you fix first?",
       "text": "Checkpoint What do you fix first? A step's phases: loading 60%, backward 25%, forward 13%, optimiser 2%. The profiler's largest operator row is convolution_backward. What do you work on first? The backward convolution, the largest profiler row Loading, the largest measured phase The optimiser, by switching to SGD A faster processor for forward and backward",
@@ -309,7 +327,7 @@
     {
       "deck": "day1",
       "id": "lab-1-3",
-      "n": 34,
+      "n": 36,
       "session": 3,
       "title": "Profile the engineer's training step",
       "text": "Lab 1.3 · 25 min Profile the engineer's training step Profile one step of the slow training script on the field app's PNG export and rank data loading, forward pass, backward pass and optimiser time. Open in Colab Run the slow script and time its first steps 4 min Time each phase with timers 6 min Profile one step with the framework profiler 6 min Rank the four phases 5 min Name the largest bottleneck 4 min ✱ Stretch: Record a flame graph of the same script with py-spy",
@@ -318,16 +336,16 @@
     {
       "deck": "day1",
       "id": "s4",
-      "n": 35,
+      "n": 37,
       "session": 4,
       "title": "Fixing an input-bound pipeline",
-      "text": "Session 4 Fixing an input-bound pipeline Tell an input-bound step from a compute-bound one Add parallel loading and a cache of preprocessed data Measure the speed-up and say which change bought it 04",
+      "text": "Session 4 Fixing an input-bound pipeline Tell an input-bound step from a compute-bound one Add parallel loading and a cache of preprocessed data Measure the speed-up and say which change bought it 04 Day 1 Measure first You are here Day 2 Memory and training efficiency Day 3 Inference and compression Day 4 Export and benchmark Capstone",
       "href": "../slides/day1.html#s4"
     },
     {
       "deck": "day1",
       "id": "input-bound",
-      "n": 36,
+      "n": 38,
       "session": 4,
       "title": "A step is input-bound when the model waits for its next batch",
       "text": "Input-bound against compute-bound A step is input-bound when the model waits for its next batch Input-bound Loading is the largest phase. A faster model changes nothing. Fix the pipeline. Compute-bound Forward and backward dominate. The pipeline is good enough. Days 2 and 3 work here. Signs. A GPU at low utilisation; one core at 100% while others idle; step time that does not change with model size.",
@@ -336,43 +354,43 @@
     {
       "deck": "day1",
       "id": "formats-decode",
-      "n": 37,
+      "n": 39,
       "session": 4,
       "title": "Decoding is compute too, and the file format sets its price",
-      "text": "Measured in Lab 1.4: one leaf, 50 decodes Decoding is compute too, and the file format sets its price Format of one leaf Decode ms Size kB PNG, 224 pixels (the field app's export) 1.85 119 JPEG quality 90, 64 pixels 0.17 1.4 JPEG is lossy: the two decoded leaves differ by 2.5 of 255 per pixel on average. Whether that matters is a quality question, measured, not seen.",
+      "text": "One leaf, decoded 50 times Decoding is compute too, and the file format sets its price Format of one leaf Decode ms Size kB PNG, 224 pixels (the field app's export) 1.85 119 JPEG quality 90, 64 pixels 0.17 1.4 JPEG is lossy: the two decoded leaves differ by 2.5 of 255 per pixel on average. Whether that matters is a quality question, measured, not seen.",
       "href": "../slides/day1.html#formats-decode"
     },
     {
       "deck": "day1",
       "id": "parallel-workers",
-      "n": 38,
+      "n": 40,
       "session": 4,
       "title": "Workers prepare the next batches while the model trains on this one",
-      "text": "Parallel loading and prefetching Workers prepare the next batches while the model trains on this one DataLoader(ds, batch_size=64, shuffle=True, num_workers=4, persistent_workers=True, prefetch_factor=2) Workers hide loading behind compute; they do not make it cheaper. They take cores the training step also wants. On Windows and macOS each worker is a fresh Python process: the first batch is slow.",
+      "text": "Loading in parallel Workers prepare the next batches while the model trains on this one DataLoader(ds, batch_size=64, shuffle=True, num_workers=4, persistent_workers=True, prefetch_factor=2) Workers hide loading behind compute; they do not make it cheaper. They take cores the training step also wants. On Windows and macOS each worker is a fresh Python process: the first batch is slow.",
       "href": "../slides/day1.html#parallel-workers"
     },
     {
       "deck": "day1",
       "id": "cache-preprocessed",
-      "n": 39,
+      "n": 41,
       "session": 4,
       "title": "Decode once, store the 64-pixel bytes, read bytes every epoch",
-      "text": "Caching preprocessed data Decode once, store the 64-pixel bytes, read bytes every epoch 50 MB for 4,096 leaves as one uint8 array, built once in 88 s (Lab 1.4) The cache is right when preprocessing is the same every epoch. It is wrong when augmentation must differ each epoch at full size, or when the data changes faster than the cache. What it changed besides speed. The engineer's loader rotated by any angle; the cache rotates by multiples of 90 degrees. A speed-up that changes what the model learns is checked for quality.",
+      "text": "Caching preprocessed data Decode once, store the 64-pixel bytes, read bytes every epoch 50 MB for 4,096 leaves as one uint8 array, built once in 88 s The cache is right when preprocessing is the same every epoch. It is wrong when augmentation must differ each epoch at full size, or when the data changes faster than the cache. What it changed besides speed. The engineer's loader rotated by any angle; the cache rotates by multiples of 90 degrees. A speed-up that changes what the model learns is checked for quality.",
       "href": "../slides/day1.html#cache-preprocessed"
     },
     {
       "deck": "day1",
       "id": "pipeline-before-after",
-      "n": 40,
+      "n": 42,
       "session": 4,
       "title": "The before-and-after table is the evidence, not the code change",
-      "text": "Measured in Lab 1.4, full mode The before-and-after table is the evidence, not the code change Pipeline Step ms Loading ms Speed-up Baseline (as handed over) 1,059 343 1.0x 4 workers 1,001 1 1.1x Cache, main process 725 11 1.5x Cache, 4 workers 693 0 1.5x When loading is near zero the step is compute-bound: what is left is forward, backward and the optimiser.",
+      "text": "The evidence The before-and-after table is the evidence, not the code change Pipeline Step ms Loading ms Speed-up Baseline (as handed over) 1,059 343 1.0x 4 workers 1,001 1 1.1x Cache, main process 725 11 1.5x Cache, 4 workers 693 0 1.5x When loading is near zero the step is compute-bound: what is left is forward, backward and the optimiser.",
       "href": "../slides/day1.html#pipeline-before-after"
     },
     {
       "deck": "day1",
       "id": "checkpoint-4",
-      "n": 41,
+      "n": 43,
       "session": 4,
       "title": "Loading vanished. Why is the step only a little faster?",
       "text": "Checkpoint Loading vanished. Why is the step only a little faster? With four workers, the loading phase drops from 800 ms to almost zero, but the step goes from 2,900 ms to 2,200 ms. What explains it? The workers are not running It is timer noise; the real speed-up is larger Decoding became cheaper, but not by enough The rest of the step was always about 2,100 ms, and the workers take cores from it",
@@ -381,7 +399,7 @@
     {
       "deck": "day1",
       "id": "lab-1-4",
-      "n": 42,
+      "n": 44,
       "session": 4,
       "title": "Fix the input pipeline",
       "text": "Lab 1.4 · 25 min Fix the input pipeline Add parallel loading, a cache of decoded images and a faster image format to the engineer's loader and measure the change in step time. Open in Colab Baseline: step time and loader time 4 min Parallel workers 6 min Cache the decoded images 6 min A faster image format 5 min The before-and-after table 4 min ✱ Stretch: Find the worker count after which the step stops getting faster",
@@ -390,7 +408,7 @@
     {
       "deck": "day1",
       "id": "day-1-recap",
-      "n": 43,
+      "n": 45,
       "session": 4,
       "title": "Three things to keep from Day 1",
       "text": "Day 1 recap Three things to keep from Day 1 Know the roof Count FLOPs and bytes; the intensity says whether compute or bandwidth binds. Distributions, not numbers Warm up, repeat, report the median and the 95th percentile and the machine. Largest phase first Time the phases, profile the largest, fix it, measure again.",
@@ -399,10 +417,10 @@
     {
       "deck": "day1",
       "id": "tomorrow-memory",
-      "n": 44,
+      "n": 46,
       "session": 4,
       "title": "Memory and training efficiency",
-      "text": "Tomorrow · Day 2 Memory and training efficiency Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then test mixed precision, gradient accumulation, activation checkpointing and compilation on the leaf classifier. Bring your Lab 1.1 peak and bandwidth figures.",
+      "text": "Tomorrow · Day 2 Memory and training efficiency Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then try four ways to train the leaf classifier in less memory or less time, and measure each. Bring your Lab 1.1 peak and bandwidth figures.",
       "href": "../slides/day1.html#tomorrow-memory"
     },
     {
@@ -438,7 +456,7 @@
       "n": 4,
       "session": 1,
       "title": "Where memory goes",
-      "text": "Session 1 Where memory goes Compute the bytes of weights, gradients and optimiser state Estimate activation memory from layer shapes and batch size Explain the gap between an estimate and a measured peak 01",
+      "text": "Session 1 Where memory goes Compute the bytes of weights, gradients and optimiser state Estimate activation memory from layer shapes and batch size Explain the gap between an estimate and a measured peak 01 Day 1 Measure first Day 2 Memory and training efficiency You are here Day 3 Inference and compression Day 4 Export and benchmark Capstone",
       "href": "../slides/day2.html#s1"
     },
     {
@@ -446,8 +464,8 @@
       "id": "four-parts-of-memory",
       "n": 5,
       "session": 1,
-      "title": "Training memory has four parts, and only one grows with the batch",
-      "text": "What a training step holds Training memory has four parts, and only one grows with the batch Weights 4 bytes per parameter in float32. Gradients One per weight: another 4 bytes. Optimiser state AdamW keeps two numbers per weight: 8 bytes. Activations What the forward pass keeps for the backward pass: grows with batch and image size. Rule of thumb. 16 bytes per parameter before any activation, for float32 and AdamW.",
+      "title": "What does one training step keep in memory?",
+      "text": "What a training step holds What does one training step keep in memory? Weights 4 bytes per parameter in float32. Gradients One per weight: another 4 bytes. Optimiser state The optimiser state is what the optimiser keeps between steps. AdamW keeps two numbers per weight: 8 bytes. Activations The layer outputs the forward pass keeps for the backward pass are the activations. They grow with batch and image size. Rule of thumb. Only the activations grow with the batch. Before them: 16 bytes per parameter, for float32 and AdamW.",
       "href": "../slides/day2.html#four-parts-of-memory"
     },
     {
@@ -464,8 +482,8 @@
       "id": "memory-measured",
       "n": 7,
       "session": 1,
-      "title": "Activations dominate, and grow in proportion to the batch",
-      "text": "Measured in Lab 2.1: one AdamW step of the leaf classifier Activations dominate, and grow in proportion to the batch Batch Estimate MB Saved activations MB Measured peak MB 16 60 67 94 64 227 270 325 256 894 1,078 1,165 Saved activations are counted exactly by autograd hooks; the peak is the process's resident memory, sampled during the step.",
+      "title": "Estimate, saved activations and measured peak at three batch sizes",
+      "text": "One AdamW step of the leaf classifier, by batch Estimate, saved activations and measured peak at three batch sizes Batch Estimate MB Saved activations MB Measured peak MB 16 60 67 94 64 227 270 325 256 894 1,078 1,165 Activations dominate the peak and grow in proportion to the batch. Saved activations are counted exactly by autograd hooks; the peak is the process's resident memory, sampled during the step.",
       "href": "../slides/day2.html#memory-measured"
     },
     {
@@ -474,7 +492,7 @@
       "n": 8,
       "session": 1,
       "title": "Each gap between estimate and measurement has a name",
-      "text": "Explain every difference Each gap between estimate and measurement has a name Estimate < saved Pooling indices (8-byte integers) and the input batch were not counted. Saved < peak Gradients of activations and convolution work buffers are alive during the backward pass. Small batches Fixed costs dominate: weights, optimiser state, the allocator's own reserve. LO3 evidence. The estimate table next to the measured peaks, with each difference explained in a line.",
+      "text": "Explain every difference Each gap between estimate and measurement has a name Estimate < saved Pooling indices (8-byte integers) and the input batch were not counted. Saved < peak Gradients of activations and convolution work buffers are alive during the backward pass. Small batches Fixed costs dominate: weights, optimiser state, memory the framework holds in reserve. LO3 evidence. The estimate table next to the measured peaks, with each difference explained in a line.",
       "href": "../slides/day2.html#memory-gaps"
     },
     {
@@ -482,8 +500,8 @@
       "id": "memory-scaling",
       "n": 9,
       "session": 1,
-      "title": "For a language model, the fixed part is the problem before any batch",
-      "text": "The same arithmetic, scaled up For a language model, the fixed part is the problem before any batch Model Weights, float32 + gradients + AdamW Leaf classifier, 0.29 M parameters 1.2 MB 4.6 MB A 1 B parameter model 4 GB 16 GB A 7 B parameter model 28 GB 112 GB That is why language models are trained in reduced precision with sharded optimiser state, and served with quantised weights (Day 3).",
+      "title": "What does the rule of thumb say about a language model?",
+      "text": "The same arithmetic, scaled up What does the rule of thumb say about a language model? Model Weights, float32 + gradients + AdamW Leaf classifier, 0.29 M parameters 1.2 MB 4.6 MB A 1 B parameter model 4 GB 16 GB A 7 B parameter model 28 GB 112 GB For a language model the fixed part is the problem before any batch. That is why such models are trained in reduced precision with the optimiser state split across devices, and served with weights stored in fewer bits (Day 3).",
       "href": "../slides/day2.html#memory-scaling"
     },
     {
@@ -510,7 +528,7 @@
       "n": 12,
       "session": 2,
       "title": "Mixed precision",
-      "text": "Session 2 Mixed precision Choose between float32, float16 and bfloat16 for a step Train with autocast and compare time and accuracy Read whether a processor has native support before expecting a speed-up 02",
+      "text": "Session 2 Mixed precision Choose between float32, float16 and bfloat16 for a step Train with autocast and compare time and accuracy Read whether a processor has native support before expecting a speed-up 02 Day 1 Measure first Day 2 Memory and training efficiency You are here Day 3 Inference and compression Day 4 Export and benchmark Capstone",
       "href": "../slides/day2.html#s2"
     },
     {
@@ -519,7 +537,7 @@
       "n": 13,
       "session": 2,
       "title": "Sixteen bits buy half the bytes and give up range or precision",
-      "text": "Number formats (recap of AE-202) Sixteen bits buy half the bytes and give up range or precision Format Bits Exponent / fraction Gives up float32 32 8 / 23 nothing: the reference float16 16 5 / 10 range: small gradients underflow to zero bfloat16 16 8 / 7 precision: the range of float32, fewer digits int8 8 integer with a scale both, recovered by calibration (Day 3)",
+      "text": "Number formats Sixteen bits buy half the bytes and give up range or precision Format Bits Exponent / fraction Gives up float32 32 8 / 23 nothing: the reference float16 16 5 / 10 range: very small numbers round to zero bfloat16 16 8 / 7 precision: the range of float32, fewer digits int8 8 integer with a scale range and precision: each tensor needs its own scale (Day 3)",
       "href": "../slides/day2.html#number-formats"
     },
     {
@@ -528,7 +546,7 @@
       "n": 14,
       "session": 2,
       "title": "Autocast runs the heavy operations in 16 bits and keeps the rest in 32",
-      "text": "Mixed precision Autocast runs the heavy operations in 16 bits and keeps the rest in 32 with torch.autocast(\"cpu\", dtype=torch.bfloat16): out = model(x) # convolutions in bfloat16 loss = F.cross_entropy(out.float(), y) loss.backward() # gradients flow back opt.step() # float32 master weights Mixed : weights and optimiser stay in float32; small updates would vanish in 16 bits. On a CPU, autocast defaults to bfloat16; on a GPU to float16. float16 needs a gradient scaler to keep small gradients from underflowing.",
+      "text": "16 bits where it pays Autocast runs the heavy operations in 16 bits and keeps the rest in 32 with torch.autocast(\"cpu\", dtype=torch.bfloat16): out = model(x) # convolutions in bfloat16 loss = F.cross_entropy(out.float(), y) loss.backward() # gradients flow back opt.step() # float32 master weights Training this way is mixed precision: weights and optimiser state stay in float32, because small updates would vanish in 16 bits. On a CPU, autocast defaults to bfloat16; on a GPU to float16. float16 also needs a gradient scaler, for a reason the next slide measures.",
       "href": "../slides/day2.html#autocast"
     },
     {
@@ -536,8 +554,8 @@
       "id": "fp16-underflow-signs",
       "n": 15,
       "session": 2,
-      "title": "float16 lost 3.5% of the questions model's gradients without a single error",
-      "text": "Measured: the questions model, one backward pass on 32 questions it already answers well float16 lost 3.5% of the questions model's gradients without a single error Layer group Entries Zero in float16 only Embeddings 27,008 10.94% Feed-forward 790,272 4.04% Attention 396,288 2.05% Norms 3,328 0.21% All 1,216,896 3.53% Loss 0.000357 in both runs, no infinity or NaN: not overflow. The same batch in float32 gives every one of these entries a nonzero gradient: not the learning rate. Gradients that are zero only in float16 fell below its smallest number, about 6e-8: underflow.",
+      "title": "The same backward pass in float32 and in float16, entry by entry",
+      "text": "Gradients in 16 bits The same backward pass in float32 and in float16, entry by entry The questions model, one backward pass on 32 questions it already answers well. Layer group Entries Zero in float16 only Embeddings 27,008 10.94% Feed-forward 790,272 4.04% Attention 396,288 2.05% Norms 3,328 0.21% All 1,216,896 3.53% Loss 0.000357 in both runs, no infinity or NaN: not overflow. The same batch in float32 gives every one of these entries a nonzero gradient: not the learning rate. Gradients that are zero only in float16 fell below its smallest number, about 6e-8: underflow. float16 lost 3.5% of the questions model's gradients, and nothing raised an error.",
       "href": "../slides/day2.html#fp16-underflow-signs"
     },
     {
@@ -545,32 +563,41 @@
       "id": "loss-scaling",
       "n": 16,
       "session": 2,
-      "title": "A scale of 65,536 brings the lost gradients back; too large a scale overflows",
-      "text": "The fix: scale the loss, unscale the gradients A scale of 65,536 brings the lost gradients back; too large a scale overflows Loss scale Lost Inf or NaN Error vs float32 1 3.53% 0 15.44% 256 0.01% 0 0.31% 65,536 0.00% 0 0.29% 16.8 million 0.00% 0 0.29% 4.3 billion 0.00% 1.2 million unusable scaler = torch.amp.GradScaler(\"cuda\") with torch.autocast(\"cuda\", dtype=torch.float16): loss = loss_fn(model(x), y) scaler.scale(loss).backward() # loss x scale scaler.unscale_(opt) # before clipping clip_grad_norm_(model.parameters(), 1.0) scaler.step(opt) # skipped on inf or NaN scaler.update() # adjust the scale PyTorch's scaler starts at 65,536, halves the scale and skips the step when it finds inf or NaN, and doubles it after 2,000 clean steps.",
+      "title": "Multiply the loss before the backward pass, divide the gradients after",
+      "text": "The fix Multiply the loss before the backward pass, divide the gradients after Loss scaling lifts small gradients into float16's range; dividing afterwards restores their size. Loss scale Lost Inf or NaN Error vs float32 1 3.53% 0 15.44% 256 0.01% 0 0.31% 65,536 0.00% 0 0.29% 16.8 million 0.00% 0 0.29% 4.3 billion 0.00% 1.2 million unusable A scale of 65,536 brings the lost gradients back; too large a scale overflows.",
       "href": "../slides/day2.html#loss-scaling"
     },
     {
       "deck": "day2",
-      "id": "hardware-support",
+      "id": "grad-scaler",
       "n": 17,
       "session": 2,
-      "title": "Reduced precision is faster only where the hardware computes in it",
-      "text": "Ask the hardware first Reduced precision is faster only where the hardware computes in it torch.backends.cpu.get_cpu_capability() names the vector extensions in use. The course laptop reports AVX2: no native bfloat16 arithmetic, so every bfloat16 number is converted to float32 and back. Predict before you run Write down faster, same or slower. Then measure.",
+      "title": "A gradient scaler picks the scale and skips a step that overflowed",
+      "text": "In code A gradient scaler picks the scale and skips a step that overflowed scaler = torch.amp.GradScaler(\"cuda\") with torch.autocast(\"cuda\", dtype=torch.float16): loss = loss_fn(model(x), y) scaler.scale(loss).backward() # loss x scale scaler.unscale_(opt) # before clipping clip_grad_norm_(model.parameters(), 1.0) scaler.step(opt) # skipped on inf or NaN scaler.update() # adjust the scale PyTorch's scaler starts at a scale of 65,536. It finds inf or NaN: it halves the scale and skips the step. After 2,000 clean steps it doubles the scale. bfloat16 keeps float32's range, so it needs no scaler.",
+      "href": "../slides/day2.html#grad-scaler"
+    },
+    {
+      "deck": "day2",
+      "id": "hardware-support",
+      "n": 18,
+      "session": 2,
+      "title": "Is reduced precision faster on this laptop?",
+      "text": "Ask the hardware first Is reduced precision faster on this laptop? A blog post told the engineer that \"mixed precision makes training twice as fast\". torch.backends.cpu.get_cpu_capability() names the vector extensions in use. The course laptop reports AVX2: no native bfloat16 arithmetic. Predict before you run Write down faster, same or slower, and by how much. Then measure.",
       "href": "../slides/day2.html#hardware-support"
     },
     {
       "deck": "day2",
       "id": "precision-result",
-      "n": 18,
+      "n": 19,
       "session": 2,
-      "title": "On a processor without native bfloat16, autocast made each step 24 times slower, at the same accuracy",
-      "text": "Measured in Lab 2.2: 12 steps of 64 leaves from the warm-start checkpoint On a processor without native bfloat16, autocast made each step 24 times slower, at the same accuracy Setting ms per step Leaves per s Peak MB Val accuracy float32 929 69 324 0.777 bfloat16 autocast 22,252 3 280 0.776 The blog post's \"twice as fast\" may hold on its hardware. On this one, the measurement decides.",
+      "title": "float32 and bfloat16 autocast on the course laptop",
+      "text": "12 steps of 64 leaves, from the same starting weights float32 and bfloat16 autocast on the course laptop Setting ms per step Leaves per s Peak MB Val accuracy float32 929 69 324 0.777 bfloat16 autocast 22,252 3 280 0.776 Without native bfloat16, autocast made each step 24 times slower, at the same accuracy: reduced precision is faster only where the hardware computes in it. The blog post's \"twice as fast\" may hold on its hardware; on this one, the measurement decides.",
       "href": "../slides/day2.html#precision-result"
     },
     {
       "deck": "day2",
       "id": "claims-and-hardware",
-      "n": 19,
+      "n": 20,
       "session": 2,
       "title": "A speed-up without its hardware, settings and quality is not a result",
       "text": "Reading a speed-up claim A speed-up without its hardware, settings and quality is not a result Hardware which processor, which extensions → Settings batch, threads, what was measured → Both sides the same steps, the same data → Quality accuracy after, on the same set",
@@ -579,7 +606,7 @@
     {
       "deck": "day2",
       "id": "checkpoint-2",
-      "n": 20,
+      "n": 21,
       "session": 2,
       "title": "Why did bfloat16 not help here?",
       "text": "Checkpoint Why did bfloat16 not help here? On a laptop whose processor reports AVX2 only, bfloat16 autocast made the leaf classifier's training step slower with the same accuracy. What is the best explanation? The model is too small to benefit from any optimisation bfloat16 lost precision, so the step had to do more work The processor has no native bfloat16 arithmetic, so each operation pays for conversions The optimiser now runs in bfloat16 and needs more steps",
@@ -588,7 +615,7 @@
     {
       "deck": "day2",
       "id": "lab-2-2",
-      "n": 21,
+      "n": 22,
       "session": 2,
       "title": "Reduced precision",
       "text": "Lab 2.2 · 25 min Reduced precision Train the leaf classifier from a warm-start checkpoint with and without bfloat16 autocast and compare time per step and validation accuracy. Open in Colab What this processor supports 3 min Train in 32-bit for a fixed number of steps 6 min Train the same steps with bfloat16 autocast 6 min Validation accuracy of both 5 min The results row for each setting 5 min ✱ Stretch: On a Colab GPU, float16 autocast with a gradient scaler",
@@ -597,61 +624,61 @@
     {
       "deck": "day2",
       "id": "s3",
-      "n": 22,
+      "n": 23,
       "session": 3,
       "title": "Accumulation and checkpointing",
-      "text": "Session 3 Accumulation and checkpointing Reach an effective batch with gradient accumulation Trade recomputation for memory with activation checkpointing Verify that a memory saving did not change the gradient 03",
+      "text": "Session 3 Accumulation and checkpointing Reach an effective batch with gradient accumulation Trade recomputation for memory with activation checkpointing Verify that a memory saving did not change the gradient 03 Day 1 Measure first Day 2 Memory and training efficiency You are here Day 3 Inference and compression Day 4 Export and benchmark Capstone",
       "href": "../slides/day2.html#s3"
     },
     {
       "deck": "day2",
       "id": "effective-batch",
-      "n": 23,
+      "n": 24,
       "session": 3,
-      "title": "The engineer's recipe needs an effective batch of 256; the budget allows 400 MB",
-      "text": "The problem The engineer's recipe needs an effective batch of 256; the budget allows 400 MB 1,174 MB measured peak of one batch of 256 (Lab 2.3) The field support lead's rule: monthly retraining on a farm-office laptop may use at most 400 MB above the process at rest. The learning rate and schedule were tuned for 256: a smaller batch changes training. Two ways to keep 256: accumulate, or recompute.",
+      "title": "The engineer's recipe needs a batch of 256; the budget allows 400 MB",
+      "text": "The problem The engineer's recipe needs a batch of 256; the budget allows 400 MB 1,174 MB measured peak of one batch of 256 The field support lead's rule: monthly retraining on a farm-office laptop may use at most 400 MB above the process at rest. The learning rate and schedule were tuned for 256: a smaller batch changes training. Two ways to keep 256: accumulate, or recompute.",
       "href": "../slides/day2.html#effective-batch"
     },
     {
       "deck": "day2",
       "id": "gradient-accumulation",
-      "n": 24,
+      "n": 25,
       "session": 3,
       "title": "Four micro-batches of 64, one optimiser step",
-      "text": "Gradient accumulation Four micro-batches of 64, one optimiser step for xm, ym in zip(x.chunk(4), y.chunk(4)): loss = F.cross_entropy(model(xm), ym) / 4 loss.backward() # gradients add up in .grad opt.step() opt.zero_grad() Divide each loss by the number of micro-batches: the sum is the mean over 256. Activations of one micro-batch at a time: about a quarter of the memory. Costs time: four smaller calls do less work in parallel.",
+      "text": "Splitting the batch Four micro-batches of 64, one optimiser step for xm, ym in zip(x.chunk(4), y.chunk(4)): loss = F.cross_entropy(model(xm), ym) / 4 loss.backward() # gradients add up in .grad opt.step() opt.zero_grad() Adding up the gradients of several micro-batches before one update is gradient accumulation; the update sees an effective batch of 4 x 64 = 256. Divide each loss by the number of micro-batches: the sum is the mean over 256. Activations of one micro-batch at a time: about a quarter of the memory. Costs time: four smaller calls do less work in parallel.",
       "href": "../slides/day2.html#gradient-accumulation"
     },
     {
       "deck": "day2",
       "id": "same-gradient",
-      "n": 25,
+      "n": 26,
       "session": 3,
-      "title": "Accumulation equals a large batch only for layers that treat each example alone",
-      "text": "Checked in Lab 2.3 Accumulation equals a large batch only for layers that treat each example alone Batch norm mode Largest relative gradient difference Evaluation (stored statistics) 3.8e-05 Training (statistics per batch) 1.2 With batch norm, each micro-batch is normalised by its own statistics. It usually trains fine; it is not the same computation.",
+      "title": "Is the accumulated gradient the gradient of one batch of 256?",
+      "text": "Is it the same computation? Is the accumulated gradient the gradient of one batch of 256? Batch norm normalises each channel with the mean and variance of the current batch in training, or with stored averages at inference, then applies a learned scale and shift. Batch norm mode Largest relative gradient difference Evaluation (stored averages) 3.8e-05 Training (statistics of each batch) 1.2 Accumulation equals a large batch only for layers that treat each example alone. With batch norm, each micro-batch is normalised by its own statistics: it usually trains fine, but it is not the same computation.",
       "href": "../slides/day2.html#same-gradient"
     },
     {
       "deck": "day2",
       "id": "activation-checkpointing",
-      "n": 26,
+      "n": 27,
       "session": 3,
-      "title": "Keep a few activations, recompute the rest during the backward pass",
-      "text": "Activation checkpointing Keep a few activations, recompute the rest during the backward pass from torch.utils.checkpoint import checkpoint_sequential feats = checkpoint_sequential(model.features, 4, x, use_reentrant=False) logits = model.head(feats.mean(dim=(2, 3))) Only the boundaries of 4 segments are kept; each segment's inside is recomputed when its gradient is needed. Trades about one extra forward pass for memory. The idea is from Chen et al., 2016: memory that grows more slowly than depth.",
+      "title": "Activation checkpointing: keep a few activations, recompute the rest in the backward pass",
+      "text": "Recompute instead of keeping Activation checkpointing: keep a few activations, recompute the rest in the backward pass from torch.utils.checkpoint import checkpoint_sequential feats = checkpoint_sequential(model.features, 4, x, use_reentrant=False) logits = model.head(feats.mean(dim=(2, 3))) Only the boundaries of 4 segments are kept; each segment's inside is recomputed when its gradient is needed. Trades about one extra forward pass for memory. The idea is from Chen et al., 2016: memory that grows more slowly than depth.",
       "href": "../slides/day2.html#activation-checkpointing"
     },
     {
       "deck": "day2",
       "id": "fit-table",
-      "n": 27,
+      "n": 28,
       "session": 3,
-      "title": "Accumulation fits; checkpointing cuts memory, not enough here",
-      "text": "Measured in Lab 2.3, budget 400 MB Accumulation fits; checkpointing cuts memory, not enough here Method Peak MB Fits s per step Time One batch of 256 1,174 no 3.63 1.00x Accumulation, 4 x 64 319 yes 3.67 1.01x Checkpointing, 4 segments, 256 807 no 4.62 1.27x",
+      "title": "Three ways to train with a batch of 256, measured",
+      "text": "Against the 400 MB budget Three ways to train with a batch of 256, measured Method Peak MB Fits s per step Time One batch of 256 1,174 no 3.63 1.00x Accumulation, 4 x 64 319 yes 3.67 1.01x Checkpointing, 4 segments, 256 807 no 4.62 1.27x Accumulation fits at almost no cost in time; checkpointing cuts memory, but not enough here.",
       "href": "../slides/day2.html#fit-table"
     },
     {
       "deck": "day2",
       "id": "checkpoint-3",
-      "n": 28,
+      "n": 29,
       "session": 3,
       "title": "What does activation checkpointing reduce?",
       "text": "Checkpoint What does activation checkpointing reduce? A language model of 2 B parameters does not fit for training on a 24 GB GPU even at batch 1. Will activation checkpointing make it fit? Unlikely: weights, gradients and AdamW state already need about 32 GB, which checkpointing does not touch Yes: checkpointing reduces all training memory Not alone, but gradient accumulation will Yes, if the checkpoints are written to disk",
@@ -660,7 +687,7 @@
     {
       "deck": "day2",
       "id": "lab-2-3",
-      "n": 29,
+      "n": 30,
       "session": 3,
       "title": "A large batch in fixed memory",
       "text": "Lab 2.3 · 25 min A large batch in fixed memory Fit an effective batch of 256 into the advisory company's training memory budget with gradient accumulation and activation checkpointing, and measure what each costs in time. Open in Colab Batch 256 against the budget 4 min Accumulation: four micro-batches of 64 6 min Check: the same gradient as one large batch 5 min Activation checkpointing 6 min Memory and time per method 4 min ✱ Stretch: Checkpoint two segments against four and find the cheapest that fits",
@@ -669,61 +696,61 @@
     {
       "deck": "day2",
       "id": "s4",
-      "n": 30,
+      "n": 31,
       "session": 4,
       "title": "Compilation and fusion",
-      "text": "Session 4 Compilation and fusion Fold a batch norm into the convolution before it Measure a compiler's first-call cost against its steady-state gain Complete a results table of time, memory and accuracy per setting 04",
+      "text": "Session 4 Compilation and fusion Fold a batch norm into the convolution before it Measure a compiler's first-call cost against its steady-state gain Complete a results table of time, memory and accuracy per setting 04 Day 1 Measure first Day 2 Memory and training efficiency You are here Day 3 Inference and compression Day 4 Export and benchmark Capstone",
       "href": "../slides/day2.html#s4"
     },
     {
       "deck": "day2",
       "id": "why-fusion",
-      "n": 31,
+      "n": 32,
       "session": 4,
       "title": "Separate operations read and write the whole activation each time",
-      "text": "Operator fusion Separate operations read and write the whole activation each time Convolution writes z → Batch norm reads z, writes y → ReLU reads y, writes y Fused. One kernel computes the convolution, the affine map and the ReLU while the data is still in cache: one write instead of three.",
+      "text": "Fewer trips to memory Separate operations read and write the whole activation each time Convolution writes z → Batch norm reads z, writes y → ReLU reads y, writes y Each step runs as its own kernel: one compiled routine that reads its inputs from memory and writes its output back. Fused. Operator fusion merges them into one kernel that computes the convolution, the scale and shift and the ReLU while the data is still in cache: one write instead of three.",
       "href": "../slides/day2.html#why-fusion"
     },
     {
       "deck": "day2",
       "id": "fold-batch-norm",
-      "n": 32,
+      "n": 33,
       "session": 4,
       "title": "At inference, batch norm folds into the convolution's weights",
-      "text": "One fusion by hand At inference, batch norm folds into the convolution's weights s = bn.weight / torch.sqrt(bn.running_var + bn.eps) W_new = conv.weight * s.reshape(-1, 1, 1, 1) b_new = bn.bias - bn.running_mean * s At inference batch norm is a fixed affine map per channel; a convolution is linear: the two combine. Not during training: the statistics change every batch. Outputs agree to rounding: largest logit difference 5.7e-06 in Lab 2.4.",
+      "text": "One fusion by hand At inference, batch norm folds into the convolution's weights s = bn.weight / torch.sqrt(bn.running_var + bn.eps) W_new = conv.weight * s.reshape(-1, 1, 1, 1) b_new = bn.bias - bn.running_mean * s At inference batch norm is a fixed scale and shift per channel; a convolution is linear: the two combine. Not during training: the statistics change every batch. Outputs agree to rounding: largest logit difference 5.7e-06.",
       "href": "../slides/day2.html#fold-batch-norm"
     },
     {
       "deck": "day2",
       "id": "compilers",
-      "n": 33,
+      "n": 34,
       "session": 4,
-      "title": "A compiler captures the graph, fuses operations and generates code once",
-      "text": "Compilation A compiler captures the graph, fuses operations and generates code once torch.compile(model): capture on the first call, then reuse the generated code. Its default backend generates C++ for processors: it needs a C++ compiler. Colab, Linux and macOS usually have one; the course's Windows laptop did not. Two numbers, always The first-call cost (capture and code generation) and the steady-state speed per call.",
+      "title": "A compiler records the model once, fuses its operations and generates code",
+      "text": "Fusion done by a tool A compiler records the model once, fuses its operations and generates code Without one, PyTorch runs each operation as the Python line reaches it: eager mode. torch.compile(model) records the operations on the first call as a computation graph, then reuses the code generated from it. Its default backend generates C++ for processors, so it needs a C++ compiler: Colab, Linux and macOS usually have one; the course's Windows laptop did not. Two numbers, always The first-call cost (capture and code generation) and the steady-state speed per call.",
       "href": "../slides/day2.html#compilers"
     },
     {
       "deck": "day2",
       "id": "compile-result",
-      "n": 34,
+      "n": 35,
       "session": 4,
-      "title": "Folding batch norm bought 6%; compiling bought nothing here, after a 13-second first call",
-      "text": "Measured in Lab 2.4: inference, batch 32 Folding batch norm bought 6%; compiling bought nothing here, after a 13-second first call Setting ms per batch Leaves per s Accuracy Eager 130.3 246 99.1% Batch norm folded 122.3 262 99.1% Folded and compiled (aot_eager) 135.0 237 99.1% First call with compilation: 13.0 s (backend aot_eager).",
+      "title": "Eager, folded and compiled on the course laptop",
+      "text": "Inference, batch 32, the same leaves Eager, folded and compiled on the course laptop Setting ms per batch Leaves per s Accuracy Eager 130.3 246 99.1% Batch norm folded 122.3 262 99.1% Folded and compiled (aot_eager) 135.0 237 99.1% Folding batch norm bought 6%; compiling bought nothing here, after a first call of 13.0 s (backend aot_eager).",
       "href": "../slides/day2.html#compile-result"
     },
     {
       "deck": "day2",
       "id": "lo4-results",
-      "n": 35,
+      "n": 36,
       "session": 4,
-      "title": "One table: time, throughput, peak memory and accuracy per setting",
-      "text": "The day's evidence One table: time, throughput, peak memory and accuracy per setting Training rows: float32, bfloat16 autocast, accumulation, checkpointing. Inference rows: eager, batch norm folded, compiled. Each row names its machine, batch and threads. LO4 evidence A results table with time per step, throughput, peak memory and accuracy for each setting.",
+      "title": "One table: time, leaves per second, peak memory and accuracy per setting",
+      "text": "The day's evidence One table: time, leaves per second, peak memory and accuracy per setting Training rows: float32, bfloat16 autocast, accumulation, checkpointing. Inference rows: eager, batch norm folded, compiled. Each row names its machine, batch and threads. LO4 evidence A results table with time per step, leaves per second, peak memory and accuracy for each setting.",
       "href": "../slides/day2.html#lo4-results"
     },
     {
       "deck": "day2",
       "id": "checkpoint-4",
-      "n": 36,
+      "n": 37,
       "session": 4,
       "title": "Is compilation worth it here?",
       "text": "Checkpoint Is compilation worth it here? Compiling the leaf classifier costs 20 s on the first call and saves 2 ms per batch. The field app starts, classifies about 50 leaves, and closes. Should it compile at start-up? Yes: 2 ms per batch is a 20% gain No: 50 leaves save well under a second, and the agent waits 20 s at every start No: compilation lowers accuracy Yes: the gain grows the longer the laptop runs",
@@ -732,7 +759,7 @@
     {
       "deck": "day2",
       "id": "lab-2-4",
-      "n": 37,
+      "n": 38,
       "session": 4,
       "title": "Compile and fuse",
       "text": "Lab 2.4 · 25 min Compile and fuse Fold batch norm into the leaf classifier's convolutions by hand, compile the model where a compiler is available, and measure the first-call cost and the steady-state speed-up. Open in Colab Eager baseline 4 min Fold batch norm into the convolution 7 min Check that the outputs match 4 min Compile: first call and steady state 6 min Complete the results table 4 min ✱ Stretch: In Colab, compare the default compile mode with max-autotune",
@@ -741,7 +768,7 @@
     {
       "deck": "day2",
       "id": "day-2-recap",
-      "n": 38,
+      "n": 39,
       "session": 4,
       "title": "Three things to keep from Day 2",
       "text": "Day 2 recap Three things to keep from Day 2 Estimate, then measure 16 bytes per parameter plus activations that scale with the batch; name every gap. Hardware decides Reduced precision and compilers help where the machine supports them. Measure on yours. Memory for time Accumulation and checkpointing fit a batch into a budget and pay in time.",
@@ -750,10 +777,10 @@
     {
       "deck": "day2",
       "id": "tomorrow-inference",
-      "n": 39,
+      "n": 40,
       "session": 4,
       "title": "Inference and compression",
-      "text": "Tomorrow · Day 3 Inference and compression Tomorrow you serve the leaf classifier at batch sizes from 1 to 64, run the questions model on the laptop and size its key-value cache, decide which farmer questions may leave the device, then quantise and prune both models and measure what each change costs in quality.",
+      "text": "Tomorrow · Day 3 Inference and compression Tomorrow you serve the leaf classifier at batch sizes from 1 to 64 and run the questions model on the laptop, measuring the memory its answers take. You decide which farmer questions may leave the device, then make both models smaller and measure what each change costs in quality.",
       "href": "../slides/day2.html#tomorrow-inference"
     },
     {
@@ -789,7 +816,7 @@
       "n": 4,
       "session": 1,
       "title": "Latency, throughput and dynamic batching",
-      "text": "Session 1 Latency, throughput and dynamic batching Measure latency and throughput across batch sizes Explain why batching raises throughput and latency together Choose a dynamic batcher's maximum batch and maximum wait for a latency budget 01",
+      "text": "Session 1 Latency, throughput and dynamic batching Measure latency and throughput across batch sizes Explain why batching raises throughput and latency together Choose a dynamic batcher's maximum batch and maximum wait for a latency budget 01 Day 1 Measure first Day 2 Memory and training efficiency Day 3 Inference and compression You are here Day 4 Export and benchmark Capstone",
       "href": "../slides/day3.html#s1"
     },
     {
@@ -806,8 +833,8 @@
       "id": "batch-sweep",
       "n": 6,
       "session": 1,
-      "title": "Batching raises throughput until the cores are busy, and raises latency all the way",
-      "text": "Measured in Lab 3.1: the leaf classifier in PyTorch, four threads Batching raises throughput until the cores are busy, and raises latency all the way Batch Median ms per batch ms per leaf Leaves per s 1 7.9 7.9 126 2 12.5 6.3 159 4 19.7 4.9 203 8 37.8 4.7 212 16 81.0 5.1 198 32 212.2 6.6 151 64 318.2 5.0 201",
+      "title": "The leaf classifier at batch sizes from 1 to 64",
+      "text": "The leaf classifier in PyTorch, four threads The leaf classifier at batch sizes from 1 to 64 Batch Median ms per batch ms per leaf Leaves per s 1 7.9 7.9 126 2 12.5 6.3 159 4 19.7 4.9 203 8 37.8 4.7 212 16 81.0 5.1 198 32 212.2 6.6 151 64 318.2 5.0 201 Throughput rises until the cores are busy, near batch 8; the time of each batch rises all the way.",
       "href": "../slides/day3.html#batch-sweep"
     },
     {
@@ -825,7 +852,7 @@
       "n": 8,
       "session": 1,
       "title": "A dynamic batcher starts a batch when it is full or when the oldest request has waited long enough",
-      "text": "Batching the requests already in flight A dynamic batcher starts a batch when it is full or when the oldest request has waited long enough Queue requests arrive one by one, at random → Rule start at max batch requests, or after max wait ms → Worker one pass over the batch, when it is free Max wait caps the extra latency a request can pay for company. Max batch caps the memory and the time of one pass. On a graphics processor, batch 1 leaves most of the device idle: batching buys even more there.",
+      "text": "Batching the requests already in flight A dynamic batcher starts a batch when it is full or when the oldest request has waited long enough Queue requests arrive one by one, at random → Rule start at max batch requests, or after max wait ms → Worker one pass over the batch, when it is free Max wait caps the extra latency a request can pay for company. Max batch caps the memory and the time of one pass. On a GPU, batch 1 leaves most of the device idle: batching buys more there.",
       "href": "../slides/day3.html#dynamic-batcher"
     },
     {
@@ -833,8 +860,8 @@
       "id": "dynamic-batcher-sim",
       "n": 9,
       "session": 1,
-      "title": "At the regional peak the batcher keeps up; in a quiet office its wait is pure cost",
-      "text": "Simulated in Lab 3.1 with the batch times of the course's run At the regional peak the batcher keeps up; in a quiet office its wait is pure cost Traffic Setting Median ms p95 ms Mean batch 150 leaves per second one leaf at a time 4,149 7,902 1.0 150 leaves per second max batch 8, max wait 2 ms 21.9 48.9 2.3 150 leaves per second max batch 8, max wait 10 ms 26.8 53.0 3.1 2 leaves per second one leaf at a time 7.9 7.9 1.0 2 leaves per second max batch 8, max wait 10 ms 17.9 17.9 1.0",
+      "title": "Two traffic levels, with and without the batcher",
+      "text": "Simulated with the course's measured batch times Two traffic levels, with and without the batcher Traffic Setting Median ms p95 ms Mean batch 150 leaves per second one leaf at a time 4,149 7,902 1.0 150 leaves per second max batch 8, max wait 2 ms 21.9 48.9 2.3 150 leaves per second max batch 8, max wait 10 ms 26.8 53.0 3.1 2 leaves per second one leaf at a time 7.9 7.9 1.0 2 leaves per second max batch 8, max wait 10 ms 17.9 17.9 1.0 At the regional peak the batcher keeps up; in a quiet office its wait is pure cost.",
       "href": "../slides/day3.html#dynamic-batcher-sim"
     },
     {
@@ -861,7 +888,7 @@
       "n": 12,
       "session": 2,
       "title": "A small language model on the device",
-      "text": "Session 2 A small language model on the device Measure time to first token, decode speed and the answer time under an output cap Size a key-value cache from the model's shape Decide which questions are answered on the device: data classification, no network, latency 02",
+      "text": "Session 2 A small language model on the device Measure time to first token, decode speed and the answer time under an output cap Size a key-value cache from the model's shape Decide which questions are answered on the device: data classification, no network, latency 02 Day 1 Measure first Day 2 Memory and training efficiency Day 3 Inference and compression You are here Day 4 Export and benchmark Capstone",
       "href": "../slides/day3.html#s2"
     },
     {
@@ -869,8 +896,8 @@
       "id": "meet-questions-model",
       "n": 13,
       "session": 2,
-      "title": "The questions model: a small open-weight model the course trained, shipped in the repository",
-      "text": "The language model on the laptop The questions model: a small open-weight model the course trained, shipped in the repository A decoder-only transformer: 6 layers, width 128, 4 heads, a context of 512. 1.27 million parameters; one token is one character. Trained on the advisory company's synthetic facts; it answers the farmer questions of the case. Why so small Every lab runs on a laptop processor and nothing is downloaded. The arithmetic of prefill, decode and the cache is the same at any size.",
+      "title": "The questions model: a small language model the course trained, shipped in the repository",
+      "text": "The language model on the laptop The questions model: a small language model the course trained, shipped in the repository Recap. A token is the unit of text a language model reads and writes. A decoder-only transformer writes one token per pass, each new token attending to all the earlier ones. The questions model is one: 6 layers, width 128, 4 heads, a context of 512 tokens. 1.27 million parameters; one token is one character. Trained on the case's synthetic farm facts. Why so small Every lab runs on a laptop, nothing downloaded; the arithmetic is the same at any size.",
       "href": "../slides/day3.html#meet-questions-model"
     },
     {
@@ -879,7 +906,7 @@
       "n": 14,
       "session": 2,
       "title": "Reading the prompt is one big pass; writing the answer is one pass per token",
-      "text": "Prefill and decode Reading the prompt is one big pass; writing the answer is one pass per token Prefill all prompt tokens at once: many rows, compute-bound; ends with the first token → Decode one token per pass, reading every weight and the cache: memory-bound at batch 1 Time to first token What the farmer feels before anything appears. Grows with the prompt. Tokens per second How fast the answer streams. Depends on bytes read per token.",
+      "text": "Two phases of one answer Reading the prompt is one big pass; writing the answer is one pass per token Prefill all prompt tokens at once: many rows, compute-bound; ends with the first token → Decode one token per pass, reading every weight each time: memory-bound at batch 1 Time to first token (TTFT) What the farmer feels before anything appears. Grows with the prompt. Tokens per second How fast the answer streams. Depends on bytes read per token.",
       "href": "../slides/day3.html#prefill-decode"
     },
     {
@@ -887,8 +914,8 @@
       "id": "lm-measured",
       "n": 15,
       "session": 2,
-      "title": "Time to first token grows with the context; decoding slows far less",
-      "text": "Measured in Lab 3.2: farm notes before the question Time to first token grows with the context; decoding slows far less Notes (characters) Prompt tokens TTFT ms Decode tokens per s 64 136 13.9 233 256 328 30.3 220 448 432 45.1 163",
+      "title": "Three lengths of farm notes: first token and decode speed",
+      "text": "Farm notes pasted before the question Three lengths of farm notes: first token and decode speed Notes (characters) Prompt tokens TTFT ms Decode tokens per s 64 136 13.9 233 256 328 30.3 220 448 432 45.1 163 Time to first token grows with the context; decoding slows far less.",
       "href": "../slides/day3.html#lm-measured"
     },
     {
@@ -897,7 +924,7 @@
       "n": 16,
       "session": 2,
       "title": "The wait for a whole answer grows with its length",
-      "text": "Every output token is one more decode step The wait for a whole answer grows with its length answer time = TTFT + (output tokens - 1) / decode speed The questions model, 64 characters of notes: TTFT 13.9 ms, 233 tokens per second (Lab 3.2). Output tokens Answer ms Share in decode 40 181 92% 120 525 97% 240 1,040 99%",
+      "text": "Every output token is one more decode step The wait for a whole answer grows with its length answer time = TTFT + (output tokens - 1) / decode speed The questions model, 64 characters of notes: TTFT 13.9 ms, 233 tokens per second. Output tokens Answer ms Share in decode 40 181 92% 120 525 97% 240 1,040 99%",
       "href": "../slides/day3.html#output-cost"
     },
     {
@@ -906,7 +933,7 @@
       "n": 17,
       "session": 2,
       "title": "Cap the output and ask for short answers; a faster prefill cannot save a long answer",
-      "text": "The most direct lever on a long wait Cap the output and ask for short answers; a faster prefill cannot save a long answer Set a maximum number of output tokens in the runtime or the API call. Ask for the length the farmer needs: one sentence and the number. A capped answer can stop mid-sentence: the application checks why generation stopped (AE-203). At a real model's size 4 GB of weights read per token at the laptop's 33.7 GB/s (Day 1): at most about 8 tokens per second. 300 tokens take over 35 s; 80 tokens about 10 s.",
+      "text": "The most direct lever on a long wait Cap the output and ask for short answers; a faster prefill cannot save a long answer A maximum number of output tokens, set in the runtime or the API call, is an output cap. Ask for the length the farmer needs: one sentence and the number. A capped answer can stop mid-sentence: the application checks why generation stopped. At a real model's size 4 GB of weights read per token at the laptop's 33.7 GB/s: at most about 8 tokens per second. 300 tokens take over 35 s; 80 tokens about 10 s.",
       "href": "../slides/day3.html#output-cap"
     },
     {
@@ -914,8 +941,8 @@
       "id": "kv-cache",
       "n": 18,
       "session": 2,
-      "title": "The cache keeps each token's key and value in every layer, so decode never recomputes them",
-      "text": "The key-value cache The cache keeps each token's key and value in every layer, so decode never recomputes them bytes = 2 x layers x (heads x head size) x tokens x bytes per number The questions model: 2 x 6 x 128 x tokens x 4 = 6,144 bytes per token. Tokens Estimate Cache tensors 157 964.6 kB 964.6 kB 349 2,144.3 kB 2,144.3 kB 472 2,900.0 kB 2,900.0 kB",
+      "title": "The key-value cache keeps what attention needs from every earlier token, in every layer, so decode never recomputes it",
+      "text": "Not recomputing the past The key-value cache keeps what attention needs from every earlier token, in every layer, so decode never recomputes it Recap. In each layer, attention compares the new token's query with every earlier token's key, and mixes their values. bytes = 2 x layers x (heads x head size) x tokens x bytes per number The questions model: 2 x 6 x 128 x tokens x 4 = 6,144 bytes per token. Tokens Estimate Cache tensors 157 964.6 kB 964.6 kB 349 2,144.3 kB 2,144.3 kB 472 2,900.0 kB 2,900.0 kB",
       "href": "../slides/day3.html#kv-cache"
     },
     {
@@ -923,8 +950,8 @@
       "id": "kv-scale",
       "n": 19,
       "session": 2,
-      "title": "For a real assistant the cache is no longer small: it grows with every token and every conversation",
-      "text": "The same formula at a real model's shape For a real assistant the cache is no longer small: it grows with every token and every conversation Model shape (16-bit numbers) Tokens Cache per conversation 16 layers, 8 key-value heads of 64 4,096 134 MB 32 layers, 8 key-value heads of 128 8,000 1.05 GB On one laptop, cap the context and the number of open conversations; how a serving engine shares this memory across many conversations is AE-401's subject.",
+      "title": "How large is the cache at a real model's shape?",
+      "text": "The same formula at a real model's shape How large is the cache at a real model's shape? Model shape (16-bit numbers) Tokens Cache per conversation 16 layers, 8 key-value heads of 64 4,096 134 MB 32 layers, 8 key-value heads of 128 8,000 1.05 GB The cache grows with every token and every conversation: on one laptop, cap both. How a serving engine shares this memory across many conversations: AE-401.",
       "href": "../slides/day3.html#kv-scale"
     },
     {
@@ -932,8 +959,8 @@
       "id": "route-by-classification",
       "n": 20,
       "session": 2,
-      "title": "The advisory company routes farmer questions by data classification before by speed",
-      "text": "Which questions may leave the laptop The advisory company routes farmer questions by data classification before by speed The advisory company applies the four levels of the NDMO Data Classification Policy: Top Secret, Secret, Restricted, Public. The policy lists personally identifiable information (names, addresses, phone numbers, identity numbers) among its examples of Restricted data. The data protection officer's rule: Restricted questions are answered on the device only; Public ones may go to a hosted model. Restricted a question with a mobile number or an identity number Public \"How often do I water tomatoes in Region A in summer?\"",
+      "title": "Farmer questions are routed by data sensitivity before speed",
+      "text": "Which questions may leave the laptop Farmer questions are routed by data sensitivity before speed Recap. The Data Classification Policy of the National Data Management Office (NDMO) has four classification levels: Top Secret, Secret, Restricted, Public. The policy gives personal data (names, addresses, phone numbers, identity numbers) as examples of Restricted data. The data protection officer's rule: Restricted questions are answered on the device only; Public ones may go to a hosted model, run on a provider's servers. Restricted a question with a mobile number or an identity number Public \"How often do I water tomatoes in Region A in summer?\"",
       "href": "../slides/day3.html#route-by-classification"
     },
     {
@@ -941,8 +968,8 @@
       "id": "routing-result",
       "n": 21,
       "session": 2,
-      "title": "A router must never leak; keeping a Public question local only costs speed",
-      "text": "Measured in Lab 3.2 on the 2,000 questions A router must never leak; keeping a Public question local only costs speed 307 Restricted questions by the answer key 0 Restricted questions the rule would send out 0 Public questions kept on the device Patterns catch the formats they know. A phone number written in words passes. A router is a control to test, not a guarantee.",
+      "title": "What the routing rule sent out, and what it kept",
+      "text": "The routing rule on 2,000 questions What the routing rule sent out, and what it kept 307 Restricted questions by the answer key 0 Restricted questions the rule would send out 0 Public questions kept on the device A routing rule must never leak; keeping a Public question on the device only costs speed. Patterns catch the formats they know. A phone number written in words passes. A routing rule is a control to test, not a guarantee.",
       "href": "../slides/day3.html#routing-result"
     },
     {
@@ -951,7 +978,7 @@
       "n": 22,
       "session": 2,
       "title": "A small model on the device answers when the network cannot, and without a round trip",
-      "text": "Why a small model on the device at all A small model on the device answers when the network cannot, and without a round trip Offline Some farm offices lose their link for hours. A hosted model then answers nothing; the questions model on the laptop still does. No round trip A hosted answer waits at least one network round trip before its first token. The questions model's first token came in 14 to 45 ms. The price A small model knows its narrow task only. Open questions go to the hosted model when the office is online and the question is Public.",
+      "text": "Why a small model on the device at all A small model on the device answers when the network cannot, and without a round trip Offline Some farm offices lose their link for hours; then only the model on the laptop answers. No round trip A hosted answer waits at least one network round trip before its first token. The questions model's first token came in 14 to 45 ms. The price A small model knows only its narrow task; open Public questions go to the hosted model when online.",
       "href": "../slides/day3.html#on-device-offline"
     },
     {
@@ -978,7 +1005,7 @@
       "n": 25,
       "session": 3,
       "title": "Quantisation",
-      "text": "Session 3 Quantisation Quantise a classifier to 8 bits with calibration data Compare 8-bit and 4-bit language model files on size, speed and answers Re-measure quality by group after every quantisation 03",
+      "text": "Session 3 Quantisation Quantise a classifier to 8 bits with calibration data Compare 8-bit and 4-bit language model files on size, speed and answers Re-measure quality by group after every quantisation 03 Day 1 Measure first Day 2 Memory and training efficiency Day 3 Inference and compression You are here Day 4 Export and benchmark Capstone",
       "href": "../slides/day3.html#s3"
     },
     {
@@ -987,7 +1014,7 @@
       "n": 26,
       "session": 3,
       "title": "Store numbers as small integers with a scale, and map them back when needed",
-      "text": "Quantisation Store numbers as small integers with a scale, and map them back when needed real value = scale x (integer - zero point) 8 bits give 256 levels; 4 bits give 16. The scale is chosen per tensor, per channel or per block of weights. Smaller files : a quarter (8-bit) or an eighth (4-bit) of float32. Faster only where kernels compute on integers or blocks. Lossy : quality is measured again, by group.",
+      "text": "Fewer bits per number Store numbers as small integers with a scale, and map them back when needed real value = scale x (integer - zero point) Storing numbers this way is quantisation. 8 bits give 256 levels; 4 bits give 16. The scale is chosen per tensor, per channel or per block of weights. Smaller files : a quarter (8-bit) or an eighth (4-bit) of float32. Faster only where kernels compute on integers or blocks. Lossy : quality is measured again, by group, against a quality floor: the most quality the owner will give up, overall and per group.",
       "href": "../slides/day3.html#quantisation-idea"
     },
     {
@@ -995,8 +1022,8 @@
       "id": "static-dynamic",
       "n": 27,
       "session": 3,
-      "title": "Static quantisation calibrates activation ranges on real data; dynamic computes them on the fly",
-      "text": "For a classifier Static quantisation calibrates activation ranges on real data; dynamic computes them on the fly Weights Activations Needs Static 8-bit, ahead of time 8-bit, ranges from calibration a few hundred representative inputs Dynamic 8-bit, ahead of time ranges computed at run time nothing; less speed on convolutions Quantisation-aware training training sees the rounding and adapts to it a training run",
+      "title": "Static quantisation measures activation ranges ahead of time; dynamic computes them on the fly",
+      "text": "For a classifier Static quantisation measures activation ranges ahead of time; dynamic computes them on the fly Quantising a trained model as it is, without training again, is post-training quantisation. Measuring activation ranges on a few hundred representative inputs is calibration. Weights Activations Needs Static 8-bit, ahead of time 8-bit, ranges from calibration a calibration set Dynamic 8-bit, ahead of time ranges computed at run time nothing; less speed on convolutions Quantisation-aware training training sees the rounding and adapts to it a training run",
       "href": "../slides/day3.html#static-dynamic"
     },
     {
@@ -1005,7 +1032,7 @@
       "n": 28,
       "session": 3,
       "title": "The calibration set must look like the field: all four crops, faint and clear cases",
-      "text": "Lab 3.3, step 1 The calibration set must look like the field: all four crops, faint and clear cases class Reader(CalibrationDataReader): def get_next(self): if self.i >= len(self.x): return None out = {\"image\": U.to_input(self.x[self.i:self.i + 16]).numpy()} self.i += 16 return out quantize_static(\"classifier_pre.onnx\", \"classifier_int8.onnx\", Reader(x_cal), quant_format=QuantFormat.QDQ, per_channel=True)",
+      "text": "Choosing the calibration set The calibration set must look like the field: all four crops, faint and clear cases class Reader(CalibrationDataReader): def get_next(self): if self.i >= len(self.x): return None out = {\"image\": U.to_input(self.x[self.i:self.i + 16]).numpy()} self.i += 16 return out quantize_static(\"classifier_pre.onnx\", \"classifier_int8.onnx\", Reader(x_cal), quant_format=QuantFormat.QDQ, per_channel=True)",
       "href": "../slides/day3.html#calibration-reader"
     },
     {
@@ -1013,8 +1040,8 @@
       "id": "classifier-int8",
       "n": 29,
       "session": 3,
-      "title": "The 8-bit file is a quarter of the size and slightly faster, with the same accuracy overall",
-      "text": "Measured in Lab 3.3: ONNX Runtime, batch 1, four threads The 8-bit file is a quarter of the size and slightly faster, with the same accuracy overall File MB Median ms p95 ms Accuracy Date palm Classifier 32-bit 1.16 4.64 9.84 99.1% 92.7% Classifier 8-bit 0.31 3.98 7.86 99.1% 93.8%",
+      "title": "The leaf classifier in 32 and 8 bits, on 2,000 held-out leaves",
+      "text": "A runtime for exported models, batch 1, four threads The leaf classifier in 32 and 8 bits, on 2,000 held-out leaves File MB Median ms p95 ms Accuracy Date palm Classifier 32-bit 1.16 4.64 9.84 99.1% 92.7% Classifier 8-bit 0.31 3.98 7.86 99.1% 93.8% A quarter of the size, slightly faster, same accuracy overall; date palm moved 1.1 points, on a small group. Is that move real? A 95% confidence interval is a range computed from the data by a method that captures the true value in 95% of repeated samples.",
       "href": "../slides/day3.html#classifier-int8"
     },
     {
@@ -1023,7 +1050,7 @@
       "n": 30,
       "session": 3,
       "title": "The questions model in 8 and 4 bits: smaller files, and quality checked by language variety",
-      "text": "Measured in Lab 3.3 on 200 farmer questions The questions model in 8 and 4 bits: smaller files, and quality checked by language variety File MB tokens/s Right MSA Gulf Mixed 32-bit 5.08 159 100% 100% 100% 100% 8-bit, expanded once 1.45 187 100% 100% 100% 100% 4-bit, expanded once 0.86 221 100% 100% 100% 100% 4-bit, expanded per call 0.86 51 100% 100% 100% 100%",
+      "text": "200 farmer questions, by language variety The questions model in 8 and 4 bits: smaller files, and quality checked by language variety File MB tokens/s Right Standard Gulf Mixed 32-bit 5.08 159 100% 100% 100% 100% 8-bit, expanded once 1.45 187 100% 100% 100% 100% 4-bit, expanded once 0.86 221 100% 100% 100% 100% 4-bit, expanded per call 0.86 51 100% 100% 100% 100% All four files answered every question right; only expanding per call slowed decoding.",
       "href": "../slides/day3.html#lm-quantised"
     },
     {
@@ -1059,7 +1086,7 @@
       "n": 34,
       "session": 4,
       "title": "Pruning or a smaller model",
-      "text": "Session 4 Pruning or a smaller model Prune whole channels by an importance score Recover accuracy with brief fine-tuning Compare a pruned model with a smaller one trained from scratch 04",
+      "text": "Session 4 Pruning or a smaller model Prune whole channels by an importance score Recover accuracy with brief fine-tuning Compare a pruned model with a smaller one trained from scratch 04 Day 1 Measure first Day 2 Memory and training efficiency Day 3 Inference and compression You are here Day 4 Export and benchmark Capstone",
       "href": "../slides/day3.html#s4"
     },
     {
@@ -1068,7 +1095,7 @@
       "n": 35,
       "session": 4,
       "title": "Zeroing weights saves nothing on dense kernels; removing channels does",
-      "text": "Pruning Zeroing weights saves nothing on dense kernels; removing channels does Unstructured Set the smallest weights to zero anywhere. The matrices keep their shape: a dense kernel multiplies zeros as fast as other numbers. Structured Remove whole filters (channels). Every matrix gets smaller, so every layer does less work.",
+      "text": "Removing weights Zeroing weights saves nothing on dense kernels; removing channels does Removing or zeroing the weights that matter least is pruning. Unstructured Unstructured pruning sets the smallest weights to zero anywhere. The matrices keep their shape: a dense kernel multiplies zeros as fast as other numbers. Structured Structured pruning removes whole filters (channels). Every matrix gets smaller, so every layer does less work.",
       "href": "../slides/day3.html#pruning-kinds"
     },
     {
@@ -1077,7 +1104,7 @@
       "n": 36,
       "session": 4,
       "title": "Score each filter by its L1 norm, keep the top half, copy the weights",
-      "text": "Lab 3.4 Score each filter by its L1 norm, keep the top half, copy the weights scores = U.channel_scores(base) # one tensor per convolution keep = [torch.sort(torch.topk(s, len(s) // 2).indices).values for s in scores] pruned = U.prune_channels(base, keep) # a smaller leaf classifier, weights copied U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4) # a short fine-tune",
+      "text": "Which channels to keep Score each filter by its L1 norm, keep the top half, copy the weights A filter's L1 norm is the sum of the absolute values of its weights. scores = U.channel_scores(base) # one tensor per convolution keep = [torch.sort(torch.topk(s, len(s) // 2).indices).values for s in scores] pruned = U.prune_channels(base, keep) # a smaller leaf classifier, weights copied U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4) # a short fine-tune",
       "href": "../slides/day3.html#channel-scores"
     },
     {
@@ -1085,8 +1112,8 @@
       "id": "pruning-results",
       "n": 37,
       "session": 4,
-      "title": "Pruning breaks the model until it is fine-tuned; the small classifier, trained small, keeps the most accuracy",
-      "text": "Measured in Lab 3.4: batch 1, PyTorch, four threads Pruning breaks the model until it is fine-tuned; the small classifier, trained small, keeps the most accuracy Model Parameters MB Median ms Accuracy Leaf classifier 288,746 1.17 12.8 99.1% Pruned, no fine-tune 72,954 0.31 7.5 8.4% Pruned, 250 fine-tune steps 72,954 0.31 7.8 95.6% Small classifier, trained small 72,954 0.31 8.4 97.9% Pruned, one epoch (supplied) 72,954 0.31 7.7 95.0%",
+      "title": "Half the channels, four ways, against the leaf classifier",
+      "text": "Batch 1, PyTorch, four threads Half the channels, four ways, against the leaf classifier Model Parameters MB Median ms Accuracy Leaf classifier 288,746 1.17 12.8 99.1% Pruned, no fine-tune 72,954 0.31 7.5 8.4% Pruned, 250 fine-tune steps 72,954 0.31 7.8 95.6% Pruned, one epoch (supplied) 72,954 0.31 7.7 95.0% Small classifier, trained small 72,954 0.31 8.4 97.9% Pruning breaks the model until it is fine-tuned; the small classifier, trained small, keeps the most accuracy.",
       "href": "../slides/day3.html#pruning-results"
     },
     {
@@ -1094,8 +1121,8 @@
       "id": "distillation-concept",
       "n": 38,
       "session": 4,
-      "title": "Distillation trains the small model to imitate the large one's probabilities",
-      "text": "A third route, as a concept Distillation trains the small model to imitate the large one's probabilities The teacher's output says not only \"rust\" but \"rust, a little like leaf spot\". The student learns from those soft targets as well as the labels. Often beats the same small model trained on labels alone. When to choose which Prune when you own a trained large model and want a cheap result; shrink or distil when you train anyway and want the simplest artefact.",
+      "title": "Distillation trains a small model to imitate a large one's probabilities",
+      "text": "A third route, as a concept Distillation trains a small model to imitate a large one's probabilities The large model, the teacher, says not only \"rust\" but \"rust, a little like leaf spot\". The small model, the student, learns from those soft targets as well as the labels. Often beats the same small model trained on labels alone. When to choose which Prune when you own a trained large model and want a cheap result; shrink or distil when you train anyway and want the simplest artefact.",
       "href": "../slides/day3.html#distillation-concept"
     },
     {
@@ -1167,7 +1194,7 @@
       "n": 4,
       "session": 1,
       "title": "Export to a portable runtime",
-      "text": "Session 1 Export to a portable runtime Export a model to an exchange format with a dynamic batch axis Check runtime outputs against the original within a tolerance Compare graph optimisation levels of a runtime 01",
+      "text": "Session 1 Export to a portable runtime Export a model to an exchange format with a dynamic batch axis Check runtime outputs against the original within a tolerance Compare graph optimisation levels of a runtime 01 Day 1 Measure first Day 2 Memory and training efficiency Day 3 Inference and compression Day 4 Export and benchmark You are here Capstone",
       "href": "../slides/day4.html#s1"
     },
     {
@@ -1176,7 +1203,7 @@
       "n": 5,
       "session": 1,
       "title": "An exported file carries the graph and the weights, without the training stack",
-      "text": "Exchange formats An exported file carries the graph and the weights, without the training stack Smaller install A runtime instead of a training framework on every farm laptop. Optimised once Fusions and constant folding happen when the session opens, not at every start-up compile. One file, many devices The same file on Windows, Linux and phones, with the runtime for each.",
+      "text": "Leaving the training framework An exported file carries the graph and the weights, without the training stack A file format that one framework writes and many runtimes read is an exchange format. The labs use ONNX (Open Neural Network Exchange). Smaller install A runtime instead of a training framework on every farm laptop. Optimised once Fusions and other rewrites of the graph happen when the runtime loads the file, not in a compile at every start. One file, many devices The same file on Windows, Linux and phones, with the runtime for each.",
       "href": "../slides/day4.html#why-export"
     },
     {
@@ -1185,7 +1212,7 @@
       "n": 6,
       "session": 1,
       "title": "Choose the runtime by the device and the model family",
-      "text": "Runtimes by target Choose the runtime by the device and the model family Target Examples What they add Processors in laptops and servers ONNX Runtime graph optimisation, 8-bit kernels, many execution providers Phones and embedded devices ExecuTorch, LiteRT small binaries, mobile accelerators Small language models on a laptop llama.cpp, Ollama quantised GGUF files, kernels on quantised blocks, a key-value cache",
+      "text": "Runtimes by target Choose the runtime by the device and the model family Target Examples What they add Processors in laptops and servers ONNX Runtime graph optimisation, 8-bit kernels, back ends for many processors and accelerators Phones and embedded devices ExecuTorch, LiteRT small binaries, mobile accelerators Small language models on a laptop llama.cpp, Ollama quantised GGUF files, kernels on quantised blocks, a key-value cache",
       "href": "../slides/day4.html#runtimes-map"
     },
     {
@@ -1193,8 +1220,8 @@
       "id": "parity-two-halves",
       "n": 7,
       "session": 1,
-      "title": "Parity has two halves: the model in the file and the preprocessing around it",
-      "text": "Lab 4.1: the engineer's export \"gives different answers\" Parity has two halves: the model in the file and the preprocessing around it symptom same class on 6 of 64 leaves test 1 give the runtime PyTorch's own input tensor: difference 4.8e-06 cause her runtime divides by 255 and never subtracts the mean 0.5 or divides by 0.25 The robust fix. Export the preprocessing inside the file, so the runtime takes raw pixels and nobody can forget a step.",
+      "title": "Two halves to check: the model in the file and the preprocessing around it",
+      "text": "A file that disagrees Two halves to check: the model in the file and the preprocessing around it The engineer says her exported file \"gives different answers\". Parity means the exported pipeline gives the original's outputs, within a stated tolerance, on the same inputs. symptom same class on 6 of 64 leaves test 1 give the runtime PyTorch's own input tensor: difference 4.8e-06 cause her runtime divides by 255 and never subtracts the mean 0.5 or divides by 0.25 The robust fix. Export the preprocessing inside the file, so the runtime takes raw pixels and nobody can forget a step.",
       "href": "../slides/day4.html#parity-two-halves"
     },
     {
@@ -1202,8 +1229,8 @@
       "id": "export-dynamic",
       "n": 8,
       "session": 1,
-      "title": "Export in evaluation mode, with a dynamic batch axis",
-      "text": "The second fault: a fixed batch Export in evaluation mode, with a dynamic batch axis model.eval() torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), \"classifier.onnx\", input_names=[\"image\"], output_names=[\"logits\"], opset_version=18, dynamo=False, dynamic_axes={\"image\": {0: \"batch\"}, \"logits\": {0: \"batch\"}}) The engineer's file was traced with one leaf: batch 8 fails at run time. The night archive needs batches (Day 3).",
+      "title": "Export in evaluation mode, with the batch size left open",
+      "text": "The second fault: a fixed batch Export in evaluation mode, with the batch size left open model.eval() torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), \"classifier.onnx\", input_names=[\"image\"], output_names=[\"logits\"], opset_version=18, dynamo=False, dynamic_axes={\"image\": {0: \"batch\"}, \"logits\": {0: \"batch\"}}) The engineer's file was traced with one leaf, so batch 8 fails at run time. Declaring the first axis a dynamic batch axis lets one file take any batch size, which the night archive needs (Day 3).",
       "href": "../slides/day4.html#export-dynamic"
     },
     {
@@ -1212,7 +1239,7 @@
       "n": 9,
       "session": 1,
       "title": "State the tolerance, then prove it on many inputs",
-      "text": "Measured in Lab 4.1 on 500 held-out leaves State the tolerance, then prove it on many inputs 4.8e-06 largest absolute logit difference 1e-4 the tolerance stated before the test 100% leaves with the same class",
+      "text": "500 held-out leaves State the tolerance, then prove it on many inputs 1e-4 the tolerance stated before the test 4.8e-06 largest absolute logit difference 100% leaves with the same class",
       "href": "../slides/day4.html#parity-tolerance"
     },
     {
@@ -1220,8 +1247,8 @@
       "id": "graph-levels",
       "n": 10,
       "session": 1,
-      "title": "The runtime's graph optimisations do Day 2's fusion for you",
-      "text": "Measured in Lab 4.1: batch 1, four threads The runtime's graph optimisations do Day 2's fusion for you Setting Median ms p95 ms No graph optimisation 10.5 22.2 Basic 9.5 17.7 Extended 8.2 17.8 All 4.5 8.7 PyTorch eager, for comparison 12.3 30.0",
+      "title": "Four levels of the runtime's graph optimisation, timed",
+      "text": "ONNX Runtime, batch 1, four threads Four levels of the runtime's graph optimisation, timed Setting Median ms p95 ms No graph optimisation 10.5 22.2 Basic 9.5 17.7 Extended 8.2 17.8 All 4.5 8.7 PyTorch eager, for comparison 12.3 30.0 The runtime's graph optimisations do Day 2's fusion for you: the full level more than halves the median.",
       "href": "../slides/day4.html#graph-levels"
     },
     {
@@ -1248,7 +1275,7 @@
       "n": 13,
       "session": 2,
       "title": "A benchmark you can trust",
-      "text": "Session 2 A benchmark you can trust Write a benchmark that controls warm-up, repetitions and input mix Report percentiles with bootstrap confidence intervals Re-run a benchmark and judge the agreement 02",
+      "text": "Session 2 A benchmark you can trust Write a benchmark that controls warm-up, repetitions and input mix Report percentiles with bootstrap confidence intervals Re-run a benchmark and judge the agreement 02 Day 1 Measure first Day 2 Memory and training efficiency Day 3 Inference and compression Day 4 Export and benchmark You are here Capstone",
       "href": "../slides/day4.html#s2"
     },
     {
@@ -1274,8 +1301,8 @@
       "id": "bootstrap-interval",
       "n": 16,
       "session": 2,
-      "title": "A bootstrap interval says how far the median could move on a re-run",
-      "text": "Percentiles with intervals A bootstrap interval says how far the median could move on a re-run rng = np.random.default_rng(206) boots = np.percentile( ms[rng.integers(0, n, (2000, n))], q, axis=1) low, high = np.percentile(boots, [2.5, 97.5]) Resample the timings with replacement, recompute the percentile, 2,000 times. The middle 95% of those values is the interval. The 95th percentile's interval is wider: it rests on fewer calls.",
+      "title": "How far could the median move on a re-run?",
+      "text": "Percentiles with intervals How far could the median move on a re-run? rng = np.random.default_rng(206) boots = np.percentile( ms[rng.integers(0, n, (2000, n))], q, axis=1) low, high = np.percentile(boots, [2.5, 97.5]) Resampling the timings with replacement and recomputing the percentile, 2,000 times, is the bootstrap. The middle 95% of those values is the interval: how far the median could move on a re-run. The 95th percentile's interval is wider: it rests on fewer calls.",
       "href": "../slides/day4.html#bootstrap-interval"
     },
     {
@@ -1283,8 +1310,8 @@
       "id": "benchmark-report",
       "n": 17,
       "session": 2,
-      "title": "The 8-bit file is about twice as fast at the median, and the two intervals do not overlap",
-      "text": "Measured in Lab 4.2: batch 1, 300 calls after 30 warm-up, four threads The 8-bit file is about twice as fast at the median, and the two intervals do not overlap Variant Median ms [95% interval] p95 ms [95% interval] MB Classifier 32-bit 4.18 [4.08, 4.37] 7.99 [7.60, 9.02] 1.16 Classifier 8-bit 2.17 [2.06, 2.30] 5.15 [4.25, 5.76] 0.31 Re-run on the same laptop: medians moved +7.5% (32-bit) and +8.6% (8-bit), both within 10%.",
+      "title": "The two classifier files, with intervals",
+      "text": "Batch 1, 300 calls after 30 warm-up, four threads The two classifier files, with intervals Variant Median ms [95% interval] p95 ms [95% interval] MB Classifier 32-bit 4.18 [4.08, 4.37] 7.99 [7.60, 9.02] 1.16 Classifier 8-bit 2.17 [2.06, 2.30] 5.15 [4.25, 5.76] 0.31 The 8-bit file is about twice as fast at the median, and the two intervals do not overlap. Re-run on the same laptop: medians moved +7.5% (32-bit) and +8.6% (8-bit), both within 10%.",
       "href": "../slides/day4.html#benchmark-report"
     },
     {
@@ -1320,7 +1347,7 @@
       "n": 21,
       "session": 3,
       "title": "Quality must survive",
-      "text": "Session 3 Quality must survive Compare two models on the same items with a paired test Put an interval on an accuracy difference Accept or reject a variant on the quality floor by crop type 03",
+      "text": "Session 3 Quality must survive Compare two models on the same items with a paired test Put an interval on an accuracy difference Accept or reject a variant on the quality floor by crop type 03 Day 1 Measure first Day 2 Memory and training efficiency Day 3 Inference and compression Day 4 Export and benchmark You are here Capstone",
       "href": "../slides/day4.html#s3"
     },
     {
@@ -1337,8 +1364,8 @@
       "id": "paired-comparison",
       "n": 23,
       "session": 3,
-      "title": "Compare two models on the same leaves; only the disagreements carry information",
-      "text": "A paired comparison Compare two models on the same leaves; only the disagreements carry information Variant right Variant wrong Original right both right b : lost Original wrong c : gained both wrong Difference in accuracy = (c - b) / n. McNemar's exact test asks whether b and c could come from a fair coin.",
+      "title": "A paired comparison scores two models on the same leaves; only the disagreements carry information",
+      "text": "Same leaves, two models A paired comparison scores two models on the same leaves; only the disagreements carry information Variant right Variant wrong Original right both right b : lost Original wrong c : gained both wrong Difference in accuracy = (c - b) / n. McNemar's exact test asks whether b and c could come from a fair coin.",
       "href": "../slides/day4.html#paired-comparison"
     },
     {
@@ -1346,8 +1373,8 @@
       "id": "quality-by-crop",
       "n": 24,
       "session": 3,
-      "title": "Only the 8-bit file survives; pruning loses 23 points on date palm, the smallest crop",
-      "text": "Measured in Lab 4.3 on the 2,000 held-out leaves Only the 8-bit file survives; pruning loses 23 points on date palm, the smallest crop Variant Overall [95%] Tomato Cucumber Citrus Date palm Verdict 8-bit +0.0 [-0.1, +0.3] +0.0 [+0.0, +0.0] +0.0 [+0.0, +0.0] -0.2 [-0.6, +0.0] +1.0 [+0.0, +2.6] accept Pruned -4.1 [-5.0, -3.2] -1.4 [-2.4, -0.6] -1.0 [-1.8, -0.3] -4.0 [-5.7, -2.4] -23.3 [-30.1, -17.1] reject Small classifier -1.2 [-1.7, -0.6] -0.4 [-1.0, +0.0] -0.2 [-0.5, +0.0] +0.0 [+0.0, +0.0] -9.8 [-15.0, -5.2] reject",
+      "title": "Three variants against the floor, overall and by crop",
+      "text": "2,000 held-out leaves, against the 32-bit model Three variants against the floor, overall and by crop Verdict rule: reject when an estimate breaks the floor; uncertain when its interval reaches below the floor; accept otherwise. Variant Overall [95%] Tomato Cucumber Citrus Date palm Verdict 8-bit +0.0 [-0.1, +0.3] +0.0 [+0.0, +0.0] +0.0 [+0.0, +0.0] -0.2 [-0.6, +0.0] +1.0 [+0.0, +2.6] accept Pruned -4.1 [-5.0, -3.2] -1.4 [-2.4, -0.6] -1.0 [-1.8, -0.3] -4.0 [-5.7, -2.4] -23.3 [-30.1, -17.1] reject Small classifier -1.2 [-1.7, -0.6] -0.4 [-1.0, +0.0] -0.2 [-0.5, +0.0] +0.0 [+0.0, +0.0] -9.8 [-15.0, -5.2] reject Only the 8-bit file survives; pruning loses 23 points on date palm, the smallest crop.",
       "href": "../slides/day4.html#quality-by-crop"
     },
     {
@@ -1383,7 +1410,7 @@
       "n": 28,
       "session": 4,
       "title": "From photo to answer: the request path",
-      "text": "Session 4 From photo to answer: the request path Break a request's latency into stages and fix the largest stage first Resize inputs on the device and move writes the reply does not need off the request path Order changes by measured impact against a budget for the whole path 04",
+      "text": "Session 4 From photo to answer: the request path Break a request's latency into stages and fix the largest stage first Resize inputs on the device and move writes the reply does not need off the request path Order changes by measured impact against a budget for the whole path 04 Day 1 Measure first Day 2 Memory and training efficiency Day 3 Inference and compression Day 4 Export and benchmark You are here Capstone",
       "href": "../slides/day4.html#s4"
     },
     {
@@ -1391,8 +1418,8 @@
       "id": "request-path",
       "n": 29,
       "session": 4,
-      "title": "The agent waits for the whole path, not for the model",
-      "text": "From photo to answer The agent waits for the whole path, not for the model Phone scale the photo, encode it → Network round trip and upload → Laptop decode, resize, the classifier → Writes farm record, audit copy to head office The field app traced every stage of 400 requests of one day. Lab 4.4 starts from that trace.",
+      "title": "Every stage between the agent's photo and the answer",
+      "text": "The whole wait Every stage between the agent's photo and the answer Phone scale the photo, encode it → Network round trip and upload → Laptop decode, resize, the classifier → Writes farm record, audit copy to head office Together these stages form the request path: the agent waits for all of it. The field app traced every stage of 400 requests of one day.",
       "href": "../slides/day4.html#request-path"
     },
     {
@@ -1400,8 +1427,8 @@
       "id": "stage-table",
       "n": 30,
       "session": 4,
-      "title": "The upload is half of the wait; the model is a thousandth",
-      "text": "Measured in Lab 4.4 on the 400 traced requests The upload is half of the wait; the model is a thousandth Stage Median ms p95 ms Share of the wait Phone 69.6 93.2 5.9% Round trip 108.4 186.0 9.5% Upload 552.8 1,448.0 55.2% Decode and resize 9.3 11.4 0.8% Model (8-bit file) 1.2 1.7 0.1% Record write 5.1 10.3 0.5% Audit copy to head office 279.0 703.9 28.0% Whole request 1,098 2,067 100%",
+      "title": "Where the whole request's time goes",
+      "text": "400 traced requests of one day Where the whole request's time goes Stage Median ms p95 ms Share of the wait Phone 69.6 93.2 5.9% Round trip 108.4 186.0 9.5% Upload 552.8 1,448.0 55.2% Decode and resize 9.3 11.4 0.8% Model (8-bit file) 1.2 1.7 0.1% Record write 5.1 10.3 0.5% Audit copy to head office 279.0 703.9 28.0% Whole request 1,098 2,067 100% The upload is half of the wait; the model is a thousandth. The budget is 800 ms at the 95th percentile.",
       "href": "../slides/day4.html#stage-table"
     },
     {
@@ -1409,8 +1436,8 @@
       "id": "resize-on-phone",
       "n": 31,
       "session": 4,
-      "title": "Resize on the phone to the leaf classifier's 64 pixels: the photo is 17 times smaller",
-      "text": "Fix 1: send only what the model keeps Resize on the phone to the leaf classifier's 64 pixels: the photo is 17 times smaller 118.8 kB median photo the app sends today, 224 pixels 6.8 kB the same leaf resized on the phone to 64 pixels 2,067 → 943 milliseconds at p95 for the whole request The laptop also decodes less: under 1 ms instead of 15 to 20 ms per photo on the course laptop.",
+      "title": "Resize on the phone to the leaf classifier's 64 pixels",
+      "text": "Fix 1: send only what the model keeps Resize on the phone to the leaf classifier's 64 pixels 118.8 kB median photo the app sends today, 224 pixels 6.8 kB the same leaf resized on the phone to 64 pixels: 17 times smaller 2,067 → 943 milliseconds at p95 for the whole request The laptop also decodes less: under 1 ms instead of 15 to 20 ms per photo on the course laptop.",
       "href": "../slides/day4.html#resize-on-phone"
     },
     {
@@ -1418,8 +1445,8 @@
       "id": "same-filter",
       "n": 32,
       "session": 4,
-      "title": "The phone must resize with the laptop's filter, or the classes move",
-      "text": "Parity again, this time on the phone The phone must resize with the laptop's filter, or the classes move Resizing on the phone Largest pixel difference Same class as today Bilinear, as the laptop does 0 40 of 40 leaves Nearest neighbour 116 18 of 40 leaves Moving a preprocessing step to another device is an export: check parity on many inputs.",
+      "title": "Two resizing filters on the phone, against the laptop's",
+      "text": "Parity again, this time on the phone Two resizing filters on the phone, against the laptop's Resizing on the phone Largest pixel difference Same class as today Bilinear, as the laptop does 0 40 of 40 leaves Nearest neighbour 116 18 of 40 leaves The phone must resize with the laptop's filter, or the classes move. Moving a preprocessing step to another device is an export: check parity on many inputs.",
       "href": "../slides/day4.html#same-filter"
     },
     {
@@ -1427,8 +1454,8 @@
       "id": "writes-off-path",
       "n": 33,
       "session": 4,
-      "title": "Writes the agent does not need leave the request path through an outbox",
-      "text": "Fix 2: the reply does not wait for every write Writes the agent does not need leave the request path through an outbox Stays on the path The farm record: the agent must not leave the farm without it. 5 ms at the median. Leaves the path The audit copy for head office: put in an outbox at once; a worker sends it in the background. 279 ms at the median. Nothing may be lost. The outbox is a table written in the same transaction as the record, so a restart keeps it. AE-204 treats durable queues and retries.",
+      "title": "Which writes must the reply wait for?",
+      "text": "Fix 2: the reply does not wait for every write Which writes must the reply wait for? Stays on the path The farm record: the agent must not leave the farm without it. 5 ms at the median. Leaves the path The audit copy for head office: put at once in an outbox, a queue the reply does not wait for; a worker sends it in the background. 279 ms at the median. Nothing may be lost. The outbox is a table written in the same transaction as the record, so a restart keeps it.",
       "href": "../slides/day4.html#writes-off-path"
     },
     {
@@ -1436,8 +1463,8 @@
       "id": "path-after",
       "n": 34,
       "session": 4,
-      "title": "Two changes take the tail from 2,067 ms to 311 ms, inside the 800 ms budget",
-      "text": "Measured in Lab 4.4: p95 of the whole request Two changes take the tail from 2,067 ms to 311 ms, inside the 800 ms budget Today 2,067 ms Resized on the phone 943 ms And audit copy off the path 311 ms The first fix alone still missed the budget. After it, the audit copy became the largest stage.",
+      "title": "The whole request's tail after each fix",
+      "text": "p95 of the whole request The whole request's tail after each fix Today 2,067 ms Resized on the phone 943 ms And audit copy off the path 311 ms Two changes take the tail from 2,067 ms to 311 ms, inside the 800 ms budget. The first fix alone still missed it; after it, the audit copy became the largest stage.",
       "href": "../slides/day4.html#path-after"
     },
     {
@@ -1454,8 +1481,8 @@
       "id": "results-table",
       "n": 36,
       "session": 4,
-      "title": "Only the 8-bit file meets every model line; the faster pruned model fails on date palm",
-      "text": "Supplied to Lab 4.4: every variant on one laptop Only the 8-bit file meets every model line; the faster pruned model fails on date palm Variant Runtime MB p95 ms Peak MB Accuracy Worst crop Budget Classifier 32-bit PyTorch eager 1.17 12.0 227 99.1% none fails: file, memory Classifier 32-bit ONNX Runtime 1.16 2.4 68 99.1% none fails: file Classifier 8-bit ONNX Runtime 0.31 1.6 66 99.1% citrus, -0.2 points meets every line Classifier pruned ONNX Runtime 0.29 1.1 65 95.0% date palm, -23.3 points fails: quality, date palm Small classifier ONNX Runtime 0.29 1.2 65 97.9% date palm, -9.8 points fails: quality, date palm",
+      "title": "Five variants against the model lines of the budget",
+      "text": "Every variant on one laptop Five variants against the model lines of the budget Variant Runtime MB p95 ms Peak MB Accuracy Worst crop Budget Classifier 32-bit PyTorch eager 1.17 12.0 227 99.1% none fails: file, memory Classifier 32-bit ONNX Runtime 1.16 2.4 68 99.1% none fails: file Classifier 8-bit ONNX Runtime 0.31 1.6 66 99.1% citrus, -0.2 points meets every line Classifier pruned ONNX Runtime 0.29 1.1 65 95.0% date palm, -23.3 points fails: quality, date palm Small classifier ONNX Runtime 0.29 1.2 65 97.9% date palm, -9.8 points fails: quality, date palm Only the 8-bit file meets every model line; the faster pruned model fails on date palm.",
       "href": "../slides/day4.html#results-table"
     },
     {
