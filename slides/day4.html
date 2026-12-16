@@ -25,14 +25,15 @@
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
 <section class="slide" data-label="Why export" id="why-export" data-lo="LO5">
-  <div class="kicker">Exchange formats</div>
+  <div class="kicker">Leaving the training framework</div>
   <h2>An exported file carries the graph and the weights, without the training stack</h2>
+  <p class="small">A file format that one framework writes and many runtimes read is an <dfn>exchange format</dfn>. The labs use ONNX (Open Neural Network Exchange).</p>
   <div class="cols cols-3">
-    <div class="card c-teal flat"><h4>Smaller install</h4><p class="small mb0">A runtime instead of a training framework on every farm laptop.</p></div>
-    <div class="card c-cyan flat"><h4>Optimised once</h4><p class="small mb0">Fusions and constant folding happen when the session opens, not at every start-up compile.</p></div>
-    <div class="card c-coral flat"><h4>One file, many devices</h4><p class="small mb0">The same file on Windows, Linux and phones, with the runtime for each.</p></div>
+    <div class="card c-teal flat frag"><h4>Smaller install</h4><p class="small mb0">A runtime instead of a training framework on every farm laptop.</p></div>
+    <div class="card c-cyan flat frag"><h4>Optimised once</h4><p class="small mb0">Fusions and other rewrites of the graph happen when the runtime loads the file, not in a compile at every start.</p></div>
+    <div class="card c-coral flat frag"><h4>One file, many devices</h4><p class="small mb0">The same file on Windows, Linux and phones, with the runtime for each.</p></div>
   </div>
-  <aside class="notes"><p>ONNX is the exchange format the labs use. The slot "portable inference runtime" has interchangeable examples: ONNX Runtime, ExecuTorch (PyTorch's on-device runtime), LiteRT (Google AI Edge). Name the capability first.</p></aside>
+  <aside class="notes"><p>Before the presses, ask what the farm laptops gain from not installing PyTorch. Presses 1 to 3: install, optimisation, portability. ONNX is the exchange format the labs use. The slot "portable inference runtime" has interchangeable examples: ONNX Runtime, ExecuTorch (PyTorch's on-device runtime), LiteRT (Google AI Edge). Name the capability first.</p></aside>
 </section>
 
 <section class="slide" data-label="Runtimes" id="runtimes-map" data-lo="LO5">
@@ -40,62 +41,64 @@
   <h2>Choose the runtime by the device and the model family</h2>
   <table class="t small">
     <tr><th>Target</th><th>Examples</th><th>What they add</th></tr>
-    <tr><td>Processors in laptops and servers</td><td>ONNX Runtime</td><td>graph optimisation, 8-bit kernels, many execution providers</td></tr>
-    <tr><td>Phones and embedded devices</td><td>ExecuTorch, LiteRT</td><td>small binaries, mobile accelerators</td></tr>
-    <tr><td>Small language models on a laptop</td><td>llama.cpp, Ollama</td><td>quantised GGUF files, kernels on quantised blocks, a key-value cache</td></tr>
+    <tr><td>Processors in laptops and servers</td><td>ONNX Runtime</td><td>graph optimisation, 8-bit kernels, back ends for many processors and accelerators</td></tr>
+    <tr class="frag"><td>Phones and embedded devices</td><td>ExecuTorch, LiteRT</td><td>small binaries, mobile accelerators</td></tr>
+    <tr class="frag"><td>Small language models on a laptop</td><td>llama.cpp, Ollama</td><td>quantised GGUF files, kernels on quantised blocks, a key-value cache</td></tr>
   </table>
-  <aside class="notes"><p>Names and features change quickly; verify on the official pages before quoting (all five were checked for this course in November 2026). Sources: ONNX Runtime, ExecuTorch, LiteRT, llama.cpp, Ollama official pages.</p></aside>
+  <aside class="notes"><p>The laptop row shows first: the runtime of the labs. Presses 1 and 2: phones, then small language models. Names and features change quickly; verify on the official pages before quoting (all five were checked for this course in November 2026). Sources: ONNX Runtime, ExecuTorch, LiteRT, llama.cpp, Ollama official pages.</p></aside>
 </section>
 
 <section class="slide" data-label="Parity" id="parity-two-halves" data-lo="LO5">
-  <div class="kicker">Lab 4.1: the engineer's export "gives different answers"</div>
-  <h2>Parity has two halves: the model in the file and the preprocessing around it</h2>
+  <div class="kicker">A file that disagrees</div>
+  <h2>Two halves to check: the model in the file and the preprocessing around it</h2>
+  <p class="small">The engineer says her exported file "gives different answers". <dfn>Parity</dfn> means the exported pipeline gives the original's outputs, within a stated tolerance, on the same inputs.</p>
   <div class="cols cols-2">
     <div class="trace s">
       <div class="ev error"><b>symptom</b><span>same class on 6 of 64 leaves</span></div>
-      <div class="ev model"><b>test 1</b><span>give the runtime PyTorch's own input tensor: difference 4.8e-06</span></div>
-      <div class="ev result"><b>cause</b><span>her runtime divides by 255 and never subtracts the mean 0.5 or divides by 0.25</span></div>
+      <div class="ev model frag"><b>test 1</b><span>give the runtime PyTorch's own input tensor: difference 4.8e-06</span></div>
+      <div class="ev result frag"><b>cause</b><span>her runtime divides by 255 and never subtracts the mean 0.5 or divides by 0.25</span></div>
     </div>
-    <div class="callout tip"><b>The robust fix.</b> Export the preprocessing inside the file, so the runtime takes raw pixels and nobody can forget a step.</div>
+    <div class="callout tip frag"><b>The robust fix.</b> Export the preprocessing inside the file, so the runtime takes raw pixels and nobody can forget a step.</div>
   </div>
-  <aside class="notes"><p>From the course's run of Lab 4.1. Do not reveal the cause before participants test the two halves themselves. Other parity breakers in the field: colour order (RGB against BGR), the resizing filter, JPEG compression.</p></aside>
+  <aside class="notes"><p>From the course's run of Lab 4.1. The symptom shows first; ask the room how to tell which half is wrong. Press 1: the test that clears the model. Press 2: the cause; do not show it before participants have tested the two halves themselves. Press 3: the fix that prevents it. Other parity breakers in the field: colour order (RGB against BGR), the resizing filter, JPEG compression.</p></aside>
 </section>
 
 <section class="slide" data-label="Export" id="export-dynamic" data-lo="LO5">
   <div class="kicker">The second fault: a fixed batch</div>
-  <h2>Export in evaluation mode, with a dynamic batch axis</h2>
+  <h2>Export in evaluation mode, with the batch size left open</h2>
   <pre class="code s" data-file="Lab 4.1"><code class="language-python">model.eval()
 torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), "classifier.onnx",
                   input_names=["image"], output_names=["logits"],
                   opset_version=18, dynamo=False,
                   dynamic_axes={"image": {0: "batch"}, "logits": {0: "batch"}})</code></pre>
-  <p class="small mt">The engineer's file was traced with one leaf: batch 8 fails at run time. The night archive needs batches (Day 3).</p>
-  <aside class="notes"><p>The labs use the TorchScript-based exporter (dynamo=False) because it is stable for this model on every platform the course was tried on; PyTorch also offers the newer exporter (dynamo=True), which needs the onnxscript package. Source: PyTorch 2.15 torch.onnx documentation.</p></aside>
+  <p class="small mt frag">The engineer's file was traced with one leaf, so batch 8 fails at run time. Declaring the first axis a <dfn>dynamic batch axis</dfn> lets one file take any batch size, which the night archive needs (Day 3).</p>
+  <aside class="notes"><p>Read the export call first; ask what each argument guards against. Press 1: the second fault, and the setting that fixes it. The labs use the TorchScript-based exporter (dynamo=False) because it is stable for this model on every platform the course was tried on; PyTorch also offers the newer exporter (dynamo=True), which needs the onnxscript package. Source: PyTorch 2.15 torch.onnx documentation.</p></aside>
 </section>
 
 <section class="slide" data-label="Tolerance" id="parity-tolerance" data-lo="LO5">
-  <div class="kicker">Measured in Lab 4.1 on 500 held-out leaves</div>
+  <div class="kicker">500 held-out leaves</div>
   <h2>State the tolerance, then prove it on many inputs</h2>
   <div class="cols cols-3">
-    <div class="stat"><div class="big">4.8e-06</div><div class="lbl">largest absolute logit difference</div></div>
     <div class="stat"><div class="big">1e-4</div><div class="lbl">the tolerance stated before the test</div></div>
-    <div class="stat"><div class="big">100%</div><div class="lbl">leaves with the same class</div></div>
+    <div class="stat frag"><div class="big">4.8e-06</div><div class="lbl">largest absolute logit difference</div></div>
+    <div class="stat frag"><div class="big">100%</div><div class="lbl">leaves with the same class</div></div>
   </div>
-  <aside class="notes"><p>Exact equality is the wrong test: the runtime fuses and reorders floating-point operations. A tolerance stated in advance, on hundreds of leaves, with the class agreement, is the right one.</p></aside>
+  <aside class="notes"><p>Measured in Lab 4.1. The tolerance shows first, as it is written before the test. Press 1: the largest difference. Press 2: class agreement. Exact equality is the wrong test: the runtime fuses and reorders floating-point operations. A tolerance stated in advance, on hundreds of leaves, with the class agreement, is the right one.</p></aside>
 </section>
 
 <section class="slide" data-label="Graph levels" id="graph-levels" data-lo="LO5">
-  <div class="kicker">Measured in Lab 4.1: batch 1, four threads</div>
-  <h2>The runtime's graph optimisations do Day 2's fusion for you</h2>
+  <div class="kicker">ONNX Runtime, batch 1, four threads</div>
+  <h2>Four levels of the runtime's graph optimisation, timed</h2>
   <table class="t">
     <tr><th>Setting</th><th class="num">Median ms</th><th class="num">p95 ms</th></tr>
     <tr><td>No graph optimisation</td><td class="num">10.5</td><td class="num">22.2</td></tr>
-    <tr><td>Basic</td><td class="num">9.5</td><td class="num">17.7</td></tr>
-    <tr><td>Extended</td><td class="num">8.2</td><td class="num">17.8</td></tr>
-    <tr class="hl"><td>All</td><td class="num">4.5</td><td class="num">8.7</td></tr>
-    <tr><td>PyTorch eager, for comparison</td><td class="num">12.3</td><td class="num">30.0</td></tr>
+    <tr><td>Basic</td><td class="num frag" data-frag="b">9.5</td><td class="num frag" data-frag="b">17.7</td></tr>
+    <tr><td>Extended</td><td class="num frag" data-frag="b">8.2</td><td class="num frag" data-frag="b">17.8</td></tr>
+    <tr class="hl"><td>All</td><td class="num frag" data-frag="a">4.5</td><td class="num frag" data-frag="a">8.7</td></tr>
+    <tr><td>PyTorch eager, for comparison</td><td class="num frag" data-frag="e">12.3</td><td class="num frag" data-frag="e">30.0</td></tr>
   </table>
-  <aside class="notes"><p>Levels: none, basic (constant folding, redundant nodes), extended and all (fusions such as convolution with batch norm and activation, layout changes). Source: ONNX Runtime graph optimisations documentation. Numbers from the course's run.</p></aside>
+  <p class="small mt frag">The runtime's graph optimisations do Day 2's fusion for you: the full level more than halves the median.</p>
+  <aside class="notes"><p>Measured in Lab 4.1. No optimisation shows first. Press 1: basic and extended. Before press 2, ask what the level with all fusions will do. Press 2: all. Press 3: PyTorch eager for comparison. Press 4: the verdict. Levels: none, basic (constant folding, redundant nodes), extended and all (fusions such as convolution with batch norm and activation, layout changes). Source: ONNX Runtime graph optimisations documentation. Numbers from the course's run.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO5">
@@ -125,11 +128,11 @@ torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), "classifier.onnx",
   <div class="kicker">Benchmark design</div>
   <h2>Control what you can, record what you cannot</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Controlled</h4><p class="small mb0">Warm-up calls, number of repetitions, a fixed input mix in a file, batch size, threads, the model file.</p></div>
-    <div class="card c-coral"><h4>Recorded</h4><p class="small mb0">Processor, memory, operating system, runtime version, power mode, the load at start.</p></div>
+    <div class="card c-teal frag"><h4>Controlled</h4><p class="small mb0">Warm-up calls, number of repetitions, a fixed input mix in a file, batch size, threads, the model file.</p></div>
+    <div class="card c-coral frag"><h4>Recorded</h4><p class="small mb0">Processor, memory, operating system, runtime version, power mode, the load at start.</p></div>
   </div>
-  <div class="callout tip mt"><b>The test of a benchmark.</b> Another person runs it on the same kind of machine and gets a median within 10%.</div>
-  <aside class="notes"><p>That is LO6's evidence, word for word: a benchmark script and report that another participant re-runs within 10% of the reported median.</p></aside>
+  <div class="callout tip mt frag"><b>The test of a benchmark.</b> Another person runs it on the same kind of machine and gets a median within 10%.</div>
+  <aside class="notes"><p>Before the presses, ask the room for everything that could change a timing. Press 1: what you control. Press 2: what you can only record. Press 3: the test. That is LO6's evidence, word for word: a benchmark script and report that another participant re-runs within 10% of the reported median.</p></aside>
 </section>
 
 <section class="slide" data-label="Input mix" id="input-mix" data-lo="LO6">
@@ -143,52 +146,53 @@ torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), "classifier.onnx",
       <div class="row"><span>Date palm</span><div class="bar c-purple" style="--w:29%"></div><span class="val">4</span></div>
     </div>
     <ul class="bullets small">
-      <li>One leaf measures one leaf; real traffic is mixed.</li>
-      <li>The file (<code>mix.npy</code>) makes a re-run see the same inputs.</li>
-      <li>For a language model the mix is prompts of the field's lengths.</li>
+      <li class="frag">One leaf measures one leaf; real traffic is mixed.</li>
+      <li class="frag">The file (<code>mix.npy</code>) makes a re-run see the same inputs.</li>
+      <li class="frag">For a language model the mix is prompts of the field's lengths.</li>
     </ul>
   </div>
-  <aside class="notes"><p>A classifier's time hardly depends on the leaf; a language model's depends a lot on the prompt and answer lengths, so there the mix matters most.</p></aside>
+  <aside class="notes"><p>The mix shows first. Presses 1 to 3: why a mix, why a file, and the language-model case. A classifier's time hardly depends on the leaf; a language model's depends a lot on the prompt and answer lengths, so there the mix matters most.</p></aside>
 </section>
 
 <section class="slide" data-label="Intervals" id="bootstrap-interval" data-lo="LO6">
   <div class="kicker">Percentiles with intervals</div>
-  <h2>A bootstrap interval says how far the median could move on a re-run</h2>
+  <h2>How far could the median move on a re-run?</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="Lab 4.2"><code class="language-python">rng = np.random.default_rng(206)
 boots = np.percentile(
     ms[rng.integers(0, n, (2000, n))], q, axis=1)
 low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
     <ul class="bullets small">
-      <li>Resample the timings with replacement, recompute the percentile, 2,000 times.</li>
-      <li>The middle 95% of those values is the interval.</li>
-      <li>The 95th percentile's interval is wider: it rests on fewer calls.</li>
+      <li class="frag">Resampling the timings with replacement and recomputing the percentile, 2,000 times, is the <dfn data-term="bootstrap|bootstrapping">bootstrap</dfn>.</li>
+      <li class="frag">The middle 95% of those values is the interval: how far the median could move on a re-run.</li>
+      <li class="frag">The 95th percentile's interval is wider: it rests on fewer calls.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Bootstrapping assumes the calls are independent; consecutive timings on a laptop are slightly correlated (turbo, background tasks). Repeating the whole benchmark, as step 5 does, is the honest complement.</p></aside>
+  <aside class="notes"><p>Read the code first: three lines. Press 1: what it does, and its name. Press 2: the interval it gives. Before press 3, ask whether the 95th percentile's interval will be wider or narrower. Press 3: wider. Bootstrapping assumes the calls are independent; consecutive timings on a laptop are slightly correlated (turbo, background tasks). Repeating the whole benchmark, as step 5 does, is the honest complement.</p></aside>
 </section>
 
 <section class="slide" data-label="Report" id="benchmark-report" data-lo="LO6">
-  <div class="kicker">Measured in Lab 4.2: batch 1, 300 calls after 30 warm-up, four threads</div>
-  <h2>The 8-bit file is about twice as fast at the median, and the two intervals do not overlap</h2>
+  <div class="kicker">Batch 1, 300 calls after 30 warm-up, four threads</div>
+  <h2>The two classifier files, with intervals</h2>
   <table class="t">
     <tr><th>Variant</th><th class="num">Median ms [95% interval]</th><th class="num">p95 ms [95% interval]</th><th class="num">MB</th></tr>
     <tr><td>Classifier 32-bit</td><td class="num">4.18 [4.08, 4.37]</td><td class="num">7.99 [7.60, 9.02]</td><td class="num">1.16</td></tr>
-    <tr class="hl"><td>Classifier 8-bit</td><td class="num">2.17 [2.06, 2.30]</td><td class="num">5.15 [4.25, 5.76]</td><td class="num">0.31</td></tr>
+    <tr class="hl"><td>Classifier 8-bit</td><td class="num frag" data-frag="q">2.17 [2.06, 2.30]</td><td class="num frag" data-frag="q">5.15 [4.25, 5.76]</td><td class="num frag" data-frag="q">0.31</td></tr>
   </table>
-  <p class="small mt">Re-run on the same laptop: medians moved +7.5% (32-bit) and +8.6% (8-bit), both within 10%.</p>
-  <aside class="notes"><p>From the course's run of Lab 4.2 in full mode. If the intervals of the two medians overlap, the report says "not distinguishable on this machine". The command-line version is labs/bench.py, which the capstone uses.</p></aside>
+  <p class="small mt frag">The 8-bit file is about twice as fast at the median, and the two intervals do not overlap.</p>
+  <p class="small frag">Re-run on the same laptop: medians moved +7.5% (32-bit) and +8.6% (8-bit), both within 10%.</p>
+  <aside class="notes"><p>From the course's run of Lab 4.2 in full mode. The 32-bit row shows first. Press 1: the 8-bit row. Press 2: the reading. Press 3: the re-run. If the intervals of the two medians overlap, the report says "not distinguishable on this machine". The command-line version is labs/bench.py, which the capstone uses.</p></aside>
 </section>
 
 <section class="slide" data-label="Outside 10%" id="rerun-outside" data-lo="LO6">
   <div class="kicker">When a re-run disagrees</div>
   <h2>Find the difference in conditions before reporting either number</h2>
   <div class="cols cols-3">
-    <div class="card c-teal flat"><h4>The machine</h4><p class="small mb0">Load at start, power mode, battery, temperature, another processor.</p></div>
-    <div class="card c-cyan flat"><h4>The settings</h4><p class="small mb0">Threads, batch, runtime version, graph optimisation level.</p></div>
-    <div class="card c-coral flat"><h4>The inputs</h4><p class="small mb0">The same mix file? The same model file, byte for byte?</p></div>
+    <div class="card c-teal flat frag"><h4>The machine</h4><p class="small mb0">Load at start, power mode, battery, temperature, another processor.</p></div>
+    <div class="card c-cyan flat frag"><h4>The settings</h4><p class="small mb0">Threads, batch, runtime version, graph optimisation level.</p></div>
+    <div class="card c-coral flat frag"><h4>The inputs</h4><p class="small mb0">The same mix file? The same model file, byte for byte?</p></div>
   </div>
-  <aside class="notes"><p>The follow-up task after the course is exactly this: the benchmark re-run on a second device, with a short comparison note. bench.py records the load at start for this reason.</p></aside>
+  <aside class="notes"><p>Before the presses, ask the room where they would look first. Presses 1 to 3: machine, settings, inputs. The follow-up task after the course is exactly this: the benchmark re-run on a second device, with a short comparison note. bench.py records the load at start for this reason.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO6">
@@ -219,37 +223,40 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
   <h2>At most 1 point lost overall and 2 points on any crop</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Compression changes errors <b>unevenly</b>: faint lesions, narrow leaflets, the rarest crop.</li>
-      <li>So every variant is checked overall and per crop, and the questions model per language variety (Lab 3.3).</li>
-      <li>Fairness, the first of SDAIA's AI Ethics Principles, shows up here as a per-group check.</li>
+      <li class="frag">Compression changes errors <b>unevenly</b>: faint lesions, narrow leaflets, the rarest crop.</li>
+      <li class="frag">So every variant is checked overall and per crop, and the questions model per language variety (Lab 3.3).</li>
+      <li class="frag">Fairness, the first of SDAIA's AI Ethics Principles, shows up here as a per-group check.</li>
     </ul>
-    <div class="card c-coral"><h4>The farmers behind a group</h4><p class="small mb0">Date palm is one leaf in ten in the data and the main crop of many farms in some regions.</p></div>
+    <div class="card c-coral frag"><h4>The farmers behind a group</h4><p class="small mb0">Date palm is one leaf in ten in the data and the main crop of many farms in some regions.</p></div>
   </div>
-  <aside class="notes"><p>The advisory company is the case organisation, a private farm-advisory company. Sources: SDAIA AI Ethics Principles (Fairness is the first principle). The floor numbers are the case's: the head of advisory products set them. Ask the room what group they would check in their own capstone.</p></aside>
+  <aside class="notes"><p>The advisory company is the case organisation, a private farm-advisory company. Presses 1 to 3: why per group, how, and which principle. Press 4: who stands behind the smallest group. Sources: SDAIA AI Ethics Principles (Fairness is the first principle). The floor numbers are the case's: the head of advisory products set them. Ask the room what group they would check in their own capstone.</p></aside>
 </section>
 
 <section class="slide" data-label="Paired" id="paired-comparison" data-lo="LO5">
-  <div class="kicker">A paired comparison</div>
-  <h2>Compare two models on the same leaves; only the disagreements carry information</h2>
+  <div class="kicker">Same leaves, two models</div>
+  <h2>A <dfn>paired comparison</dfn> scores two models on the same leaves; only the disagreements carry information</h2>
   <table class="t">
     <tr><th></th><th>Variant right</th><th>Variant wrong</th></tr>
     <tr><td>Original right</td><td>both right</td><td class="num"><b>b</b>: lost</td></tr>
     <tr><td>Original wrong</td><td class="num"><b>c</b>: gained</td><td>both wrong</td></tr>
   </table>
-  <p class="small mt">Difference in accuracy = (c - b) / n. McNemar's exact test asks whether b and c could come from a fair coin.</p>
-  <aside class="notes"><p>Pairing removes the difficulty of each leaf from the comparison; two separate accuracies would carry that noise. Lab 4.3 uses scipy's binomtest for the exact test and a paired bootstrap for the interval.</p></aside>
+  <p class="small mt frag">Difference in accuracy = (c - b) / n.</p>
+  <p class="small frag"><dfn data-term="McNemar's test|McNemar">McNemar's exact test</dfn> asks whether b and c could come from a fair coin.</p>
+  <aside class="notes"><p>Read the table with the room: which cells change the accuracy difference? Press 1: the difference. Press 2: the test of whether it is chance. Pairing removes the difficulty of each leaf from the comparison; two separate accuracies would carry that noise. Lab 4.3 uses scipy's binomtest for the exact test and a paired bootstrap for the interval.</p></aside>
 </section>
 
 <section class="slide" data-label="By crop" id="quality-by-crop" data-lo="LO5 LO7">
-  <div class="kicker">Measured in Lab 4.3 on the 2,000 held-out leaves</div>
-  <h2>Only the 8-bit file survives; pruning loses 23 points on date palm, the smallest crop</h2>
+  <div class="kicker">2,000 held-out leaves, against the 32-bit model</div>
+  <h2>Three variants against the floor, overall and by crop</h2>
+  <p class="small">Verdict rule: reject when an estimate breaks the floor; uncertain when its interval reaches below the floor; accept otherwise.</p>
   <table class="t small">
     <tr><th>Variant</th><th class="num">Overall [95%]</th><th class="num">Tomato</th><th class="num">Cucumber</th><th class="num">Citrus</th><th class="num">Date palm</th><th>Verdict</th></tr>
-    <tr class="hl"><td>8-bit</td><td class="num">+0.0 [-0.1, +0.3]</td><td class="num">+0.0 [+0.0, +0.0]</td><td class="num">+0.0 [+0.0, +0.0]</td><td class="num">-0.2 [-0.6, +0.0]</td><td class="num">+1.0 [+0.0, +2.6]</td><td>accept</td></tr>
-    <tr><td>Pruned</td><td class="num">-4.1 [-5.0, -3.2]</td><td class="num">-1.4 [-2.4, -0.6]</td><td class="num">-1.0 [-1.8, -0.3]</td><td class="num">-4.0 [-5.7, -2.4]</td><td class="num">-23.3 [-30.1, -17.1]</td><td>reject</td></tr>
-    <tr><td>Small classifier</td><td class="num">-1.2 [-1.7, -0.6]</td><td class="num">-0.4 [-1.0, +0.0]</td><td class="num">-0.2 [-0.5, +0.0]</td><td class="num">+0.0 [+0.0, +0.0]</td><td class="num">-9.8 [-15.0, -5.2]</td><td>reject</td></tr>
+    <tr class="hl"><td>8-bit</td><td class="num frag" data-frag="q">+0.0 [-0.1, +0.3]</td><td class="num frag" data-frag="q">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="q">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="q">-0.2 [-0.6, +0.0]</td><td class="num frag" data-frag="q">+1.0 [+0.0, +2.6]</td><td class="frag" data-frag="q">accept</td></tr>
+    <tr><td>Pruned</td><td class="num frag" data-frag="p">-4.1 [-5.0, -3.2]</td><td class="num frag" data-frag="p">-1.4 [-2.4, -0.6]</td><td class="num frag" data-frag="p">-1.0 [-1.8, -0.3]</td><td class="num frag" data-frag="p">-4.0 [-5.7, -2.4]</td><td class="num frag" data-frag="p">-23.3 [-30.1, -17.1]</td><td class="frag" data-frag="p">reject</td></tr>
+    <tr><td>Small classifier</td><td class="num frag" data-frag="s">-1.2 [-1.7, -0.6]</td><td class="num frag" data-frag="s">-0.4 [-1.0, +0.0]</td><td class="num frag" data-frag="s">-0.2 [-0.5, +0.0]</td><td class="num frag" data-frag="s">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="s">-9.8 [-15.0, -5.2]</td><td class="frag" data-frag="s">reject</td></tr>
   </table>
-  <aside class="notes"><p>Differences against the 32-bit model in accuracy points, with paired bootstrap intervals. Verdict rule: reject when a point estimate breaks the floor; uncertain when an interval reaches below it; accept otherwise. From the course's run of Lab 4.3.</p></aside>
+  <p class="small mt frag">Only the 8-bit file survives; pruning loses 23 points on date palm, the smallest crop.</p>
+  <aside class="notes"><p>Differences against the 32-bit model in accuracy points, with paired bootstrap intervals. From the course's run of Lab 4.3. The rule and the variants show first. Before each press, ask the room for the verdict on that row from the floor of 1 point overall and 2 per crop. Presses 1 to 3: one variant each. Press 4: the reading.</p></aside>
 </section>
 
 <section class="slide" data-label="Uncertain" id="uncertain-verdict" data-lo="LO7">
@@ -257,13 +264,13 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
   <h2>An uncertain verdict is a request for evidence, not a pass</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>About 200 date-palm leaves: one leaf is half a point.</li>
-      <li>The interval says how many more leaves would settle it.</li>
-      <li>Ask the advisory company for more labelled date-palm leaves before shipping, or keep the larger model for that crop.</li>
+      <li class="frag">About 200 date-palm leaves: one leaf is half a point.</li>
+      <li class="frag">The interval says how many more leaves would settle it.</li>
+      <li class="frag">Ask the advisory company for more labelled date-palm leaves before shipping, or keep the larger model for that crop.</li>
     </ul>
-    <div class="card c-teal"><h4>LO5 evidence</h4><p class="small mb0">A comparison table of size, median and tail latency, and quality loss with an interval.</p></div>
+    <div class="card c-teal frag"><h4>LO5 evidence</h4><p class="small mb0">A comparison table of size, median and tail latency, and quality loss with an interval.</p></div>
   </div>
-  <aside class="notes"><p>The evaluation set is part of the system: a group too small to evaluate is a data-collection task, written into the recommendation.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: why small groups give wide intervals, what the interval tells you, and what to do. Press 4: what LO5 asks for. The evaluation set is part of the system: a group too small to evaluate is a data-collection task, written into the recommendation.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO5">
@@ -290,83 +297,84 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
 <section class="slide" data-label="The path" id="request-path" data-lo="LO7">
-  <div class="kicker">From photo to answer</div>
-  <h2>The agent waits for the whole path, not for the model</h2>
+  <div class="kicker">The whole wait</div>
+  <h2>Every stage between the agent's photo and the answer</h2>
   <div class="flow">
     <div class="step c-teal"><b>Phone</b>scale the photo, encode it</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Network</b>round trip and upload</div>
-    <div class="arrow">→</div>
-    <div class="step c-navy"><b>Laptop</b>decode, resize, the classifier</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Writes</b>farm record, audit copy to head office</div>
+    <div class="arrow frag" data-frag="n">→</div>
+    <div class="step c-cyan frag" data-frag="n"><b>Network</b>round trip and upload</div>
+    <div class="arrow frag" data-frag="l">→</div>
+    <div class="step c-navy frag" data-frag="l"><b>Laptop</b>decode, resize, the classifier</div>
+    <div class="arrow frag" data-frag="w">→</div>
+    <div class="step c-coral frag" data-frag="w"><b>Writes</b>farm record, audit copy to head office</div>
   </div>
-  <p class="small mt">The field app traced every stage of 400 requests of one day. Lab 4.4 starts from that trace.</p>
-  <aside class="notes"><p>Ask the room which stage they think is the largest before showing the next slide. Most say the model, because the week was about the model. The trace is synthetic case data (data/supplied/request_trace.csv); the photo sizes in it are the real PNG sizes of held-out leaves at 224 pixels, the size the field app sends today.</p></aside>
+  <p class="small mt frag">Together these stages form the <dfn>request path</dfn>: the agent waits for all of it. The field app traced every stage of 400 requests of one day.</p>
+  <aside class="notes"><p>The phone shows first. Presses 1 to 3: network, laptop, writes. Press 4: the name, and the trace Lab 4.4 starts from. Ask the room which stage they think is the largest before showing the next slide. Most say the model, because the week was about the model. The trace is synthetic case data (data/supplied/request_trace.csv); the photo sizes in it are the real PNG sizes of held-out leaves at 224 pixels, the size the field app sends today.</p></aside>
 </section>
 
 <section class="slide" data-label="Stages" id="stage-table" data-lo="LO7">
-  <div class="kicker">Measured in Lab 4.4 on the 400 traced requests</div>
-  <h2>The upload is half of the wait; the model is a thousandth</h2>
+  <div class="kicker">400 traced requests of one day</div>
+  <h2>Where the whole request's time goes</h2>
   <table class="t small">
     <tr><th>Stage</th><th class="num">Median ms</th><th class="num">p95 ms</th><th class="num">Share of the wait</th></tr>
-    <tr><td>Phone</td><td class="num">69.6</td><td class="num">93.2</td><td class="num">5.9%</td></tr>
-    <tr><td>Round trip</td><td class="num">108.4</td><td class="num">186.0</td><td class="num">9.5%</td></tr>
-    <tr class="hl"><td>Upload</td><td class="num">552.8</td><td class="num">1,448.0</td><td class="num">55.2%</td></tr>
-    <tr><td>Decode and resize</td><td class="num">9.3</td><td class="num">11.4</td><td class="num">0.8%</td></tr>
-    <tr><td>Model (8-bit file)</td><td class="num">1.2</td><td class="num">1.7</td><td class="num">0.1%</td></tr>
-    <tr><td>Record write</td><td class="num">5.1</td><td class="num">10.3</td><td class="num">0.5%</td></tr>
-    <tr><td>Audit copy to head office</td><td class="num">279.0</td><td class="num">703.9</td><td class="num">28.0%</td></tr>
-    <tr><td><b>Whole request</b></td><td class="num">1,098</td><td class="num">2,067</td><td class="num">100%</td></tr>
+    <tr><td>Phone</td><td class="num frag" data-frag="n">69.6</td><td class="num frag" data-frag="n">93.2</td><td class="num frag" data-frag="n">5.9%</td></tr>
+    <tr><td>Round trip</td><td class="num frag" data-frag="n">108.4</td><td class="num frag" data-frag="n">186.0</td><td class="num frag" data-frag="n">9.5%</td></tr>
+    <tr class="hl"><td>Upload</td><td class="num frag" data-frag="n">552.8</td><td class="num frag" data-frag="n">1,448.0</td><td class="num frag" data-frag="n">55.2%</td></tr>
+    <tr><td>Decode and resize</td><td class="num frag" data-frag="l">9.3</td><td class="num frag" data-frag="l">11.4</td><td class="num frag" data-frag="l">0.8%</td></tr>
+    <tr><td>Model (8-bit file)</td><td class="num frag" data-frag="l">1.2</td><td class="num frag" data-frag="l">1.7</td><td class="num frag" data-frag="l">0.1%</td></tr>
+    <tr><td>Record write</td><td class="num frag" data-frag="l">5.1</td><td class="num frag" data-frag="l">10.3</td><td class="num frag" data-frag="l">0.5%</td></tr>
+    <tr><td>Audit copy to head office</td><td class="num frag" data-frag="w">279.0</td><td class="num frag" data-frag="w">703.9</td><td class="num frag" data-frag="w">28.0%</td></tr>
+    <tr><td><b>Whole request</b></td><td class="num frag" data-frag="w">1,098</td><td class="num frag" data-frag="w">2,067</td><td class="num frag" data-frag="w">100%</td></tr>
   </table>
-  <aside class="notes"><p>Share of the wait is each stage's mean over the mean of the whole request. The budget, on the next slides, is 800 ms at the 95th percentile. Day 1's rule applies to a request as it did to a training step: removing a stage saves at most that stage's time, so a free model would save under 2 ms of a 2-second tail. Fix the largest stage first, then measure again: the order of the stages can change.</p></aside>
+  <p class="small mt frag">The upload is half of the wait; the model is a thousandth. The budget is 800 ms at the 95th percentile.</p>
+  <aside class="notes"><p>Measured in Lab 4.4. Take the room's guesses for the largest stage first. Press 1: phone and network. Press 2: the laptop's stages, the model among them. Press 3: the writes and the whole request. Press 4: the reading and the budget, which the budget slide lists in full. Share of the wait is each stage's mean over the mean of the whole request. Day 1's rule applies to a request as it did to a training step: removing a stage saves at most that stage's time, so a free model would save under 2 ms of a 2-second tail. Fix the largest stage first, then measure again: the order of the stages can change.</p></aside>
 </section>
 
 <section class="slide" data-label="Resize on the phone" id="resize-on-phone" data-lo="LO7">
   <div class="kicker">Fix 1: send only what the model keeps</div>
-  <h2>Resize on the phone to the leaf classifier's 64 pixels: the photo is 17 times smaller</h2>
+  <h2>Resize on the phone to the leaf classifier's 64 pixels</h2>
   <div class="cols cols-3">
     <div class="stat"><div class="big">118.8 kB</div><div class="lbl">median photo the app sends today, 224 pixels</div></div>
-    <div class="stat"><div class="big">6.8 kB</div><div class="lbl">the same leaf resized on the phone to 64 pixels</div></div>
-    <div class="stat"><div class="big">2,067 → 943</div><div class="lbl">milliseconds at p95 for the whole request</div></div>
+    <div class="stat frag"><div class="big">6.8 kB</div><div class="lbl">the same leaf resized on the phone to 64 pixels: 17 times smaller</div></div>
+    <div class="stat frag"><div class="big">2,067 → 943</div><div class="lbl">milliseconds at p95 for the whole request</div></div>
   </div>
-  <p class="small mt">The laptop also decodes less: under 1 ms instead of 15 to 20 ms per photo on the course laptop.</p>
-  <aside class="notes"><p>From the course's run of Lab 4.4: PNG sizes of 40 traced leaves at both sizes, then the measured ratio applied to every traced upload. The laptop decode times were measured on a busy machine; the ratio, not the absolute value, is what the lab uses. The same idea holds for any model with a fixed input size: an image model, an audio model that keeps 16 kHz, a document model that keeps the first pages.</p></aside>
+  <p class="small mt frag">The laptop also decodes less: under 1 ms instead of 15 to 20 ms per photo on the course laptop.</p>
+  <aside class="notes"><p>Today's photo shows first. Before press 1, ask how much smaller a 64-pixel photo will be. Press 1: the size. Before press 2, ask what that does to the tail. Press 2: the whole request. Press 3: the laptop's side. From the course's run of Lab 4.4: PNG sizes of 40 traced leaves at both sizes, then the measured ratio applied to every traced upload. The laptop decode times were measured on a busy machine; the ratio, not the absolute value, is what the lab uses. The same idea holds for any model with a fixed input size: an image model, an audio model that keeps 16 kHz, a document model that keeps the first pages.</p></aside>
 </section>
 
 <section class="slide" data-label="Same filter" id="same-filter" data-lo="LO5 LO7">
   <div class="kicker">Parity again, this time on the phone</div>
-  <h2>The phone must resize with the laptop's filter, or the classes move</h2>
+  <h2>Two resizing filters on the phone, against the laptop's</h2>
   <table class="t">
     <tr><th>Resizing on the phone</th><th class="num">Largest pixel difference</th><th class="num">Same class as today</th></tr>
-    <tr class="hl"><td>Bilinear, as the laptop does</td><td class="num">0</td><td class="num">40 of 40 leaves</td></tr>
-    <tr><td>Nearest neighbour</td><td class="num">116</td><td class="num">18 of 40 leaves</td></tr>
+    <tr class="hl"><td>Bilinear, as the laptop does</td><td class="num frag" data-frag="b">0</td><td class="num frag" data-frag="b">40 of 40 leaves</td></tr>
+    <tr><td>Nearest neighbour</td><td class="num frag" data-frag="n">116</td><td class="num frag" data-frag="n">18 of 40 leaves</td></tr>
   </table>
-  <p class="small mt">Moving a preprocessing step to another device is an export: check parity on many inputs.</p>
-  <aside class="notes"><p>From the course's run of Lab 4.4 with the 8-bit file. Session 1 named the resizing filter as one of the parity breakers in the field; here it is measured. Phone image libraries default to different filters: state the filter in the app's specification and test it in the app's own build.</p></aside>
+  <p class="small mt frag">The phone must resize with the laptop's filter, or the classes move. Moving a preprocessing step to another device is an export: check parity on many inputs.</p>
+  <aside class="notes"><p>From the course's run of Lab 4.4 with the 8-bit file. Before the presses, ask how many of 40 leaves keep their class with each filter. Press 1: bilinear. Press 2: nearest neighbour. Press 3: the rule. Session 1 named the resizing filter as one of the parity breakers in the field; here it is measured. Phone image libraries default to different filters: state the filter in the app's specification and test it in the app's own build.</p></aside>
 </section>
 
 <section class="slide" data-label="Writes off the path" id="writes-off-path" data-lo="LO7">
   <div class="kicker">Fix 2: the reply does not wait for every write</div>
-  <h2>Writes the agent does not need leave the request path through an outbox</h2>
+  <h2>Which writes must the reply wait for?</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Stays on the path</h4><p class="small mb0">The farm record: the agent must not leave the farm without it. 5 ms at the median.</p></div>
-    <div class="card c-coral"><h4>Leaves the path</h4><p class="small mb0">The audit copy for head office: put in an outbox at once; a worker sends it in the background. 279 ms at the median.</p></div>
+    <div class="card c-teal frag"><h4>Stays on the path</h4><p class="small mb0">The farm record: the agent must not leave the farm without it. 5 ms at the median.</p></div>
+    <div class="card c-coral frag"><h4>Leaves the path</h4><p class="small mb0">The audit copy for head office: put at once in an <dfn>outbox</dfn>, a queue the reply does not wait for; a worker sends it in the background. 279 ms at the median.</p></div>
   </div>
-  <div class="callout warn mt"><b>Nothing may be lost.</b> The outbox is a table written in the same transaction as the record, so a restart keeps it. AE-204 treats durable queues and retries.</div>
-  <aside class="notes"><p>In Lab 4.4 handle() returns in microseconds and the worker still sends every audit copy. Ask the room for other writes that can leave the path: usage analytics, a copy for the data team, a notification. Ask also for one that cannot: anything the reply depends on.</p></aside>
+  <div class="callout warn mt frag"><b>Nothing may be lost.</b> The outbox is a table written in the same transaction as the record, so a restart keeps it.</div>
+  <aside class="notes"><p>Press 1: the write the agent needs. Press 2: the write that can leave the path, and where it goes. Press 3: why the outbox must be durable; durable queues and retries are AE-204's subject. In Lab 4.4 handle() returns in microseconds and the worker still sends every audit copy. Ask the room for other writes that can leave the path: usage analytics, a copy for the data team, a notification. Ask also for one that cannot: anything the reply depends on.</p></aside>
 </section>
 
 <section class="slide" data-label="After" id="path-after" data-lo="LO7">
-  <div class="kicker">Measured in Lab 4.4: p95 of the whole request</div>
-  <h2>Two changes take the tail from 2,067 ms to 311 ms, inside the 800 ms budget</h2>
+  <div class="kicker">p95 of the whole request</div>
+  <h2>The whole request's tail after each fix</h2>
   <div class="bars">
     <div class="row"><span>Today</span><div class="bar c-coral" style="--w:100%"></div><span class="val">2,067 ms</span></div>
-    <div class="row"><span>Resized on the phone</span><div class="bar c-amber" style="--w:46%"></div><span class="val">943 ms</span></div>
-    <div class="row"><span>And audit copy off the path</span><div class="bar c-teal" style="--w:15%"></div><span class="val">311 ms</span></div>
+    <div class="row"><span>Resized on the phone</span><div class="bar c-amber frag" data-frag="r" style="--w:46%"></div><span class="val frag" data-frag="r">943 ms</span></div>
+    <div class="row"><span>And audit copy off the path</span><div class="bar c-teal frag" data-frag="a" style="--w:15%"></div><span class="val frag" data-frag="a">311 ms</span></div>
   </div>
-  <p class="small mt">The first fix alone still missed the budget. After it, the audit copy became the largest stage.</p>
-  <aside class="notes"><p>From the course's run of Lab 4.4. The median moved from 1,098 ms to about 230 ms. The tail moved more than the median because the slow links and the slow head-office calls were the tail.</p></aside>
+  <p class="small mt frag">Two changes take the tail from 2,067 ms to 311 ms, inside the 800 ms budget. The first fix alone still missed it; after it, the audit copy became the largest stage.</p>
+  <aside class="notes"><p>From the course's run of Lab 4.4. Today shows first. Press 1: the first fix. Before press 2, ask whether moving the audit copy will be enough. Press 2: the second fix. Press 3: the reading. The median moved from 1,098 ms to about 230 ms. The tail moved more than the median because the slow links and the slow head-office calls were the tail.</p></aside>
 </section>
 
 <section class="slide" data-label="Budget" id="case-budget" data-lo="LO7">
@@ -385,17 +393,18 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
 </section>
 
 <section class="slide" data-label="The table" id="results-table" data-lo="LO7">
-  <div class="kicker">Supplied to Lab 4.4: every variant on one laptop</div>
-  <h2>Only the 8-bit file meets every model line; the faster pruned model fails on date palm</h2>
+  <div class="kicker">Every variant on one laptop</div>
+  <h2>Five variants against the model lines of the budget</h2>
   <table class="t small">
     <tr><th>Variant</th><th>Runtime</th><th class="num">MB</th><th class="num">p95 ms</th><th class="num">Peak MB</th><th class="num">Accuracy</th><th class="num">Worst crop</th><th>Budget</th></tr>
-    <tr><td>Classifier 32-bit</td><td>PyTorch eager</td><td class="num">1.17</td><td class="num">12.0</td><td class="num">227</td><td class="num">99.1%</td><td>none</td><td>fails: file, memory</td></tr>
-    <tr><td>Classifier 32-bit</td><td>ONNX Runtime</td><td class="num">1.16</td><td class="num">2.4</td><td class="num">68</td><td class="num">99.1%</td><td>none</td><td>fails: file</td></tr>
-    <tr class="hl"><td>Classifier 8-bit</td><td>ONNX Runtime</td><td class="num">0.31</td><td class="num">1.6</td><td class="num">66</td><td class="num">99.1%</td><td>citrus, -0.2 points</td><td>meets every line</td></tr>
-    <tr><td>Classifier pruned</td><td>ONNX Runtime</td><td class="num">0.29</td><td class="num">1.1</td><td class="num">65</td><td class="num">95.0%</td><td>date palm, -23.3 points</td><td>fails: quality, date palm</td></tr>
-    <tr><td>Small classifier</td><td>ONNX Runtime</td><td class="num">0.29</td><td class="num">1.2</td><td class="num">65</td><td class="num">97.9%</td><td>date palm, -9.8 points</td><td>fails: quality, date palm</td></tr>
+    <tr><td>Classifier 32-bit</td><td>PyTorch eager</td><td class="num">1.17</td><td class="num">12.0</td><td class="num">227</td><td class="num">99.1%</td><td>none</td><td class="frag" data-frag="v">fails: file, memory</td></tr>
+    <tr><td>Classifier 32-bit</td><td>ONNX Runtime</td><td class="num">1.16</td><td class="num">2.4</td><td class="num">68</td><td class="num">99.1%</td><td>none</td><td class="frag" data-frag="v">fails: file</td></tr>
+    <tr class="hl"><td>Classifier 8-bit</td><td>ONNX Runtime</td><td class="num">0.31</td><td class="num">1.6</td><td class="num">66</td><td class="num">99.1%</td><td>citrus, -0.2 points</td><td class="frag" data-frag="v">meets every line</td></tr>
+    <tr><td>Classifier pruned</td><td>ONNX Runtime</td><td class="num">0.29</td><td class="num">1.1</td><td class="num">65</td><td class="num">95.0%</td><td>date palm, -23.3 points</td><td class="frag" data-frag="v">fails: quality, date palm</td></tr>
+    <tr><td>Small classifier</td><td>ONNX Runtime</td><td class="num">0.29</td><td class="num">1.2</td><td class="num">65</td><td class="num">97.9%</td><td>date palm, -9.8 points</td><td class="frag" data-frag="v">fails: quality, date palm</td></tr>
   </table>
-  <aside class="notes"><p>Measured by labs/_tools/make_results.py on the course laptop: batch 1, four threads, 300 calls after 30 warm-up on the 40-leaf mix; peak memory of a fresh serving session; accuracy on the 2,000 held-out leaves. The 8-bit file is the right file for the model's own lines; on the agent's wait it changes the tail by under a millisecond. Energy per prediction is the lab's stretch: time per prediction times an assumed power, with the assumption written next to the number.</p></aside>
+  <p class="small mt frag">Only the 8-bit file meets every model line; the faster pruned model fails on date palm.</p>
+  <aside class="notes"><p>Supplied to Lab 4.4. The measurements show first; ask the room to check each row against the budget before the press. Press 1: the verdicts. Press 2: the reading. Measured by labs/_tools/make_results.py on the course laptop: batch 1, four threads, 300 calls after 30 warm-up on the 40-leaf mix; peak memory of a fresh serving session; accuracy on the 2,000 held-out leaves. The 8-bit file is the right file for the model's own lines; on the agent's wait it changes the tail by under a millisecond. Energy per prediction is the lab's stretch: time per prediction times an assumed power, with the assumption written next to the number.</p></aside>
 </section>
 
 <section class="slide" data-label="Ordering" id="order-by-impact" data-lo="LO7">
@@ -403,11 +412,11 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
   <h2>List changes by measured impact, largest first, each with its check</h2>
   <table class="t small">
     <tr><th>#</th><th>Change</th><th class="num">p95 saved</th><th>Check</th></tr>
-    <tr><td>1</td><td>Resize on the phone, same filter</td><td class="num">1,124 ms</td><td>pixel parity on 40 leaves</td></tr>
-    <tr><td>2</td><td>Audit copy through an outbox</td><td class="num">632 ms</td><td>every copy sent</td></tr>
-    <tr><td>3</td><td>8-bit model file</td><td class="num">0.8 ms</td><td>paired, per crop (Session 3)</td></tr>
+    <tr class="frag"><td>1</td><td>Resize on the phone, same filter</td><td class="num">1,124 ms</td><td>pixel parity on 40 leaves</td></tr>
+    <tr class="frag"><td>2</td><td>Audit copy through an outbox</td><td class="num">632 ms</td><td>every copy sent</td></tr>
+    <tr class="frag"><td>3</td><td>8-bit model file</td><td class="num">0.8 ms</td><td>paired, per crop (Session 3)</td></tr>
   </table>
-  <aside class="notes"><p>This is the capstone's largest rubric line (25 points). A change that did nothing is still evidence: it tells the next engineer not to try it again on that machine. Ask the room how the log would read had the team started from the model: three days of work, row 3 first.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: one change each, largest first. This is the capstone's largest rubric line (25 points). A change that did nothing is still evidence: it tells the next engineer not to try it again on that machine. Ask the room how the log would read had the team started from the model: three days of work, row 3 first.</p></aside>
 </section>
 
 <section class="slide" data-label="Capstone brief" id="capstone-brief" data-lo="LO7">
@@ -415,13 +424,13 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
   <h2>Your optimisation study: a model, its path, a device, a budget, a repository</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>A model of your choice: the leaf classifier, the questions model, or your own that runs on a laptop processor or a free notebook GPU.</li>
-      <li>A public repository whose README follows <code>labs/capstone/README_template.md</code>.</li>
-      <li>Baseline profile of the whole path, changes ordered by measured impact, final latency, memory and quality against your budget, with intervals and the hardware.</li>
+      <li class="frag">A model of your choice: the leaf classifier, the questions model, or your own that runs on a laptop processor or a free notebook GPU.</li>
+      <li class="frag">A public repository whose README follows <code>labs/capstone/README_template.md</code>.</li>
+      <li class="frag">Baseline profile of the whole path, changes ordered by measured impact, final latency, memory and quality against your budget, with intervals and the hardware.</li>
     </ul>
-    <div class="card c-coral"><h4>The defence</h4><p class="small mb0">Eight minutes and four of questions. You re-run your benchmark live, predict the effect of a change the assessor proposes, then measure it.</p></div>
+    <div class="card c-coral frag"><h4>The defence</h4><p class="small mb0">Eight minutes and four of questions. You re-run your benchmark live, predict the effect of a change the assessor proposes, then measure it.</p></div>
   </div>
-  <aside class="notes"><p>AI-full in the capstone, which the participant defends live: an assistant may write code, but the participant must predict and explain every number. Profiler outputs, benchmark logs and the commit history are the authenticity evidence. Lab 4.4's last step writes the plan.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: the model, the repository, what the study contains. Press 4: the defence. AI-full in the capstone, which the participant defends live: an assistant may write code, but the participant must predict and explain every number. Profiler outputs, benchmark logs and the commit history are the authenticity evidence. Lab 4.4's last step writes the plan.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO7">
@@ -449,11 +458,11 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
   <div class="kicker">Day 4 recap</div>
   <h2>Three things to keep from the course</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Measure first</h4><p class="small mb0">Profile the whole path, fix the largest stage, measure again.</p></div>
-    <div class="card c-cyan"><h4>Honest numbers</h4><p class="small mb0">Warm-up, repetitions, fixed inputs, intervals, the machine, a re-run within 10%.</p></div>
-    <div class="card c-coral"><h4>Quality must survive</h4><p class="small mb0">Every speed-up is checked, paired and per group, against a floor set in advance.</p></div>
+    <div class="card c-teal frag"><h4>Measure first</h4><p class="small mb0">Profile the whole path, fix the largest stage, measure again.</p></div>
+    <div class="card c-cyan frag"><h4>Honest numbers</h4><p class="small mb0">Warm-up, repetitions, fixed inputs, intervals, the machine, a re-run within 10%.</p></div>
+    <div class="card c-coral frag"><h4>Quality must survive</h4><p class="small mb0">Every speed-up is checked, paired and per group, against a floor set in advance.</p></div>
   </div>
-  <aside class="notes"><p>Beyond one machine: serving under load and cost at scale are in AE-205 and AE-401; fine-tuning and distillation in practice in AE-310.</p></aside>
+  <aside class="notes"><p>Before each press, ask the room for the idea, then show the card. Beyond one machine: serving under load and cost at scale are in AE-205 and AE-401; fine-tuning and distillation in practice in AE-310.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-capstone">

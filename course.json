@@ -886,7 +886,15 @@
     "pruning|prune|pruned",
     "unstructured pruning",
     "structured pruning",
-    "distillation|distil|distilled"
+    "distillation|distil|distilled",
+    "exchange format",
+    "parity",
+    "dynamic batch axis",
+    "bootstrap|bootstrapping",
+    "paired comparison",
+    "McNemar's test|McNemar",
+    "request path",
+    "outbox"
   ],
   "tools": [
     {
