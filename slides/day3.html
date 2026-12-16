@@ -26,28 +26,29 @@
 
 <section class="slide" data-label="Two goals" id="latency-vs-throughput" data-lo="LO4 LO6">
   <div class="kicker">Two kinds of work at the advisory company</div>
-  <h2>Latency is how long one request waits; throughput is how many finish per second</h2>
+  <h2>Latency is how long one request waits; <dfn>throughput</dfn> is how many finish per second</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>In the office: latency</h4><p class="small mb0">An agent photographs one leaf and waits. Budget: 15 ms at the 95th percentile.</p></div>
-    <div class="card c-coral"><h4>At night: throughput</h4><p class="small mb0">The office re-scores the day's archive. Nobody waits for one leaf; the job must finish.</p></div>
+    <div class="card c-teal frag"><h4>In the office: latency</h4><p class="small mb0">An agent photographs one leaf and waits. Budget: 15 ms at the 95th percentile.</p></div>
+    <div class="card c-coral frag"><h4>At night: throughput</h4><p class="small mb0">The office re-scores the day's archive. Nobody waits for one leaf; the job must finish.</p></div>
   </div>
-  <aside class="notes"><p>The advisory company is the case organisation, a private farm-advisory company. Same model, two objectives. Most serving decisions (batch size, threads, replicas) trade one for the other.</p></aside>
+  <aside class="notes"><p>The advisory company is the case organisation, a private farm-advisory company. Press 1: the office, where one agent waits. Press 2: the night archive, where nobody waits. Same model, two objectives. Most serving decisions (batch size, threads, replicas) trade one for the other.</p></aside>
 </section>
 
 <section class="slide" data-label="Batching" id="batch-sweep" data-lo="LO4">
-  <div class="kicker">Measured in Lab 3.1: the leaf classifier in PyTorch, four threads</div>
-  <h2>Batching raises throughput until the cores are busy, and raises latency all the way</h2>
+  <div class="kicker">The leaf classifier in PyTorch, four threads</div>
+  <h2>The leaf classifier at batch sizes from 1 to 64</h2>
   <table class="t small">
     <tr><th>Batch</th><th class="num">Median ms per batch</th><th class="num">ms per leaf</th><th class="num">Leaves per s</th></tr>
     <tr><td class="num">1</td><td class="num">7.9</td><td class="num">7.9</td><td class="num">126</td></tr>
-    <tr><td class="num">2</td><td class="num">12.5</td><td class="num">6.3</td><td class="num">159</td></tr>
-    <tr><td class="num">4</td><td class="num">19.7</td><td class="num">4.9</td><td class="num">203</td></tr>
-    <tr class="hl"><td class="num">8</td><td class="num">37.8</td><td class="num">4.7</td><td class="num">212</td></tr>
-    <tr><td class="num">16</td><td class="num">81.0</td><td class="num">5.1</td><td class="num">198</td></tr>
-    <tr><td class="num">32</td><td class="num">212.2</td><td class="num">6.6</td><td class="num">151</td></tr>
-    <tr><td class="num">64</td><td class="num">318.2</td><td class="num">5.0</td><td class="num">201</td></tr>
+    <tr><td class="num">2</td><td class="num frag" data-frag="a">12.5</td><td class="num frag" data-frag="a">6.3</td><td class="num frag" data-frag="a">159</td></tr>
+    <tr><td class="num">4</td><td class="num frag" data-frag="a">19.7</td><td class="num frag" data-frag="a">4.9</td><td class="num frag" data-frag="a">203</td></tr>
+    <tr class="hl"><td class="num">8</td><td class="num frag" data-frag="a">37.8</td><td class="num frag" data-frag="a">4.7</td><td class="num frag" data-frag="a">212</td></tr>
+    <tr><td class="num">16</td><td class="num frag" data-frag="b">81.0</td><td class="num frag" data-frag="b">5.1</td><td class="num frag" data-frag="b">198</td></tr>
+    <tr><td class="num">32</td><td class="num frag" data-frag="b">212.2</td><td class="num frag" data-frag="b">6.6</td><td class="num frag" data-frag="b">151</td></tr>
+    <tr><td class="num">64</td><td class="num frag" data-frag="b">318.2</td><td class="num frag" data-frag="b">5.0</td><td class="num frag" data-frag="b">201</td></tr>
   </table>
-  <aside class="notes"><p>Numbers from the course's run of Lab 3.1 (full mode). Batch 1 is memory-bound: the weights are read for one leaf. Larger batches reuse each weight for more leaves (Lab 1.1's intensity argument) until compute binds.</p></aside>
+  <p class="small mt frag">Throughput rises until the cores are busy, near batch 8; the time of each batch rises all the way.</p>
+  <aside class="notes"><p>Numbers from the course's run of Lab 3.1 (full mode). Batch 1 shows first. Before press 1, ask what a batch of 2 does to the time per leaf. Press 1: batches 2 to 8. Before press 2, ask whether the gain continues. Press 2: batches 16 to 64, where it stops; the rows above 8 are noisy, so read the trend. Press 3: the verdict. Batch 1 is memory-bound: the weights are read for one leaf. Larger batches reuse each weight for more leaves (Lab 1.1's intensity argument) until compute binds.</p></aside>
 </section>
 
 <section class="slide" data-label="The wait" id="batch-wait" data-lo="LO4 LO6">
@@ -56,44 +57,45 @@
   <div class="cols cols-2">
     <div class="card c-navy"><h4>average wait = (b - 1) / (2 x rate)</h4><p class="small mb0">plus the batch's own time. At 2 leaves per second a batch of 8 makes the average leaf wait about 1.75 s before computing starts.</p></div>
     <ul class="bullets small">
-      <li>Office, 2 leaves per second: batch 1 is the only batch that meets the budget.</li>
-      <li>Night archive, 200 per second: larger batches fill fast and serve more.</li>
-      <li>A fixed batch size waits for its last request, however long that takes.</li>
+      <li class="frag">Office, 2 leaves per second: batch 1 is the only batch that meets the budget.</li>
+      <li class="frag">Night archive, 200 per second: larger batches fill fast and serve more.</li>
+      <li class="frag">A fixed batch size waits for its last request, however long that takes.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Lab 3.1 step 3 computes this for both rates from the measured batch times. The next slide replaces the fixed batch with the rule serving systems use.</p></aside>
+  <aside class="notes"><p>Work the formula on the board before the presses: (8 - 1) / (2 x 2) = 1.75 s. Presses 1 to 3: the office, the night archive, and the general problem. Lab 3.1 step 3 computes this for both rates from the measured batch times. The next slide replaces the fixed batch with the rule serving systems use.</p></aside>
 </section>
 
 <section class="slide" data-label="Dynamic batcher" id="dynamic-batcher" data-lo="LO4 LO6">
   <div class="kicker">Batching the requests already in flight</div>
-  <h2>A dynamic batcher starts a batch when it is full or when the oldest request has waited long enough</h2>
+  <h2>A <dfn data-term="dynamic batcher|dynamic batching">dynamic batcher</dfn> starts a batch when it is full or when the oldest request has waited long enough</h2>
   <div class="flow">
     <div class="step c-teal"><b>Queue</b>requests arrive one by one, at random</div>
-    <div class="arrow">→</div>
-    <div class="step c-navy"><b>Rule</b>start at <i>max batch</i> requests, or after <i>max wait</i> ms</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Worker</b>one pass over the batch, when it is free</div>
+    <div class="arrow frag" data-frag="r">→</div>
+    <div class="step c-navy frag" data-frag="r"><b>Rule</b>start at <i>max batch</i> requests, or after <i>max wait</i> ms</div>
+    <div class="arrow frag" data-frag="w">→</div>
+    <div class="step c-coral frag" data-frag="w"><b>Worker</b>one pass over the batch, when it is free</div>
   </div>
   <ul class="bullets small mt">
-    <li><b>Max wait</b> caps the extra latency a request can pay for company.</li>
-    <li><b>Max batch</b> caps the memory and the time of one pass.</li>
-    <li>On a graphics processor, batch 1 leaves most of the device idle: batching buys even more there.</li>
+    <li class="frag"><b>Max wait</b> caps the extra latency a request can pay for company.</li>
+    <li class="frag"><b>Max batch</b> caps the memory and the time of one pass.</li>
+    <li class="frag">On a GPU, batch 1 leaves most of the device idle: batching buys more there.</li>
   </ul>
-  <aside class="notes"><p>Serving systems expose exactly these two settings: Triton Inference Server's dynamic batcher (a maximum batch size and max_queue_delay_microseconds) and TorchServe (batchSize and maxBatchDelay). Lab 3.1 step 4 has participants write the rule in four lines; the course's simulator runs it on their measured batch times. Sources: NVIDIA Triton Inference Server, dynamic batcher; TorchServe, batch inference.</p></aside>
+  <aside class="notes"><p>Presses 1 and 2: the rule and the worker. Presses 3 to 5: what each setting caps, and the GPU case. Serving systems expose exactly these two settings: Triton Inference Server's dynamic batcher (a maximum batch size and max_queue_delay_microseconds) and TorchServe (batchSize and maxBatchDelay). Lab 3.1 step 4 has participants write the rule in four lines; the course's simulator runs it on their measured batch times. Sources: NVIDIA Triton Inference Server, dynamic batcher; TorchServe, batch inference.</p></aside>
 </section>
 
 <section class="slide" data-label="Batcher results" id="dynamic-batcher-sim" data-lo="LO4 LO6">
-  <div class="kicker">Simulated in Lab 3.1 with the batch times of the course's run</div>
-  <h2>At the regional peak the batcher keeps up; in a quiet office its wait is pure cost</h2>
+  <div class="kicker">Simulated with the course's measured batch times</div>
+  <h2>Two traffic levels, with and without the batcher</h2>
   <table class="t small">
     <tr><th>Traffic</th><th>Setting</th><th class="num">Median ms</th><th class="num">p95 ms</th><th class="num">Mean batch</th></tr>
-    <tr><td>150 leaves per second</td><td>one leaf at a time</td><td class="num">4,149</td><td class="num">7,902</td><td class="num">1.0</td></tr>
-    <tr class="hl"><td>150 leaves per second</td><td>max batch 8, max wait 2 ms</td><td class="num">21.9</td><td class="num">48.9</td><td class="num">2.3</td></tr>
-    <tr><td>150 leaves per second</td><td>max batch 8, max wait 10 ms</td><td class="num">26.8</td><td class="num">53.0</td><td class="num">3.1</td></tr>
-    <tr><td>2 leaves per second</td><td>one leaf at a time</td><td class="num">7.9</td><td class="num">7.9</td><td class="num">1.0</td></tr>
-    <tr><td>2 leaves per second</td><td>max batch 8, max wait 10 ms</td><td class="num">17.9</td><td class="num">17.9</td><td class="num">1.0</td></tr>
+    <tr><td>150 leaves per second</td><td>one leaf at a time</td><td class="num frag" data-frag="a">4,149</td><td class="num frag" data-frag="a">7,902</td><td class="num frag" data-frag="a">1.0</td></tr>
+    <tr class="hl"><td>150 leaves per second</td><td>max batch 8, max wait 2 ms</td><td class="num frag" data-frag="b">21.9</td><td class="num frag" data-frag="b">48.9</td><td class="num frag" data-frag="b">2.3</td></tr>
+    <tr><td>150 leaves per second</td><td>max batch 8, max wait 10 ms</td><td class="num frag" data-frag="b">26.8</td><td class="num frag" data-frag="b">53.0</td><td class="num frag" data-frag="b">3.1</td></tr>
+    <tr><td>2 leaves per second</td><td>one leaf at a time</td><td class="num frag" data-frag="c">7.9</td><td class="num frag" data-frag="c">7.9</td><td class="num frag" data-frag="c">1.0</td></tr>
+    <tr><td>2 leaves per second</td><td>max batch 8, max wait 10 ms</td><td class="num frag" data-frag="c">17.9</td><td class="num frag" data-frag="c">17.9</td><td class="num frag" data-frag="c">1.0</td></tr>
   </table>
-  <aside class="notes"><p>One leaf takes 7.9 ms, so one worker finishes at most about 126 leaves a second: at 150 a second the queue grows for as long as the peak lasts. Batches of two or three leaves cost less per leaf (12.5 ms for two), so the same worker keeps up. In the office a leaf almost never finds another in flight, so each one waits the full 10 ms for nothing. Simulation of 6,000 random arrivals (regional) and 2,000 (office) with fixed seeds; the participant's run uses their own batch times.</p></aside>
+  <p class="small mt frag">At the regional peak the batcher keeps up; in a quiet office its wait is pure cost.</p>
+  <aside class="notes"><p>The settings show first; before each press, ask for a prediction. Press 1: one leaf at a time at the regional peak. Press 2: the batcher at the peak. Press 3: the quiet office. Press 4: the verdict. One leaf takes 7.9 ms, so one worker finishes at most about 126 leaves a second: at 150 a second the queue grows for as long as the peak lasts. Batches of two or three leaves cost less per leaf (12.5 ms for two), so the same worker keeps up. In the office a leaf almost never finds another in flight, so each one waits the full 10 ms for nothing. Simulation of 6,000 random arrivals (regional) and 2,000 (office) with fixed seeds; the participant's run uses their own batch times.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO4">
@@ -121,58 +123,60 @@
 
 <section class="slide" data-label="Questions model" id="meet-questions-model" data-lo="LO1 LO3">
   <div class="kicker">The language model on the laptop</div>
-  <h2>The questions model: a small open-weight model the course trained, shipped in the repository</h2>
+  <h2>The questions model: a small language model the course trained, shipped in the repository</h2>
+  <div class="callout recap"><b>Recap.</b> A <dfn>token</dfn> is the unit of text a language model reads and writes. A decoder-only <b>transformer</b> writes one token per pass, each new token attending to all the earlier ones.</div>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>A decoder-only transformer: 6 layers, width 128, 4 heads, a context of 512.</li>
-      <li>1.27 million parameters; one token is one character.</li>
-      <li>Trained on the advisory company's synthetic facts; it answers the farmer questions of the case.</li>
+      <li class="frag">The questions model is one: 6 layers, width 128, 4 heads, a context of 512 tokens.</li>
+      <li class="frag">1.27 million parameters; one token is one character.</li>
+      <li class="frag">Trained on the case's synthetic farm facts.</li>
     </ul>
-    <div class="card c-teal"><h4>Why so small</h4><p class="small mb0">Every lab runs on a laptop processor and nothing is downloaded. The arithmetic of prefill, decode and the cache is the same at any size.</p></div>
+    <div class="card c-teal frag"><h4>Why so small</h4><p class="small mb0">Every lab runs on a laptop, nothing downloaded; the arithmetic is the same at any size.</p></div>
   </div>
-  <aside class="notes"><p>Be honest with the room: the questions model is a teaching model, far smaller than any assistant they use. What transfers is the method and the formulas; the slide after the measurements scales them to a real model's shape. Runtimes such as llama.cpp and Ollama run real small models on laptops with the same two phases.</p></aside>
+  <aside class="notes"><p>The recap shows first: tokens and the transformer are AE-202's, and one line is all this course needs. Presses 1 to 3: the model's shape, size and data. Press 4: why so small. Be honest with the room: the questions model is a teaching model, far smaller than any assistant they use. What transfers is the method and the formulas; the slide after the measurements scales them to a real model's shape. Runtimes such as llama.cpp and Ollama run real small models on laptops with the same two phases.</p></aside>
 </section>
 
 <section class="slide" data-label="Two phases" id="prefill-decode" data-lo="LO1">
-  <div class="kicker">Prefill and decode</div>
+  <div class="kicker">Two phases of one answer</div>
   <h2>Reading the prompt is one big pass; writing the answer is one pass per token</h2>
   <div class="flow">
-    <div class="step c-teal"><b>Prefill</b>all prompt tokens at once: many rows, compute-bound; ends with the first token</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Decode</b>one token per pass, reading every weight and the cache: memory-bound at batch 1</div>
+    <div class="step c-teal"><b><dfn>Prefill</dfn></b>all prompt tokens at once: many rows, compute-bound; ends with the first token</div>
+    <div class="arrow frag" data-frag="d">→</div>
+    <div class="step c-coral frag" data-frag="d"><b><dfn data-term="decode phase|decode step">Decode</dfn></b>one token per pass, reading every weight each time: memory-bound at batch 1</div>
   </div>
   <div class="cols cols-2 mt">
-    <div class="card c-teal flat"><h4>Time to first token</h4><p class="small mb0">What the farmer feels before anything appears. Grows with the prompt.</p></div>
-    <div class="card c-coral flat"><h4>Tokens per second</h4><p class="small mb0">How fast the answer streams. Depends on bytes read per token.</p></div>
+    <div class="card c-teal flat frag"><h4><dfn data-term="time to first token|TTFT">Time to first token</dfn> (TTFT)</h4><p class="small mb0">What the farmer feels before anything appears. Grows with the prompt.</p></div>
+    <div class="card c-coral flat frag"><h4>Tokens per second</h4><p class="small mb0">How fast the answer streams. Depends on bytes read per token.</p></div>
   </div>
-  <aside class="notes"><p>Tie back to Lab 1.1: decode at batch 1 is layer A at batch 1, far below the ridge point. That is why quantised weights speed decoding up in runtimes built for it (Session 3).</p></aside>
+  <aside class="notes"><p>Prefill shows first. Before press 1, ask what the model must do for each word of its answer. Press 1: the decode phase. Press 2: the number the farmer feels first. Press 3: the number that sets how fast the answer streams. Tie back to Lab 1.1: decode at batch 1 is layer A at batch 1, far below the ridge point. That is why quantised weights speed decoding up in runtimes built for it (Session 3).</p></aside>
 </section>
 
 <section class="slide" data-label="Measured" id="lm-measured" data-lo="LO3">
-  <div class="kicker">Measured in Lab 3.2: farm notes before the question</div>
-  <h2>Time to first token grows with the context; decoding slows far less</h2>
+  <div class="kicker">Farm notes pasted before the question</div>
+  <h2>Three lengths of farm notes: first token and decode speed</h2>
   <table class="t">
     <tr><th>Notes (characters)</th><th class="num">Prompt tokens</th><th class="num">TTFT ms</th><th class="num">Decode tokens per s</th></tr>
-    <tr><td class="num">64</td><td class="num">136</td><td class="num">13.9</td><td class="num">233</td></tr>
-    <tr><td class="num">256</td><td class="num">328</td><td class="num">30.3</td><td class="num">220</td></tr>
-    <tr><td class="num">448</td><td class="num">432</td><td class="num">45.1</td><td class="num">163</td></tr>
+    <tr><td class="num">64</td><td class="num">136</td><td class="num frag" data-frag="t">13.9</td><td class="num frag" data-frag="d">233</td></tr>
+    <tr><td class="num">256</td><td class="num">328</td><td class="num frag" data-frag="t">30.3</td><td class="num frag" data-frag="d">220</td></tr>
+    <tr><td class="num">448</td><td class="num">432</td><td class="num frag" data-frag="t">45.1</td><td class="num frag" data-frag="d">163</td></tr>
   </table>
-  <aside class="notes"><p>Numbers from the course's run of Lab 3.2 (full mode, four threads, PyTorch eager). For a model this small, much of each decode step is Python and framework overhead rather than arithmetic; a runtime written for inference removes most of it.</p></aside>
+  <p class="small mt frag">Time to first token grows with the context; decoding slows far less.</p>
+  <aside class="notes"><p>Numbers from the course's run of Lab 3.2 (full mode, four threads, PyTorch eager). The prompt lengths show first. Before press 1, ask what a prompt three times longer does to the first token. Press 1: TTFT. Press 2: decode speed. Press 3: the verdict. For a model this small, much of each decode step is Python and framework overhead rather than arithmetic; a runtime written for inference removes most of it.</p></aside>
 </section>
 
 <section class="slide" data-label="Output cost" id="output-cost" data-lo="LO1 LO7">
   <div class="kicker">Every output token is one more decode step</div>
   <h2>The wait for a whole answer grows with its length</h2>
   <div class="cols cols-2">
-    <div class="card c-navy"><h4>answer time = TTFT + (output tokens - 1) / decode speed</h4><p class="small mb0">The questions model, 64 characters of notes: TTFT 13.9 ms, 233 tokens per second (Lab 3.2).</p></div>
+    <div class="card c-navy"><h4>answer time = TTFT + (output tokens - 1) / decode speed</h4><p class="small mb0">The questions model, 64 characters of notes: TTFT 13.9 ms, 233 tokens per second.</p></div>
     <table class="t small">
       <tr><th class="num">Output tokens</th><th class="num">Answer ms</th><th class="num">Share in decode</th></tr>
-      <tr><td class="num">40</td><td class="num">181</td><td class="num">92%</td></tr>
-      <tr><td class="num">120</td><td class="num">525</td><td class="num">97%</td></tr>
-      <tr><td class="num">240</td><td class="num">1,040</td><td class="num">99%</td></tr>
+      <tr><td class="num">40</td><td class="num frag" data-frag="a">181</td><td class="num frag" data-frag="a">92%</td></tr>
+      <tr><td class="num">120</td><td class="num frag" data-frag="b">525</td><td class="num frag" data-frag="b">97%</td></tr>
+      <tr><td class="num">240</td><td class="num frag" data-frag="c">1,040</td><td class="num frag" data-frag="c">99%</td></tr>
     </table>
   </div>
-  <aside class="notes"><p>Computed from the course's measured TTFT and decode speed at 64 characters of notes; Lab 3.2 step 2 measures the same three caps and prints the prediction beside the measurement. Decode slows a little as the context grows, so long answers measure slightly above the prediction. The point survives any machine: past a few words, the answer's length, not the prompt, decides the wait.</p></aside>
+  <aside class="notes"><p>Ask the room to compute the 40-token row with the formula before press 1: 13.9 ms plus 39 tokens at 233 per second is about 181 ms. Presses 1 to 3: one answer length each. Computed from the course's measured TTFT and decode speed at 64 characters of notes (Lab 3.2); Lab 3.2 step 2 measures the same three caps and prints the prediction beside the measurement. Decode slows a little as the context grows, so long answers measure slightly above the prediction. The point survives any machine: past a few words, the answer's length, not the prompt, decides the wait.</p></aside>
 </section>
 
 <section class="slide" data-label="Output cap" id="output-cap" data-lo="LO1 LO7">
@@ -180,80 +184,83 @@
   <h2>Cap the output and ask for short answers; a faster prefill cannot save a long answer</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Set a maximum number of output tokens in the runtime or the API call.</li>
-      <li>Ask for the length the farmer needs: one sentence and the number.</li>
-      <li>A capped answer can stop mid-sentence: the application checks why generation stopped (AE-203).</li>
+      <li class="frag">A maximum number of output tokens, set in the runtime or the API call, is an <dfn>output cap</dfn>.</li>
+      <li class="frag">Ask for the length the farmer needs: one sentence and the number.</li>
+      <li class="frag">A capped answer can stop mid-sentence: the application checks why generation stopped.</li>
     </ul>
-    <div class="card c-coral"><h4>At a real model's size</h4><p class="small mb0">4 GB of weights read per token at the laptop's 33.7 GB/s (Day 1): at most about 8 tokens per second. 300 tokens take over 35 s; 80 tokens about 10 s.</p></div>
+    <div class="card c-coral frag"><h4>At a real model's size</h4><p class="small mb0">4 GB of weights read per token at the laptop's 33.7 GB/s: at most about 8 tokens per second. 300 tokens take over 35 s; 80 tokens about 10 s.</p></div>
   </div>
-  <aside class="notes"><p>Arithmetic from Day 1's roofline: decode at batch 1 reads every weight once per token, so 4 GB / 33.7 GB/s is about 0.12 s per token at best. The 4 GB model is illustrative (an 8-billion-parameter model in about 4 bits), not a named product. The cap trades completeness for time: measure the quality of capped answers on the question set, as Session 3 does for quantisation.</p></aside>
+  <aside class="notes"><p>Press 1: the cap, and its name. Press 2: the prompt side of the same lever. Press 3: the cost of capping; handling a stopped answer in the application is AE-203's subject. Before press 4, ask how many tokens per second a 4 GB model can reach on this laptop. Press 4: the arithmetic. Arithmetic from Day 1's roofline: decode at batch 1 reads every weight once per token, so 4 GB / 33.7 GB/s is about 0.12 s per token at best. The 4 GB model is illustrative (an 8-billion-parameter model in about 4 bits), not a named product. The cap trades completeness for time: measure the quality of capped answers on the question set, as Session 3 does for quantisation.</p></aside>
 </section>
 
 <section class="slide" data-label="KV cache" id="kv-cache" data-lo="LO1 LO3">
-  <div class="kicker">The key-value cache</div>
-  <h2>The cache keeps each token's key and value in every layer, so decode never recomputes them</h2>
+  <div class="kicker">Not recomputing the past</div>
+  <h2>The <dfn data-term="key-value cache|KV cache">key-value cache</dfn> keeps each token's key and value in every layer, so decode never recomputes them</h2>
+  <div class="callout recap"><b>Recap.</b> In each layer, attention compares the new token's query with every earlier token's <b>key</b>, and mixes their <b>values</b>.</div>
   <div class="cols cols-2">
     <div class="card c-navy"><h4>bytes = 2 x layers x (heads x head size) x tokens x bytes per number</h4><p class="small mb0">The questions model: 2 x 6 x 128 x tokens x 4 = 6,144 bytes per token.</p></div>
     <table class="t small">
       <tr><th>Tokens</th><th class="num">Estimate</th><th class="num">Cache tensors</th></tr>
-      <tr><td class="num">157</td><td class="num">964.6 kB</td><td class="num">964.6 kB</td></tr>
-      <tr><td class="num">349</td><td class="num">2,144.3 kB</td><td class="num">2,144.3 kB</td></tr>
-      <tr><td class="num">472</td><td class="num">2,900.0 kB</td><td class="num">2,900.0 kB</td></tr>
+      <tr><td class="num">157</td><td class="num">964.6 kB</td><td class="num frag" data-frag="m">964.6 kB</td></tr>
+      <tr><td class="num">349</td><td class="num">2,144.3 kB</td><td class="num frag" data-frag="m">2,144.3 kB</td></tr>
+      <tr><td class="num">472</td><td class="num">2,900.0 kB</td><td class="num frag" data-frag="m">2,900.0 kB</td></tr>
     </table>
   </div>
-  <aside class="notes"><p>Estimate and measurement agree exactly here because the cache is plain tensors of known shape; Lab 3.2 asserts it. Models with grouped-query attention keep fewer key-value heads than query heads: use the key-value heads in the formula.</p></aside>
+  <aside class="notes"><p>The recap shows first: attention's keys and values are AE-202's. Work the formula for the questions model with the room: 2 x 6 x 128 x 4 bytes. Before the press, ask whether the measured cache will match. Press 1: the measured cache tensors. Estimate and measurement agree exactly here because the cache is plain tensors of known shape; Lab 3.2 asserts it. Models with grouped-query attention keep fewer key-value heads than query heads: use the key-value heads in the formula.</p></aside>
 </section>
 
 <section class="slide" data-label="Scale" id="kv-scale" data-lo="LO1 LO3">
   <div class="kicker">The same formula at a real model's shape</div>
-  <h2>For a real assistant the cache is no longer small: it grows with every token and every conversation</h2>
+  <h2>How large is the cache at a real model's shape?</h2>
   <table class="t">
     <tr><th>Model shape (16-bit numbers)</th><th class="num">Tokens</th><th class="num">Cache per conversation</th></tr>
-    <tr><td>16 layers, 8 key-value heads of 64</td><td class="num">4,096</td><td class="num">134 MB</td></tr>
-    <tr><td>32 layers, 8 key-value heads of 128</td><td class="num">8,000</td><td class="num">1.05 GB</td></tr>
+    <tr><td>16 layers, 8 key-value heads of 64</td><td class="num">4,096</td><td class="num frag" data-frag="a">134 MB</td></tr>
+    <tr><td>32 layers, 8 key-value heads of 128</td><td class="num">8,000</td><td class="num frag" data-frag="b">1.05 GB</td></tr>
   </table>
-  <p class="small mt">On one laptop, cap the context and the number of open conversations; how a serving engine shares this memory across many conversations is AE-401's subject.</p>
-  <aside class="notes"><p>Pure arithmetic from the formula; the shapes are illustrative, not any named model. The weights are a fixed cost paid once; the cache is paid per conversation and per token, so on a laptop whose memory the weights already nearly fill, the context length and the number of open conversations decide whether the model still fits.</p></aside>
+  <p class="small mt frag">The cache grows with every token and every conversation: on one laptop, cap both.</p>
+  <p class="xsmall muted">How a serving engine shares this memory across many conversations: AE-401.</p>
+  <aside class="notes"><p>Pure arithmetic from the formula; the shapes are illustrative, not any named model. Before each of presses 1 and 2, ask the room to estimate the row. Press 3: the consequence on one laptop. The weights are a fixed cost paid once; the cache is paid per conversation and per token, so on a laptop whose memory the weights already nearly fill, the context length and the number of open conversations decide whether the model still fits.</p></aside>
 </section>
 
 <section class="slide" data-label="Classification" id="route-by-classification" data-lo="LO1">
   <div class="kicker">Which questions may leave the laptop</div>
-  <h2>The advisory company routes farmer questions by data classification before by speed</h2>
+  <h2>Farmer questions are routed by data classification before speed</h2>
+  <div class="callout recap"><b>Recap.</b> The Data Classification Policy of the National Data Management Office (NDMO) has four <b>classification levels</b>: Top Secret, Secret, Restricted, Public.</div>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>The advisory company applies the four levels of the <b>NDMO Data Classification Policy</b>: Top Secret, Secret, Restricted, Public.</li>
-      <li>The policy lists personally identifiable information (names, addresses, phone numbers, identity numbers) among its examples of Restricted data.</li>
-      <li>The data protection officer's rule: Restricted questions are answered <b>on the device only</b>; Public ones may go to a hosted model.</li>
+      <li class="frag">The policy gives personal data (names, addresses, phone numbers, identity numbers) as examples of Restricted data.</li>
+      <li class="frag">The data protection officer's rule: Restricted questions are answered <b>on the device only</b>; Public ones may go to a hosted model, run on a provider's servers.</li>
     </ul>
-    <div class="trace s">
+    <div class="trace s frag">
       <div class="ev user"><b>Restricted</b><span>a question with a mobile number or an identity number</span></div>
       <div class="ev model"><b>Public</b><span>"How often do I water tomatoes in Region A in summer?"</span></div>
     </div>
   </div>
-  <aside class="notes"><p>The policy applies to public entities; the advisory company, a private company, adopts its levels as its own rule, which is the case's assumption. Read in the policy: the four levels and the examples of personally identifiable information under Restricted. Sources: NDMO Data Classification Policy (sdaia.gov.sa). In the lab, 15% of the 2,000 synthetic questions carry personal data.</p></aside>
+  <aside class="notes"><p>The recap line shows first. Press 1: where personal data sits in the policy. Press 2: the rule. Press 3: one question of each kind. The policy applies to public entities; the advisory company, a private company, adopts its levels as its own rule, which is the case's assumption. Read in the policy: the four levels and the examples of personally identifiable information under Restricted. Sources: NDMO Data Classification Policy (sdaia.gov.sa). In the lab, 15% of the 2,000 synthetic questions carry personal data.</p></aside>
 </section>
 
 <section class="slide" data-label="Routing" id="routing-result" data-lo="LO1">
-  <div class="kicker">Measured in Lab 3.2 on the 2,000 questions</div>
-  <h2>A router must never leak; keeping a Public question local only costs speed</h2>
+  <div class="kicker">The routing rule on 2,000 questions</div>
+  <h2>What the routing rule sent out, and what it kept</h2>
   <div class="cols cols-3">
     <div class="stat"><div class="big">307</div><div class="lbl">Restricted questions by the answer key</div></div>
-    <div class="stat"><div class="big">0</div><div class="lbl">Restricted questions the rule would send out</div></div>
-    <div class="stat"><div class="big">0</div><div class="lbl">Public questions kept on the device</div></div>
+    <div class="stat frag"><div class="big">0</div><div class="lbl">Restricted questions the rule would send out</div></div>
+    <div class="stat frag"><div class="big">0</div><div class="lbl">Public questions kept on the device</div></div>
   </div>
-  <div class="callout warn mt"><b>Patterns catch the formats they know.</b> A phone number written in words passes. A router is a control to test, not a guarantee.</div>
-  <aside class="notes"><p>From the course's run of the lab's reference rule (four patterns). Ask the room for a question that would pass the rule and still identify a farmer: "the farm next to the mosque in a named village". That is why the default is the device.</p></aside>
+  <p class="small mt frag">A routing rule must never leak; keeping a Public question on the device only costs speed.</p>
+  <div class="callout warn frag"><b>Patterns catch the formats they know.</b> A phone number written in words passes. A routing rule is a control to test, not a guarantee.</div>
+  <aside class="notes"><p>From the course's run of Lab 3.2's reference rule (four patterns). Before each of presses 1 and 2, ask which error matters more. Press 3: the asymmetry. Press 4: the limit of patterns. Ask the room for a question that would pass the rule and still identify a farmer: "the farm next to the mosque in a named village". That is why the default is the device.</p></aside>
 </section>
 
 <section class="slide" data-label="On the device" id="on-device-offline" data-lo="LO1 LO7">
   <div class="kicker">Why a small model on the device at all</div>
   <h2>A small model on the device answers when the network cannot, and without a round trip</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Offline</h4><p class="small mb0">Some farm offices lose their link for hours. A hosted model then answers nothing; the questions model on the laptop still does.</p></div>
-    <div class="card c-cyan"><h4>No round trip</h4><p class="small mb0">A hosted answer waits at least one network round trip before its first token. The questions model's first token came in 14 to 45 ms.</p></div>
-    <div class="card c-coral"><h4>The price</h4><p class="small mb0">A small model knows its narrow task only. Open questions go to the hosted model when the office is online and the question is Public.</p></div>
+    <div class="card c-teal frag"><h4>Offline</h4><p class="small mb0">Some farm offices lose their link for hours; then only the model on the laptop answers.</p></div>
+    <div class="card c-cyan frag"><h4>No round trip</h4><p class="small mb0">A hosted answer waits at least one network round trip before its first token. The questions model's first token came in 14 to 45 ms.</p></div>
+    <div class="card c-coral frag"><h4>The price</h4><p class="small mb0">A small model knows only its narrow task; open Public questions go to the hosted model when online.</p></div>
   </div>
-  <aside class="notes"><p>The rule in Lab 3.2 step 4 has two tests in order: Restricted stays on the device; offline stays on the device; only then may a Public question go out. One round trip on the field link is about 110 ms at the median and 186 ms at the 95th percentile in the trace of Day 4, before the hosted model starts its own prefill.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: two reasons and the price. The rule in Lab 3.2 step 4 has two tests in order: Restricted stays on the device; offline stays on the device; only then may a Public question go out. One round trip on the field link is about 110 ms at the median and 186 ms at the 95th percentile in the trace of Day 4, before the hosted model starts its own prefill.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-2" data-lo="LO3">
@@ -280,33 +287,34 @@
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" data-label="Idea" id="quantisation-idea" data-lo="LO5">
-  <div class="kicker">Quantisation</div>
+  <div class="kicker">Fewer bits per number</div>
   <h2>Store numbers as small integers with a scale, and map them back when needed</h2>
   <div class="cols cols-2">
-    <div class="card c-navy"><h4>real value = scale x (integer - zero point)</h4><p class="small mb0">8 bits give 256 levels; 4 bits give 16. The scale is chosen per tensor, per channel or per block of weights.</p></div>
+    <div class="card c-navy"><h4>real value = scale x (integer - zero point)</h4><p class="small mb0">Storing numbers this way is <dfn data-term="quantisation|quantise|quantised|quantising">quantisation</dfn>. 8 bits give 256 levels; 4 bits give 16. The scale is chosen per tensor, per channel or per block of weights.</p></div>
     <ul class="bullets small">
-      <li><b>Smaller files</b>: a quarter (8-bit) or an eighth (4-bit) of float32.</li>
-      <li><b>Faster</b> only where kernels compute on integers or blocks.</li>
-      <li><b>Lossy</b>: quality is measured again, by group.</li>
+      <li class="frag"><b>Smaller files</b>: a quarter (8-bit) or an eighth (4-bit) of float32.</li>
+      <li class="frag"><b>Faster</b> only where kernels compute on integers or blocks.</li>
+      <li class="frag"><b>Lossy</b>: quality is measured again, by group, against a <dfn>quality floor</dfn>: the most quality the owner will give up, overall and per group.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Finer scales (per channel, per block of 32) cost a few bytes and keep more quality: an outlier weight then spoils only its own block.</p></aside>
+  <aside class="notes"><p>The formula shows first; work one number with the room. Presses 1 to 3: what it buys, where speed comes from, and what it costs. The advisory company's floor comes on Day 4. Finer scales (per channel, per block of 32) cost a few bytes and keep more quality: an outlier weight then spoils only its own block.</p></aside>
 </section>
 
 <section class="slide" data-label="Static and dynamic" id="static-dynamic" data-lo="LO5">
   <div class="kicker">For a classifier</div>
-  <h2>Static quantisation calibrates activation ranges on real data; dynamic computes them on the fly</h2>
+  <h2>Static quantisation measures activation ranges ahead of time; dynamic computes them on the fly</h2>
+  <p class="small">Quantising a trained model as it is, without training again, is <dfn>post-training quantisation</dfn>. Measuring activation ranges on a few hundred representative inputs is <dfn data-term="calibration|calibrate|calibrated|calibrates|calibrating">calibration</dfn>.</p>
   <table class="t small">
     <tr><th></th><th>Weights</th><th>Activations</th><th>Needs</th></tr>
-    <tr class="hl"><td>Static</td><td>8-bit, ahead of time</td><td>8-bit, ranges from calibration</td><td>a few hundred representative inputs</td></tr>
-    <tr><td>Dynamic</td><td>8-bit, ahead of time</td><td>ranges computed at run time</td><td>nothing; less speed on convolutions</td></tr>
-    <tr><td>Quantisation-aware training</td><td colspan="2">training sees the rounding and adapts to it</td><td>a training run</td></tr>
+    <tr class="hl"><td>Static</td><td>8-bit, ahead of time</td><td>8-bit, ranges from calibration</td><td>a calibration set</td></tr>
+    <tr class="frag"><td>Dynamic</td><td>8-bit, ahead of time</td><td>ranges computed at run time</td><td>nothing; less speed on convolutions</td></tr>
+    <tr class="frag"><td><b>Quantisation-aware training</b></td><td colspan="2">training sees the rounding and adapts to it</td><td>a training run</td></tr>
   </table>
-  <aside class="notes"><p>Sources: ONNX Runtime documentation, quantising ONNX models (static and dynamic). Post-training quantisation is what the entry asks for; quantisation-aware training is the fallback when post-training loses too much, at the price of training again.</p></aside>
+  <aside class="notes"><p>The two names and the static row show first. Press 1: dynamic, which skips calibration and pays at run time. Press 2: the fallback when post-training quantisation loses too much. Sources: ONNX Runtime documentation, quantising ONNX models (static and dynamic). Post-training quantisation is what the entry asks for; quantisation-aware training is the fallback when post-training loses too much, at the price of training again.</p></aside>
 </section>
 
 <section class="slide" data-label="Calibration" id="calibration-reader" data-lo="LO5">
-  <div class="kicker">Lab 3.3, step 1</div>
+  <div class="kicker">Choosing the calibration set</div>
   <h2>The calibration set must look like the field: all four crops, faint and clear cases</h2>
   <pre class="code s" data-file="Lab 3.3"><code class="language-python">class Reader(CalibrationDataReader):
     def get_next(self):
@@ -318,42 +326,45 @@
 
 quantize_static("classifier_pre.onnx", "classifier_int8.onnx", Reader(x_cal),
                 quant_format=QuantFormat.QDQ, per_channel=True)</code></pre>
-  <aside class="notes"><p>256 training leaves, shuffled across crops. Ask: what happens if the calibration leaves were all tomato? The ranges fit tomato and clip the others.</p></aside>
+  <aside class="notes"><p>Lab 3.3, step 1. 256 training leaves, shuffled across crops. Ask: what happens if the calibration leaves were all tomato? The ranges fit tomato and clip the others.</p></aside>
 </section>
 
 <section class="slide" data-label="Classifier int8" id="classifier-int8" data-lo="LO5">
-  <div class="kicker">Measured in Lab 3.3: ONNX Runtime, batch 1, four threads</div>
-  <h2>The 8-bit file is a quarter of the size and slightly faster, with the same accuracy overall</h2>
+  <div class="kicker">ONNX Runtime, batch 1, four threads</div>
+  <h2>The leaf classifier in 32 and 8 bits, on 2,000 held-out leaves</h2>
   <table class="t">
     <tr><th>File</th><th class="num">MB</th><th class="num">Median ms</th><th class="num">p95 ms</th><th class="num">Accuracy</th><th class="num">Date palm</th></tr>
     <tr><td>Classifier 32-bit</td><td class="num">1.16</td><td class="num">4.64</td><td class="num">9.84</td><td class="num">99.1%</td><td class="num">92.7%</td></tr>
-    <tr class="hl"><td>Classifier 8-bit</td><td class="num">0.31</td><td class="num">3.98</td><td class="num">7.86</td><td class="num">99.1%</td><td class="num">93.8%</td></tr>
+    <tr class="hl"><td>Classifier 8-bit</td><td class="num frag" data-frag="q">0.31</td><td class="num frag" data-frag="q">3.98</td><td class="num frag" data-frag="q">7.86</td><td class="num frag" data-frag="q">99.1%</td><td class="num frag" data-frag="q">93.8%</td></tr>
   </table>
-  <aside class="notes"><p>Numbers from the course's run of Lab 3.3 on the 2,000 held-out leaves. The speed gain depends on the processor's integer instructions: report what you measured. Day 4 puts intervals on the accuracy differences before anyone accepts the file.</p></aside>
+  <p class="small mt frag">A quarter of the size, slightly faster, same accuracy overall; date palm moved 1.1 points, on a small group.</p>
+  <p class="small frag">Is that move real? A 95% <dfn data-term="confidence interval|interval">confidence interval</dfn> is a range computed from the data by a method that captures the true value in 95% of repeated samples.</p>
+  <aside class="notes"><p>ONNX Runtime is an inference engine for models exported to the ONNX format, which Day 4 explains; the labs use it here because its quantisation tool is the simplest. The 32-bit row shows first; ask for predictions on size, speed and accuracy. Press 1: the 8-bit row. Press 2: the reading. Press 3: the question it leaves open, and the tool that answers it. Numbers from the course's run of Lab 3.3 on the 2,000 held-out leaves. The speed gain depends on the processor's integer instructions: report what you measured. Day 4 puts intervals on the accuracy differences before anyone accepts the file.</p></aside>
 </section>
 
 <section class="slide" data-label="Questions model files" id="lm-quantised" data-lo="LO5">
-  <div class="kicker">Measured in Lab 3.3 on 200 farmer questions</div>
+  <div class="kicker">200 farmer questions, by language variety</div>
   <h2>The questions model in 8 and 4 bits: smaller files, and quality checked by language variety</h2>
   <table class="t small">
-    <tr><th>File</th><th class="num">MB</th><th class="num">tokens/s</th><th class="num">Right</th><th class="num">MSA</th><th class="num">Gulf</th><th class="num">Mixed</th></tr>
+    <tr><th>File</th><th class="num">MB</th><th class="num">tokens/s</th><th class="num">Right</th><th class="num">Standard</th><th class="num">Gulf</th><th class="num">Mixed</th></tr>
     <tr><td>32-bit</td><td class="num">5.08</td><td class="num">159</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
-    <tr><td>8-bit, expanded once</td><td class="num">1.45</td><td class="num">187</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
-    <tr><td>4-bit, expanded once</td><td class="num">0.86</td><td class="num">221</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
-    <tr><td>4-bit, expanded per call</td><td class="num">0.86</td><td class="num">51</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
+    <tr class="frag"><td>8-bit, expanded once</td><td class="num">1.45</td><td class="num">187</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
+    <tr class="frag"><td>4-bit, expanded once</td><td class="num">0.86</td><td class="num">221</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
+    <tr class="frag"><td>4-bit, expanded per call</td><td class="num">0.86</td><td class="num">51</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
   </table>
-  <aside class="notes"><p>Linear layers in groups of 32 weights with one 16-bit scale per group; the embedding table stays in 16 bits. "Once" turns the codes back into float32 at load: same speed and memory as float32, small file. "Per call" keeps codes in memory and expands each weight when used. llama.cpp's quantisation types (Q8_0, Q4_K_M and others) are block-wise in the same spirit, with kernels that compute on the blocks. Source: llama.cpp quantize README.</p><p>In the course run the three expanded files decoded at 159, 187 and 221 tokens per second on a busy machine. They do the same float32 arithmetic, so read those gaps as noise and re-run before claiming any of them; only the per-call row is slower for a reason. The questions model answered all 200 questions right in every file, so this table shows no loss; the leaf classifier's date palm row is where compression bites.</p></aside>
+  <p class="small mt frag">All four files answered every question right; only expanding per call slowed decoding.</p>
+  <aside class="notes"><p>Measured in Lab 3.3. "Standard" is Modern Standard Arabic. The 32-bit row shows first. Presses 1 to 3: one file each; before press 3, ask what keeping the codes in memory will cost. Press 4: the reading. Linear layers in groups of 32 weights with one 16-bit scale per group; the embedding table stays in 16 bits. "Once" turns the codes back into float32 at load: same speed and memory as float32, small file. "Per call" keeps codes in memory and expands each weight when used. llama.cpp's quantisation types (Q8_0, Q4_K_M and others) are block-wise in the same spirit, with kernels that compute on the blocks. Source: llama.cpp quantize README.</p><p>In the course run the three expanded files decoded at 159, 187 and 221 tokens per second on a busy machine. They do the same float32 arithmetic, so read those gaps as noise and re-run before claiming any of them; only the per-call row is slower for a reason. The questions model answered all 200 questions right in every file, so this table shows no loss; the leaf classifier's date palm row is where compression bites.</p></aside>
 </section>
 
 <section class="slide" data-label="Where speed comes from" id="quant-speed" data-lo="LO5">
   <div class="kicker">Read the table twice</div>
   <h2>A smaller file is not a faster model: the runtime decides</h2>
   <div class="cols cols-3">
-    <div class="card c-teal flat"><h4>Expand once</h4><p class="small mb0">Small download and disk; same memory and speed as float32.</p></div>
-    <div class="card c-cyan flat"><h4>Expand per call</h4><p class="small mb0">Small memory; slower in a general framework that expands before multiplying.</p></div>
-    <div class="card c-coral flat"><h4>Compute on blocks</h4><p class="small mb0">Small memory and faster decoding, because fewer bytes are read per token. Needs a runtime built for it.</p></div>
+    <div class="card c-teal flat frag"><h4>Expand once</h4><p class="small mb0">Small download and disk; same memory and speed as float32.</p></div>
+    <div class="card c-cyan flat frag"><h4>Expand per call</h4><p class="small mb0">Small memory; slower in a general framework that expands before multiplying.</p></div>
+    <div class="card c-coral flat frag"><h4>Compute on blocks</h4><p class="small mb0">Small memory and faster decoding, because fewer bytes are read per token. Needs a runtime built for it.</p></div>
   </div>
-  <aside class="notes"><p>This is the lesson participants most often get wrong in capstones: they quantise, see no speed-up, and conclude quantisation does not work. Ask them which column their runtime is in.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: one kind of runtime each; the third is the one the table did not have. This is the lesson participants most often get wrong in capstones: they quantise, see no speed-up, and conclude quantisation does not work. Ask them which column their runtime is in.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO5">
@@ -380,52 +391,55 @@ quantize_static("classifier_pre.onnx", "classifier_int8.onnx", Reader(x_cal),
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
 <section class="slide" data-label="Two kinds" id="pruning-kinds" data-lo="LO5">
-  <div class="kicker">Pruning</div>
+  <div class="kicker">Removing weights</div>
   <h2>Zeroing weights saves nothing on dense kernels; removing channels does</h2>
+  <p class="small">Removing or zeroing the weights that matter least is <dfn data-term="pruning|prune|pruned">pruning</dfn>.</p>
   <div class="cols cols-2">
-    <div class="card c-coral"><h4>Unstructured</h4><p class="small mb0">Set the smallest weights to zero anywhere. The matrices keep their shape: a dense kernel multiplies zeros as fast as other numbers.</p></div>
-    <div class="card c-teal"><h4>Structured</h4><p class="small mb0">Remove whole filters (channels). Every matrix gets smaller, so every layer does less work.</p></div>
+    <div class="card c-coral frag"><h4>Unstructured</h4><p class="small mb0"><dfn>Unstructured pruning</dfn> sets the smallest weights to zero anywhere. The matrices keep their shape: a dense kernel multiplies zeros as fast as other numbers.</p></div>
+    <div class="card c-teal frag"><h4>Structured</h4><p class="small mb0"><dfn>Structured pruning</dfn> removes whole filters (channels). Every matrix gets smaller, so every layer does less work.</p></div>
   </div>
-  <aside class="notes"><p>Unstructured sparsity pays off only with sparse kernels or special hardware patterns, and compresses well on disk. Source: Han, Mao and Dally, Deep compression (arXiv 1510.00149), for pruning combined with quantisation.</p></aside>
+  <aside class="notes"><p>Press 1: unstructured; ask why the zeros cost as much time as other numbers. Press 2: structured. Unstructured sparsity pays off only with sparse kernels or special hardware patterns, and compresses well on disk. Source: Han, Mao and Dally, Deep compression (arXiv 1510.00149), for pruning combined with quantisation.</p></aside>
 </section>
 
 <section class="slide" data-label="Scores" id="channel-scores" data-lo="LO5">
-  <div class="kicker">Lab 3.4</div>
+  <div class="kicker">Which channels to keep</div>
   <h2>Score each filter by its L1 norm, keep the top half, copy the weights</h2>
+  <p class="small">A filter's L1 norm is the sum of the absolute values of its weights.</p>
   <pre class="code s" data-file="Lab 3.4"><code class="language-python">scores = U.channel_scores(base)           # one tensor per convolution
 keep = [torch.sort(torch.topk(s, len(s) // 2).indices).values
         for s in scores]
 pruned = U.prune_channels(base, keep)     # a smaller leaf classifier, weights copied
 U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune</code></pre>
-  <aside class="notes"><p>Removing an output channel of one convolution also removes the matching input channel of the next: prune_channels handles that. L1 norm is a cheap score; others use the batch norm's scale or the effect on the loss.</p></aside>
+  <aside class="notes"><p>Lab 3.4. Removing an output channel of one convolution also removes the matching input channel of the next: prune_channels handles that. L1 norm is a cheap score; others use the batch norm's scale or the effect on the loss.</p></aside>
 </section>
 
 <section class="slide" data-label="Results" id="pruning-results" data-lo="LO5">
-  <div class="kicker">Measured in Lab 3.4: batch 1, PyTorch, four threads</div>
-  <h2>Pruning breaks the model until it is fine-tuned; the small classifier, trained small, keeps the most accuracy</h2>
+  <div class="kicker">Batch 1, PyTorch, four threads</div>
+  <h2>Half the channels, four ways, against the leaf classifier</h2>
   <table class="t small">
     <tr><th>Model</th><th class="num">Parameters</th><th class="num">MB</th><th class="num">Median ms</th><th class="num">Accuracy</th></tr>
     <tr><td>Leaf classifier</td><td class="num">288,746</td><td class="num">1.17</td><td class="num">12.8</td><td class="num">99.1%</td></tr>
-    <tr><td>Pruned, no fine-tune</td><td class="num">72,954</td><td class="num">0.31</td><td class="num">7.5</td><td class="num">8.4%</td></tr>
-    <tr><td>Pruned, 250 fine-tune steps</td><td class="num">72,954</td><td class="num">0.31</td><td class="num">7.8</td><td class="num">95.6%</td></tr>
-    <tr class="hl"><td>Small classifier, trained small</td><td class="num">72,954</td><td class="num">0.31</td><td class="num">8.4</td><td class="num">97.9%</td></tr>
-    <tr><td>Pruned, one epoch (supplied)</td><td class="num">72,954</td><td class="num">0.31</td><td class="num">7.7</td><td class="num">95.0%</td></tr>
+    <tr><td>Pruned, no fine-tune</td><td class="num">72,954</td><td class="num">0.31</td><td class="num frag" data-frag="n">7.5</td><td class="num frag" data-frag="n">8.4%</td></tr>
+    <tr><td>Pruned, 250 fine-tune steps</td><td class="num">72,954</td><td class="num">0.31</td><td class="num frag" data-frag="f">7.8</td><td class="num frag" data-frag="f">95.6%</td></tr>
+    <tr><td>Pruned, one epoch (supplied)</td><td class="num">72,954</td><td class="num">0.31</td><td class="num frag" data-frag="f">7.7</td><td class="num frag" data-frag="f">95.0%</td></tr>
+    <tr class="hl"><td>Small classifier, trained small</td><td class="num">72,954</td><td class="num">0.31</td><td class="num frag" data-frag="s">8.4</td><td class="num frag" data-frag="s">97.9%</td></tr>
   </table>
-  <aside class="notes"><p>Numbers from the course's run of Lab 3.4 in full mode. The small classifier was trained from scratch for the same six epochs as the leaf classifier; the supplied pruned model was fine-tuned for one epoch.</p><p>The timings are from the lab's last step, which times all five models in turn, six rounds of 40 calls each, so that every model meets the same machine state; timed one after the other, with a fine-tune in between, the same models disagreed by up to six times between two runs. The laptop was shared and busy, so the absolute values are about twice Lab 1.2's quiet 5.7 ms: read the ratio, about 1.6 times faster with half the channels, and read Day 4's results table for speed in ONNX Runtime on a quiet machine (pruned 0.74 ms, the small classifier 1.00 ms, the leaf classifier 1.82 ms at the median). The four small models are the same architecture, so the differences among them are noise.</p></aside>
+  <p class="small mt frag">Pruning breaks the model until it is fine-tuned; the small classifier, trained small, keeps the most accuracy.</p>
+  <aside class="notes"><p>Numbers from the course's run of Lab 3.4 in full mode. The leaf classifier and the sizes show first. Before press 1, ask what accuracy the pruned model keeps with no fine-tune. Press 1: almost none. Press 2: the two fine-tuned versions. Press 3: the same small shape, trained from scratch. Press 4: the verdict. The small classifier was trained from scratch for the same six epochs as the leaf classifier; the supplied pruned model was fine-tuned for one epoch.</p><p>The timings are from the lab's last step, which times all five models in turn, six rounds of 40 calls each, so that every model meets the same machine state; timed one after the other, with a fine-tune in between, the same models disagreed by up to six times between two runs. The laptop was shared and busy, so the absolute values are about twice Lab 1.2's quiet 5.7 ms: read the ratio, about 1.6 times faster with half the channels, and read Day 4's results table for speed in ONNX Runtime on a quiet machine (pruned 0.74 ms, the small classifier 1.00 ms, the leaf classifier 1.82 ms at the median). The four small models are the same architecture, so the differences among them are noise.</p></aside>
 </section>
 
 <section class="slide" data-label="Distillation" id="distillation-concept" data-lo="LO5">
   <div class="kicker">A third route, as a concept</div>
-  <h2>Distillation trains the small model to imitate the large one's probabilities</h2>
+  <h2><dfn data-term="distillation|distil|distilled">Distillation</dfn> trains a small model to imitate a large one's probabilities</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>The teacher's output says not only "rust" but "rust, a little like leaf spot".</li>
-      <li>The student learns from those soft targets as well as the labels.</li>
-      <li>Often beats the same small model trained on labels alone.</li>
+      <li class="frag">The large model, the teacher, says not only "rust" but "rust, a little like leaf spot".</li>
+      <li class="frag">The small model, the student, learns from those <b>soft targets</b> as well as the labels.</li>
+      <li class="frag">Often beats the same small model trained on labels alone.</li>
     </ul>
-    <div class="card c-purple"><h4>When to choose which</h4><p class="small mb0">Prune when you own a trained large model and want a cheap result; shrink or distil when you train anyway and want the simplest artefact.</p></div>
+    <div class="card c-purple frag"><h4>When to choose which</h4><p class="small mb0">Prune when you own a trained large model and want a cheap result; shrink or distil when you train anyway and want the simplest artefact.</p></div>
   </div>
-  <aside class="notes"><p>Concept level only, as the entry says. Source: Hinton, Vinyals and Dean, Distilling the knowledge in a neural network (arXiv 1503.02531). AE-310 teaches distillation in practice.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: teacher, student, and why it helps. Press 4: how to choose among the three routes of this session. Concept level only, as the entry says. Source: Hinton, Vinyals and Dean, Distilling the knowledge in a neural network (arXiv 1503.02531). AE-310 teaches distillation in practice.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO5">
@@ -453,11 +467,11 @@ U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune</code></
   <div class="kicker">Day 3 recap</div>
   <h2>Three things to keep from Day 3</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Batching is a trade</h4><p class="small mb0">Throughput for latency; a dynamic batcher pays only where requests overlap.</p></div>
-    <div class="card c-cyan"><h4>Tokens cost time and memory</h4><p class="small mb0">Each output token is a decode step; each token in the cache is 2 x layers x width x bytes.</p></div>
-    <div class="card c-coral"><h4>Compression is lossy</h4><p class="small mb0">Smaller is not faster without the right kernels, and quality moves unevenly.</p></div>
+    <div class="card c-teal frag"><h4>Batching is a trade</h4><p class="small mb0">Throughput for latency; a dynamic batcher pays only where requests overlap.</p></div>
+    <div class="card c-cyan frag"><h4>Tokens cost time and memory</h4><p class="small mb0">Each output token is a decode step; each token in the cache is 2 x layers x width x bytes.</p></div>
+    <div class="card c-coral frag"><h4>Compression is lossy</h4><p class="small mb0">Smaller is not faster without the right kernels, and quality moves unevenly.</p></div>
   </div>
-  <aside class="notes"><p>Ask which compressed variant each table would ship today, and what evidence is missing. Tomorrow supplies it.</p></aside>
+  <aside class="notes"><p>Before each press, ask the room for the idea from that part of the day, then show the card. Ask which compressed variant each table would ship today, and what evidence is missing. Tomorrow supplies it.</p></aside>
 </section>
 
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-export">

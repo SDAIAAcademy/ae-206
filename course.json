@@ -869,7 +869,24 @@
     "kernel",
     "operator fusion|fusion|fused",
     "eager mode|eager",
-    "computation graph"
+    "computation graph",
+    "throughput",
+    "dynamic batcher|dynamic batching",
+    "token",
+    "prefill",
+    "decode phase|decode step",
+    "time to first token|TTFT",
+    "output cap",
+    "key-value cache|KV cache",
+    "quantisation|quantise|quantised|quantising",
+    "quality floor",
+    "post-training quantisation",
+    "calibration|calibrate|calibrated|calibrates|calibrating",
+    "confidence interval|interval",
+    "pruning|prune|pruned",
+    "unstructured pruning",
+    "structured pruning",
+    "distillation|distil|distilled"
   ],
   "tools": [
     {
