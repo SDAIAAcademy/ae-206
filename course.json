@@ -838,6 +838,24 @@
     "kind": "notebooks",
     "base": "labs/"
   },
+  "terms": [
+    "forward pass",
+    "backward pass",
+    "inference",
+    "float32",
+    "arithmetic intensity",
+    "roofline",
+    "ridge point",
+    "compute-bound",
+    "memory-bound",
+    "percentile|p95|p99",
+    "latency",
+    "cold start",
+    "profiler",
+    "input-bound",
+    "Amdahl's law|Amdahl",
+    "flame graph"
+  ],
   "tools": [
     {
       "slot": "Deep learning framework with a profiler",
