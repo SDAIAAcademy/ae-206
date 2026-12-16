@@ -143,8 +143,8 @@ opt.step()                           # float32 master weights</code></pre>
   <aside class="notes"><p>Read the code first: only the forward pass and the loss are inside autocast. Press 1: the name, and why the weights stay in 32 bits. Press 2: the default 16-bit format on each device. Press 3: the scaler, which the next two slides explain. Sources: PyTorch 2.15 documentation, torch.amp: the default autocast type is bfloat16 on CPU and float16 on CUDA.</p></aside>
 </section>
 
-<section class="slide" data-label="Underflow" id="fp16-underflow-signs" data-lo="LO4">
-  <div class="kicker">A failure without an error</div>
+<section class="slide" data-label="Zero gradients" id="fp16-underflow-signs" data-lo="LO4">
+  <div class="kicker">Gradients in 16 bits</div>
   <h2>The same backward pass in float32 and in float16, entry by entry</h2>
   <p class="small muted">The questions model, one backward pass on 32 questions it already answers well.</p>
   <div class="cols cols-2">
@@ -367,7 +367,7 @@ logits = model.head(feats.mean(dim=(2, 3)))</code></pre>
 <!-- ======================= SESSION 4 ======================= -->
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" data-label="Fusion" id="why-fusion" data-lo="LO4">
+<section class="slide" data-label="Trips to memory" id="why-fusion" data-lo="LO4">
   <div class="kicker">Fewer trips to memory</div>
   <h2>Separate operations read and write the whole activation each time</h2>
   <div class="flow">
@@ -474,6 +474,6 @@ b_new = bn.bias - bn.running_mean * s</code></pre>
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-inference">
   <div class="kicker">Tomorrow · Day 3</div>
   <h2>Inference and compression</h2>
-  <p class="lead">Tomorrow you serve the leaf classifier at batch sizes from 1 to 64, run the questions model on the laptop and measure the memory its answers take, decide which farmer questions may leave the device, then make both models smaller and measure what each change costs in quality.</p>
+  <p class="lead">Tomorrow you serve the leaf classifier at batch sizes from 1 to 64 and run the questions model on the laptop, measuring the memory its answers take. You decide which farmer questions may leave the device, then make both models smaller and measure what each change costs in quality.</p>
   <aside class="notes"><p>Day 3 names each method where it is needed: batching, the key-value cache, quantisation, pruning and distillation. Every Day 3 lab starts from the supplied model files. Remind participants of the budget: per leaf, in the office, at the 95th percentile.</p></aside>
 </section>

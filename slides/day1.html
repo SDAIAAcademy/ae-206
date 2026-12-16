@@ -79,11 +79,11 @@
   <h2>Count FLOPs and bytes by hand: it takes two lines</h2>
   <table class="t small">
     <tr><th>Layer</th><th>FLOPs</th><th>Bytes moved (float32)</th><th class="num">FLOPs per byte</th></tr>
-    <tr class="frag"><td>A · fully connected, batch 512, 1,024 to 1,024</td><td>2 x 512 x 1,024 x 1,024 = 1.07 G</td><td>4 x (input + weight + output) = 8.4 MB</td><td class="num">128 FLOP/byte</td></tr>
-    <tr class="frag"><td>B · add a bias, then ReLU, on 4,096 x 4,096</td><td>2 per element = 0.034 G</td><td>read and write each element = 134 MB</td><td class="num">0.25 FLOP/byte</td></tr>
+    <tr><td>A · fully connected, batch 512, 1,024 to 1,024</td><td class="frag" data-frag="a">2 x 512 x 1,024 x 1,024 = 1.07 G</td><td class="frag" data-frag="a">4 x (input + weight + output) = 8.4 MB</td><td class="num frag" data-frag="a">128 FLOP/byte</td></tr>
+    <tr><td>B · add a bias, then ReLU, on 4,096 x 4,096</td><td class="frag" data-frag="b">2 per element = 0.034 G</td><td class="frag" data-frag="b">read and write each element = 134 MB</td><td class="num frag" data-frag="b">0.25 FLOP/byte</td></tr>
   </table>
   <p class="small mt frag">FLOPs divided by bytes moved is the layer's <dfn>arithmetic intensity</dfn>: a property of the layer, not of the machine.</p>
-  <aside class="notes"><p>Work layer A on the board before press 1: one multiply and one add per weight per row of the batch. Press 1 shows the row. Then ask the room to do B themselves before press 2. Press 3: the name of the last column. These are the two layers of Lab 1.1, and the estimates are AI-off.</p></aside>
+  <aside class="notes"><p>Both layers show first, without their numbers. Work layer A on the board before press 1: one multiply and one add per weight per row of the batch. Press 1 shows A's numbers. Then ask the room to do B themselves before press 2, which shows them. Press 3: the name of the last column. These are the two layers of Lab 1.1, and the estimates are AI-off.</p></aside>
 </section>
 
 <section class="slide" data-label="Roofline" id="roofline-rule" data-lo="LO1">
@@ -130,7 +130,7 @@
     <div class="step c-coral frag" data-frag="ram"><b>Main memory</b>gigabytes, the bandwidth you measured</div>
   </div>
   <div class="callout tip mt frag"><b>Why the matrix product is fast.</b> It works on tiles that stay in cache and reuses each number many times. The 256 MB copy cannot: it reads everything once.</div>
-  <aside class="notes"><p>Presses 1 to 3: one level further from the cores each time, larger and slower. Keep the sizes as orders of magnitude; exact figures depend on the processor generation and change every year. Before press 4, ask why the matrix product can run near the compute roof while the copy cannot. Press 4: reuse. The lesson that lasts: an operation's speed depends on how often it reuses what it loaded. Fusion (Day 2) and batching (Day 3) are both ways to reuse data.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: one level further from the cores each time, larger and slower. Keep the sizes as orders of magnitude; exact figures depend on the processor generation and change every year. Before press 4, ask how often each of the two reuses a number it loaded. Press 4: reuse. The lesson that lasts: an operation's speed depends on how often it reuses what it loaded. Fusion (Day 2) and batching (Day 3) are both ways to reuse data.</p></aside>
 </section>
 
 <section class="slide" data-label="Processors" id="cpu-gpu-npu" data-lo="LO1">
@@ -184,7 +184,7 @@
 
 <section class="slide" data-label="The clock" id="right-clock" data-lo="LO2 LO6">
   <div class="kicker">Timers</div>
-  <h2>Time with a monotonic clock, around the call, many times</h2>
+  <h2>Time with the right clock, around the call, many times</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="Lab 1.2"><code class="language-python">ms = []
 for _ in range(100):
@@ -313,7 +313,7 @@ img = img.rotate(angle, resample=Image.BILINEAR)       # augment at 224 px
 img = img.resize((64, 64), Image.BILINEAR)             # then shrink
 x = torch.tensor(np.array(img), dtype=torch.float32)   # one leaf at a time
 # ... in the main process: num_workers=0</code></pre>
-  <aside class="notes"><p>Read the four lines aloud: it decodes a 224-pixel PNG and rotates it at full size, for every leaf, every epoch, in the main process. Do not point out the problems yet: ask the room to predict which phase will be largest and write the guess down. The timers on the next slides check the guess.</p></aside>
+  <aside class="notes"><p>Read the code aloud without comment, and do not point out the problems yet: ask the room to predict which phase will be largest and write the guess down. For you, not the room: it decodes a 224-pixel PNG and rotates it at full size, for every leaf, every epoch, in the main process. The timers on the next slides check the guess.</p></aside>
 </section>
 
 <section class="slide" data-label="Timers" id="phase-timers" data-lo="LO2">
@@ -360,7 +360,7 @@ t4 = time.perf_counter()
   <h2>The profiler table: sort by self time, read the top rows</h2>
   <table class="t small">
     <tr><th>Row</th><th class="num">Self CPU ms</th><th>What it is</th></tr>
-    <tr class="hl"><td><code>enumerate(DataLoader)</code></td><td class="num">879.0</td><td>the loader: reading, decoding, rotating PNG leaves</td></tr>
+    <tr class="hl"><td><code>enumerate(DataLoader)</code></td><td class="num">879.0</td><td>the whole data loader, as one row</td></tr>
     <tr><td><code>aten::convolution_backward</code></td><td class="num">431.2</td><td>gradients of the six convolutions</td></tr>
     <tr><td><code>aten::mkldnn_convolution</code></td><td class="num">180.5</td><td>the six convolutions, forward</td></tr>
     <tr><td><code>aten::max_pool2d_with_indices</code></td><td class="num">41.8</td><td>max pooling, forward</td></tr>
@@ -469,12 +469,12 @@ t4 = time.perf_counter()
   <table class="t small">
     <tr><th>Pipeline</th><th class="num">Step ms</th><th class="num">Loading ms</th><th class="num">Speed-up</th></tr>
     <tr><td>Baseline (as handed over)</td><td class="num">1,059</td><td class="num">343</td><td class="num">1.0x</td></tr>
-    <tr class="frag"><td>4 workers</td><td class="num">1,001</td><td class="num">1</td><td class="num">1.1x</td></tr>
-    <tr class="frag"><td>Cache, main process</td><td class="num">725</td><td class="num">11</td><td class="num">1.5x</td></tr>
-    <tr class="hl frag"><td>Cache, 4 workers</td><td class="num">693</td><td class="num">0</td><td class="num">1.5x</td></tr>
+    <tr><td>4 workers</td><td class="num frag" data-frag="w">1,001</td><td class="num frag" data-frag="w">1</td><td class="num frag" data-frag="w">1.1x</td></tr>
+    <tr><td>Cache, main process</td><td class="num frag" data-frag="c">725</td><td class="num frag" data-frag="c">11</td><td class="num frag" data-frag="c">1.5x</td></tr>
+    <tr><td>Cache, 4 workers</td><td class="num frag" data-frag="cw">693</td><td class="num frag" data-frag="cw">0</td><td class="num frag" data-frag="cw">1.5x</td></tr>
   </table>
   <p class="small mt frag">When loading is near zero the step is compute-bound: what is left is forward, backward and the optimiser.</p>
-  <aside class="notes"><p>Numbers from the course's run of Lab 1.4 in full mode on the course laptop (four threads for the model, up to four workers). The baseline shows first. Presses 1 to 3: one change each; before each, ask what it will do to the step time. Press 4: what is left. This table, with the change explained, is LO2's evidence: a before-and-after profile and a measured speed-up. The baseline here (1,059 ms, 343 ms of loading) is not Lab 1.3's (2,142 ms, 1,420 ms): the two labs were run at different moments on a shared laptop, and loading in the main process suffers most from other programs. Compare rows inside one table only; with this lab's baseline the ceiling for a loading fix is 1,059 / (1,059 - 343), about 1.5 times, which is what the cache reached.</p></aside>
+  <aside class="notes"><p>Numbers from the course's run of Lab 1.4 in full mode on the course laptop (four threads for the model, up to four workers). The baseline and the names of the three changes show first. Presses 1 to 3: one change's numbers each; before each, ask what that change will do to the step time. Press 4: what is left. This table, with the change explained, is LO2's evidence: a before-and-after profile and a measured speed-up. The baseline here (1,059 ms, 343 ms of loading) is not Lab 1.3's (2,142 ms, 1,420 ms): the two labs were run at different moments on a shared laptop, and loading in the main process suffers most from other programs. Compare rows inside one table only; with this lab's baseline the ceiling for a loading fix is 1,059 / (1,059 - 343), about 1.5 times, which is what the cache reached.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO2">

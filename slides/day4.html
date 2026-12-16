@@ -251,12 +251,12 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
   <p class="small">Verdict rule: reject when an estimate breaks the floor; uncertain when its interval reaches below the floor; accept otherwise.</p>
   <table class="t small">
     <tr><th>Variant</th><th class="num">Overall [95%]</th><th class="num">Tomato</th><th class="num">Cucumber</th><th class="num">Citrus</th><th class="num">Date palm</th><th>Verdict</th></tr>
-    <tr><td>8-bit</td><td class="num frag" data-frag="q">+0.0 [-0.1, +0.3]</td><td class="num frag" data-frag="q">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="q">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="q">-0.2 [-0.6, +0.0]</td><td class="num frag" data-frag="q">+1.0 [+0.0, +2.6]</td><td class="frag" data-frag="q">accept</td></tr>
-    <tr><td>Pruned</td><td class="num frag" data-frag="p">-4.1 [-5.0, -3.2]</td><td class="num frag" data-frag="p">-1.4 [-2.4, -0.6]</td><td class="num frag" data-frag="p">-1.0 [-1.8, -0.3]</td><td class="num frag" data-frag="p">-4.0 [-5.7, -2.4]</td><td class="num frag" data-frag="p">-23.3 [-30.1, -17.1]</td><td class="frag" data-frag="p">reject</td></tr>
-    <tr><td>Small classifier</td><td class="num frag" data-frag="s">-1.2 [-1.7, -0.6]</td><td class="num frag" data-frag="s">-0.4 [-1.0, +0.0]</td><td class="num frag" data-frag="s">-0.2 [-0.5, +0.0]</td><td class="num frag" data-frag="s">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="s">-9.8 [-15.0, -5.2]</td><td class="frag" data-frag="s">reject</td></tr>
+    <tr><td>8-bit</td><td class="num frag" data-frag="q">+0.0 [-0.1, +0.3]</td><td class="num frag" data-frag="q">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="q">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="q">-0.2 [-0.6, +0.0]</td><td class="num frag" data-frag="q">+1.0 [+0.0, +2.6]</td><td class="frag" data-frag="p">accept</td></tr>
+    <tr><td>Pruned</td><td class="num frag" data-frag="p">-4.1 [-5.0, -3.2]</td><td class="num frag" data-frag="p">-1.4 [-2.4, -0.6]</td><td class="num frag" data-frag="p">-1.0 [-1.8, -0.3]</td><td class="num frag" data-frag="p">-4.0 [-5.7, -2.4]</td><td class="num frag" data-frag="p">-23.3 [-30.1, -17.1]</td><td class="frag" data-frag="s">reject</td></tr>
+    <tr><td>Small classifier</td><td class="num frag" data-frag="s">-1.2 [-1.7, -0.6]</td><td class="num frag" data-frag="s">-0.4 [-1.0, +0.0]</td><td class="num frag" data-frag="s">-0.2 [-0.5, +0.0]</td><td class="num frag" data-frag="s">+0.0 [+0.0, +0.0]</td><td class="num frag" data-frag="s">-9.8 [-15.0, -5.2]</td><td class="frag" data-frag="v">reject</td></tr>
   </table>
-  <p class="small mt frag">Only the 8-bit file survives; pruning loses 23 points on date palm, the smallest crop.</p>
-  <aside class="notes"><p>Differences against the 32-bit model in accuracy points, with paired bootstrap intervals. From the course's run of Lab 4.3. The rule and the variants show first. Before each press, ask the room for the verdict on that row from the floor of 1 point overall and 2 per crop. Presses 1 to 3: one variant each. Press 4: the reading.</p></aside>
+  <p class="small mt frag" data-frag="v">Only the 8-bit file survives; pruning loses 23 points on date palm, the smallest crop.</p>
+  <aside class="notes"><p>Differences against the 32-bit model in accuracy points, with paired bootstrap intervals. From the course's run of Lab 4.3. The rule and the variants show first. Each press shows one variant's numbers and the verdict on the row before it. Press 1: the 8-bit numbers; ask for its verdict from the floor of 1 point overall and 2 per crop. Press 2: its verdict, and the pruned numbers; ask again. Press 3: that verdict, and the small classifier's numbers; ask again. Press 4: the last verdict and the reading.</p></aside>
 </section>
 
 <section class="slide" data-label="Uncertain" id="uncertain-verdict" data-lo="LO7">
@@ -342,7 +342,7 @@ low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
   <aside class="notes"><p>Today's photo shows first. Before press 1, ask how much smaller a 64-pixel photo will be. Press 1: the size. Before press 2, ask what that does to the tail. Press 2: the whole request. Press 3: the laptop's side. From the course's run of Lab 4.4: PNG sizes of 40 traced leaves at both sizes, then the measured ratio applied to every traced upload. The laptop decode times were measured on a busy machine; the ratio, not the absolute value, is what the lab uses. The same idea holds for any model with a fixed input size: an image model, an audio model that keeps 16 kHz, a document model that keeps the first pages.</p></aside>
 </section>
 
-<section class="slide" data-label="Same filter" id="same-filter" data-lo="LO5 LO7">
+<section class="slide" data-label="Resizing filters" id="same-filter" data-lo="LO5 LO7">
   <div class="kicker">Parity again, this time on the phone</div>
   <h2>Two resizing filters on the phone, against the laptop's</h2>
   <table class="t">

@@ -148,7 +148,7 @@
     <div class="card c-teal flat frag"><h4><dfn data-term="time to first token|TTFT">Time to first token</dfn> (TTFT)</h4><p class="small mb0">What the farmer feels before anything appears. Grows with the prompt.</p></div>
     <div class="card c-coral flat frag"><h4>Tokens per second</h4><p class="small mb0">How fast the answer streams. Depends on bytes read per token.</p></div>
   </div>
-  <aside class="notes"><p>Prefill shows first. Before press 1, ask what the model must do for each word of its answer. Press 1: the decode phase. Press 2: the number the farmer feels first. Press 3: the number that sets how fast the answer streams. Tie back to Lab 1.1: decode at batch 1 is layer A at batch 1, far below the ridge point. That is why quantised weights speed decoding up in runtimes built for it (Session 3).</p></aside>
+  <aside class="notes"><p>Prefill shows first. Before press 1, ask which of Day 1's two roofs a pass that reads every weight for one token will hit. Press 1: the decode phase. Press 2: the number the farmer feels first. Press 3: the number that sets how fast the answer streams. Tie back to Lab 1.1: decode at batch 1 is layer A at batch 1, far below the ridge point. That is why quantised weights speed decoding up in runtimes built for it (Session 3).</p></aside>
 </section>
 
 <section class="slide" data-label="Measured" id="lm-measured" data-lo="LO3">
@@ -195,7 +195,7 @@
 
 <section class="slide" data-label="KV cache" id="kv-cache" data-lo="LO1 LO3">
   <div class="kicker">Not recomputing the past</div>
-  <h2>The <dfn data-term="key-value cache|KV cache">key-value cache</dfn> keeps each token's key and value in every layer, so decode never recomputes them</h2>
+  <h2>The <dfn data-term="key-value cache|KV cache">key-value cache</dfn> keeps what attention needs from every earlier token, in every layer, so decode never recomputes it</h2>
   <div class="callout recap"><b>Recap.</b> In each layer, attention compares the new token's query with every earlier token's <b>key</b>, and mixes their <b>values</b>.</div>
   <div class="cols cols-2">
     <div class="card c-navy"><h4>bytes = 2 x layers x (heads x head size) x tokens x bytes per number</h4><p class="small mb0">The questions model: 2 x 6 x 128 x tokens x 4 = 6,144 bytes per token.</p></div>
@@ -224,7 +224,7 @@
 
 <section class="slide" data-label="Classification" id="route-by-classification" data-lo="LO1">
   <div class="kicker">Which questions may leave the laptop</div>
-  <h2>Farmer questions are routed by data classification before speed</h2>
+  <h2>Farmer questions are routed by data sensitivity before speed</h2>
   <div class="callout recap"><b>Recap.</b> The Data Classification Policy of the National Data Management Office (NDMO) has four <b>classification levels</b>: Top Secret, Secret, Restricted, Public.</div>
   <div class="cols cols-2">
     <ul class="bullets small">
@@ -310,7 +310,7 @@
     <tr class="frag"><td>Dynamic</td><td>8-bit, ahead of time</td><td>ranges computed at run time</td><td>nothing; less speed on convolutions</td></tr>
     <tr class="frag"><td><b>Quantisation-aware training</b></td><td colspan="2">training sees the rounding and adapts to it</td><td>a training run</td></tr>
   </table>
-  <aside class="notes"><p>The two names and the static row show first. Press 1: dynamic, which skips calibration and pays at run time. Press 2: the fallback when post-training quantisation loses too much. Sources: ONNX Runtime documentation, quantising ONNX models (static and dynamic). Post-training quantisation is what the entry asks for; quantisation-aware training is the fallback when post-training loses too much, at the price of training again.</p></aside>
+  <aside class="notes"><p>The two names and the static row show first. Press 1: dynamic, which skips calibration and pays at run time. Press 2: the fallback when post-training quantisation loses too much. Sources: ONNX Runtime documentation, quantising ONNX models (static and dynamic). Post-training quantisation is the method this course uses; quantisation-aware training is the fallback when post-training loses too much, at the price of training again.</p></aside>
 </section>
 
 <section class="slide" data-label="Calibration" id="calibration-reader" data-lo="LO5">
@@ -348,12 +348,12 @@ quantize_static("classifier_pre.onnx", "classifier_int8.onnx", Reader(x_cal),
   <table class="t small">
     <tr><th>File</th><th class="num">MB</th><th class="num">tokens/s</th><th class="num">Right</th><th class="num">Standard</th><th class="num">Gulf</th><th class="num">Mixed</th></tr>
     <tr><td>32-bit</td><td class="num">5.08</td><td class="num">159</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
-    <tr class="frag"><td>8-bit, expanded once</td><td class="num">1.45</td><td class="num">187</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
-    <tr class="frag"><td>4-bit, expanded once</td><td class="num">0.86</td><td class="num">221</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
-    <tr class="frag"><td>4-bit, expanded per call</td><td class="num">0.86</td><td class="num">51</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td><td class="num">100%</td></tr>
+    <tr><td>8-bit, expanded once</td><td class="num frag" data-frag="e8">1.45</td><td class="num frag" data-frag="e8">187</td><td class="num frag" data-frag="e8">100%</td><td class="num frag" data-frag="e8">100%</td><td class="num frag" data-frag="e8">100%</td><td class="num frag" data-frag="e8">100%</td></tr>
+    <tr><td>4-bit, expanded once</td><td class="num frag" data-frag="e4">0.86</td><td class="num frag" data-frag="e4">221</td><td class="num frag" data-frag="e4">100%</td><td class="num frag" data-frag="e4">100%</td><td class="num frag" data-frag="e4">100%</td><td class="num frag" data-frag="e4">100%</td></tr>
+    <tr><td>4-bit, expanded per call</td><td class="num frag" data-frag="p4">0.86</td><td class="num frag" data-frag="p4">51</td><td class="num frag" data-frag="p4">100%</td><td class="num frag" data-frag="p4">100%</td><td class="num frag" data-frag="p4">100%</td><td class="num frag" data-frag="p4">100%</td></tr>
   </table>
   <p class="small mt frag">All four files answered every question right; only expanding per call slowed decoding.</p>
-  <aside class="notes"><p>Measured in Lab 3.3. "Standard" is Modern Standard Arabic. The 32-bit row shows first. Presses 1 to 3: one file each; before press 3, ask what keeping the codes in memory will cost. Press 4: the reading. Linear layers in groups of 32 weights with one 16-bit scale per group; the embedding table stays in 16 bits. "Once" turns the codes back into float32 at load: same speed and memory as float32, small file. "Per call" keeps codes in memory and expands each weight when used. llama.cpp's quantisation types (Q8_0, Q4_K_M and others) are block-wise in the same spirit, with kernels that compute on the blocks. Source: llama.cpp quantize README.</p><p>In the course run the three expanded files decoded at 159, 187 and 221 tokens per second on a busy machine. They do the same float32 arithmetic, so read those gaps as noise and re-run before claiming any of them; only the per-call row is slower for a reason. The questions model answered all 200 questions right in every file, so this table shows no loss; the leaf classifier's date palm row is where compression bites.</p></aside>
+  <aside class="notes"><p>Measured in Lab 3.3. "Standard" is Modern Standard Arabic. The four file names and the 32-bit row show first. Presses 1 to 3: one file's numbers each; before press 3, ask what keeping the codes in memory will cost. Press 4: the reading. Linear layers in groups of 32 weights with one 16-bit scale per group; the embedding table stays in 16 bits. "Once" turns the codes back into float32 at load: same speed and memory as float32, small file. "Per call" keeps codes in memory and expands each weight when used. llama.cpp's quantisation types (Q8_0, Q4_K_M and others) are block-wise in the same spirit, with kernels that compute on the blocks. Source: llama.cpp quantize README.</p><p>In the course run the three expanded files decoded at 159, 187 and 221 tokens per second on a busy machine. They do the same float32 arithmetic, so read those gaps as noise and re-run before claiming any of them; only the per-call row is slower for a reason. The questions model answered all 200 questions right in every file, so this table shows no loss; the leaf classifier's date palm row is where compression bites.</p></aside>
 </section>
 
 <section class="slide" data-label="Where speed comes from" id="quant-speed" data-lo="LO5">
@@ -439,7 +439,7 @@ U.train_steps(pruned, x_tr, y_tr, steps, lr=5e-4)   # a short fine-tune</code></
     </ul>
     <div class="card c-purple frag"><h4>When to choose which</h4><p class="small mb0">Prune when you own a trained large model and want a cheap result; shrink or distil when you train anyway and want the simplest artefact.</p></div>
   </div>
-  <aside class="notes"><p>Presses 1 to 3: teacher, student, and why it helps. Press 4: how to choose among the three routes of this session. Concept level only, as the entry says. Source: Hinton, Vinyals and Dean, Distilling the knowledge in a neural network (arXiv 1503.02531). AE-310 teaches distillation in practice.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: teacher, student, and why it helps. Press 4: how to choose among the three routes of this session. Concept level only in this course. Source: Hinton, Vinyals and Dean, Distilling the knowledge in a neural network (arXiv 1503.02531). AE-310 teaches distillation in practice.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-4" data-lo="LO5">
