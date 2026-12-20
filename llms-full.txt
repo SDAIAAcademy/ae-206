@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.5.0"
+version: "2027.6.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -141,7 +141,7 @@ FLOPs divided by bytes moved is the layer's arithmetic intensity: a property of 
 *Measured on the course's laptop*
 
 - **138** GFLOP/s, a 2,048-square matrix product, 4 threads
-- **33.7** GB/s, a 256 MB copy
+- **33.7** GB/s, a 268 MB copy
 - **4.1** FLOP per byte at the ridge
 
 Layer A (128 FLOP/byte) is far above the ridge: compute-bound.
@@ -159,7 +159,7 @@ Measured: A 6.7 ms against a predicted 7.8 ms; B 6.9 ms against 4.0 ms.
 3. **Last-level cache** megabytes, shared
 4. **Main memory** gigabytes, the bandwidth you measured
 
-> **Why the matrix product is fast.** It works on tiles that stay in cache and reuses each number many times. The 256 MB copy cannot: it reads everything once.
+> **Why the matrix product is fast.** It works on tiles that stay in cache and reuses each number many times. The 268 MB copy cannot: it reads everything once.
 
 #### [day1#cpu-gpu-npu] Each processor trades generality for speed on dense arithmetic
 
@@ -553,7 +553,7 @@ Add parallel loading, a cache of decoded images and a faster image format to the
 
 *Tomorrow · Day 2*
 
-Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then try four ways to train the leaf classifier in less memory or less time, and measure each. Bring your Lab 1.1 peak and bandwidth figures.
+Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then try three ways to train the leaf classifier in less memory or less time, compile it for inference, and measure each. Bring your Lab 1.1 peak and bandwidth figures.
 
 ## Day 2: Memory and training efficiency
 
@@ -660,7 +660,7 @@ For a language model the fixed part is the problem before any batch. That is why
 
 *Checkpoint*
 
-**Question:** The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 10 MB is weights, gradients and optimiser state. Predict the peak at batch 512.
+**Question:** The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 5 MB is weights, gradients and optimiser state. Predict the peak at batch 512.
 
 - A. About 1,010 MB: only the batch's input grows
 - B. About 4,000 MB: memory grows with the square of the batch
@@ -899,7 +899,7 @@ feats = checkpoint_sequential(model.features, 4, x,
 logits = model.head(feats.mean(dim=(2, 3)))
 ```
 
-- Only the boundaries of 4 segments are kept; each segment's inside is recomputed when its gradient is needed.
+- The layers are cut into 4 segments. The first three keep only their inputs and are recomputed when their gradients are needed; the last keeps its activations.
 - Trades about one extra forward pass for memory.
 - The idea is from Chen et al., 2016: memory that grows more slowly than depth.
 
@@ -1075,7 +1075,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Review of Day 2*
 
-**Question:** The leaf classifier's training peak at batch 256 is about 40 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch?
+**Question:** The leaf classifier's training peak at batch 256 is about 250 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch?
 
 - A. Switching AdamW for SGD to drop the optimiser state
 - B. Accumulating four micro-batches of 64
@@ -1219,8 +1219,8 @@ Course map: Day 3 of 4, session 2 of 4
 
 | Notes (characters) | Prompt tokens | TTFT ms | Decode tokens per s |
 | --- | --- | --- | --- |
-| 64 | 136 | 13.9 | 233 |
-| 256 | 328 | 30.3 | 220 |
+| 64 | 134 | 13.9 | 233 |
+| 256 | 326 | 30.3 | 220 |
 | 448 | 432 | 45.1 | 163 |
 
 Time to first token grows with the context; decoding slows far less.
@@ -1259,7 +1259,7 @@ Time to first token grows with the context; decoding slows far less.
 | --- | --- | --- |
 | 157 | 964.6 kB | 964.6 kB |
 | 349 | 2,144.3 kB | 2,144.3 kB |
-| 472 | 2,900.0 kB | 2,900.0 kB |
+| 474 | 2,912.3 kB | 2,912.3 kB |
 
 #### [day3#kv-scale] How large is the cache at a real model's shape?
 
@@ -1594,7 +1594,7 @@ Course map: Day 4 of 4, session 1 of 4
 A file format that one framework writes and many runtimes read is an exchange format. The labs use ONNX (Open Neural Network Exchange).
 
 - **Smaller install.** A runtime instead of a training framework on every farm laptop.
-- **Optimised once.** Fusions and other rewrites of the graph happen when the runtime loads the file, not in a compile at every start.
+- **Optimised at load.** Fusions and other rewrites of the graph happen each time the runtime loads the file, with no long compile.
 - **One file, many devices.** The same file on Windows, Linux and phones, with the runtime for each.
 
 #### [day4#runtimes-map] Choose the runtime by the device and the model family
@@ -1654,7 +1654,7 @@ The engineer's file was traced with one leaf, so batch 8 fails at run time. Decl
 | All | 4.5 | 8.7 |
 | PyTorch eager, for comparison | 12.3 | 30.0 |
 
-The runtime's graph optimisations do Day 2's fusion for you: the full level more than halves the median.
+The runtime fuses and rewrites the graph for you: the full level more than halves the median.
 
 #### [day4#checkpoint-1] Where do you look first?
 
@@ -1718,7 +1718,7 @@ Course map: Day 4 of 4, session 2 of 4
 - The file (`mix.npy`) makes a re-run see the same inputs.
 - For a language model the mix is prompts of the field's lengths.
 
-#### [day4#bootstrap-interval] How far could the median move on a re-run?
+#### [day4#bootstrap-interval] How far could the median move by chance alone?
 
 *Percentiles with intervals*
 
@@ -1731,7 +1731,7 @@ low, high = np.percentile(boots, [2.5, 97.5])
 ```
 
 - Resampling the timings with replacement and recomputing the percentile, 2,000 times, is the bootstrap.
-- The middle 95% of those values is the interval: how far the median could move on a re-run.
+- The middle 95% of those values is the interval: how far the median could move if the same machine state were sampled again.
 - The 95th percentile's interval is wider: it rests on fewer calls.
 
 #### [day4#benchmark-report] The two classifier files, with intervals

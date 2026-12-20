@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.5.0"
+version: "2027.6.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -62,7 +62,7 @@ Course map: Day 4 of 4, session 1 of 4
 A file format that one framework writes and many runtimes read is an exchange format. The labs use ONNX (Open Neural Network Exchange).
 
 - **Smaller install.** A runtime instead of a training framework on every farm laptop.
-- **Optimised once.** Fusions and other rewrites of the graph happen when the runtime loads the file, not in a compile at every start.
+- **Optimised at load.** Fusions and other rewrites of the graph happen each time the runtime loads the file, with no long compile.
 - **One file, many devices.** The same file on Windows, Linux and phones, with the runtime for each.
 
 #### [day4#runtimes-map] Choose the runtime by the device and the model family
@@ -122,7 +122,7 @@ The engineer's file was traced with one leaf, so batch 8 fails at run time. Decl
 | All | 4.5 | 8.7 |
 | PyTorch eager, for comparison | 12.3 | 30.0 |
 
-The runtime's graph optimisations do Day 2's fusion for you: the full level more than halves the median.
+The runtime fuses and rewrites the graph for you: the full level more than halves the median.
 
 #### [day4#checkpoint-1] Where do you look first?
 
@@ -186,7 +186,7 @@ Course map: Day 4 of 4, session 2 of 4
 - The file (`mix.npy`) makes a re-run see the same inputs.
 - For a language model the mix is prompts of the field's lengths.
 
-#### [day4#bootstrap-interval] How far could the median move on a re-run?
+#### [day4#bootstrap-interval] How far could the median move by chance alone?
 
 *Percentiles with intervals*
 
@@ -199,7 +199,7 @@ low, high = np.percentile(boots, [2.5, 97.5])
 ```
 
 - Resampling the timings with replacement and recomputing the percentile, 2,000 times, is the bootstrap.
-- The middle 95% of those values is the interval: how far the median could move on a re-run.
+- The middle 95% of those values is the interval: how far the median could move if the same machine state were sampled again.
 - The 95th percentile's interval is wider: it rests on fewer calls.
 
 #### [day4#benchmark-report] The two classifier files, with intervals

@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.5.0"
+version: "2027.6.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-206/index.html"
@@ -221,4 +221,4 @@ An optimisation study on a model of the participant's choice, submitted as a pub
 
 SDAIA Academy · AI Engineering Track · Machine Learning Systems on One Machine
 
-Course version 2027.5.0 · engine 1.1.1 · built 2026-12-20 · commit 3c00a4c
+Course version 2027.6.0 · engine 1.1.2 · built 2026-12-20 · commit b2d0a87

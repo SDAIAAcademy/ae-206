@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.5.0"
+version: "2027.6.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -116,7 +116,7 @@ For a language model the fixed part is the problem before any batch. That is why
 
 *Checkpoint*
 
-**Question:** The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 10 MB is weights, gradients and optimiser state. Predict the peak at batch 512.
+**Question:** The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 5 MB is weights, gradients and optimiser state. Predict the peak at batch 512.
 
 - A. About 1,010 MB: only the batch's input grows
 - B. About 4,000 MB: memory grows with the square of the batch
@@ -355,7 +355,7 @@ feats = checkpoint_sequential(model.features, 4, x,
 logits = model.head(feats.mean(dim=(2, 3)))
 ```
 
-- Only the boundaries of 4 segments are kept; each segment's inside is recomputed when its gradient is needed.
+- The layers are cut into 4 segments. The first three keep only their inputs and are recomputed when their gradients are needed; the last keeps its activations.
 - Trades about one extra forward pass for memory.
 - The idea is from Chen et al., 2016: memory that grows more slowly than depth.
 

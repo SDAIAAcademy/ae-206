@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.5.0"
+version: "2027.6.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -124,7 +124,7 @@ FLOPs divided by bytes moved is the layer's arithmetic intensity: a property of 
 *Measured on the course's laptop*
 
 - **138** GFLOP/s, a 2,048-square matrix product, 4 threads
-- **33.7** GB/s, a 256 MB copy
+- **33.7** GB/s, a 268 MB copy
 - **4.1** FLOP per byte at the ridge
 
 Layer A (128 FLOP/byte) is far above the ridge: compute-bound.
@@ -142,7 +142,7 @@ Measured: A 6.7 ms against a predicted 7.8 ms; B 6.9 ms against 4.0 ms.
 3. **Last-level cache** megabytes, shared
 4. **Main memory** gigabytes, the bandwidth you measured
 
-> **Why the matrix product is fast.** It works on tiles that stay in cache and reuses each number many times. The 256 MB copy cannot: it reads everything once.
+> **Why the matrix product is fast.** It works on tiles that stay in cache and reuses each number many times. The 268 MB copy cannot: it reads everything once.
 
 #### [day1#cpu-gpu-npu] Each processor trades generality for speed on dense arithmetic
 
@@ -536,4 +536,4 @@ Add parallel loading, a cache of decoded images and a faster image format to the
 
 *Tomorrow · Day 2*
 
-Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then try four ways to train the leaf classifier in less memory or less time, and measure each. Bring your Lab 1.1 peak and bandwidth figures.
+Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then try three ways to train the leaf classifier in less memory or less time, compile it for inference, and measure each. Bring your Lab 1.1 peak and bandwidth figures.

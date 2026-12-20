@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T01:24:02Z",
-    "version": "2027.5.0",
-    "commit": "3c00a4c"
+    "at": "2026-12-20T12:25:58Z",
+    "version": "2027.6.0",
+    "commit": "b2d0a87"
   },
   "lang": "en",
   "dir": "ltr",
@@ -114,7 +114,7 @@
       "n": 12,
       "session": 1,
       "title": "A thin laptop's two roofs, and where layers A and B sit",
-      "text": "Measured on the course's laptop A thin laptop's two roofs, and where layers A and B sit 138 GFLOP/s, a 2,048-square matrix product, 4 threads 33.7 GB/s, a 256 MB copy 4.1 FLOP per byte at the ridge Layer A (128 FLOP/byte) is far above the ridge: compute-bound. Layer B (0.25) is far below: memory-bound. Measured: A 6.7 ms against a predicted 7.8 ms; B 6.9 ms against 4.0 ms.",
+      "text": "Measured on the course's laptop A thin laptop's two roofs, and where layers A and B sit 138 GFLOP/s, a 2,048-square matrix product, 4 threads 33.7 GB/s, a 268 MB copy 4.1 FLOP per byte at the ridge Layer A (128 FLOP/byte) is far above the ridge: compute-bound. Layer B (0.25) is far below: memory-bound. Measured: A 6.7 ms against a predicted 7.8 ms; B 6.9 ms against 4.0 ms.",
       "href": "../slides/day1.html#this-laptop"
     },
     {
@@ -123,7 +123,7 @@
       "n": 13,
       "session": 1,
       "title": "Data reused close to the cores is cheap; data fetched from main memory is not",
-      "text": "Caches and data movement Data reused close to the cores is cheap; data fetched from main memory is not Registers a few hundred bytes per core → L1 and L2 caches tens of kilobytes to a few megabytes → Last-level cache megabytes, shared → Main memory gigabytes, the bandwidth you measured Why the matrix product is fast. It works on tiles that stay in cache and reuses each number many times. The 256 MB copy cannot: it reads everything once.",
+      "text": "Caches and data movement Data reused close to the cores is cheap; data fetched from main memory is not Registers a few hundred bytes per core → L1 and L2 caches tens of kilobytes to a few megabytes → Last-level cache megabytes, shared → Main memory gigabytes, the bandwidth you measured Why the matrix product is fast. It works on tiles that stay in cache and reuses each number many times. The 268 MB copy cannot: it reads everything once.",
       "href": "../slides/day1.html#caches-and-reuse"
     },
     {
@@ -420,7 +420,7 @@
       "n": 46,
       "session": 4,
       "title": "Memory and training efficiency",
-      "text": "Tomorrow · Day 2 Memory and training efficiency Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then try four ways to train the leaf classifier in less memory or less time, and measure each. Bring your Lab 1.1 peak and bandwidth figures.",
+      "text": "Tomorrow · Day 2 Memory and training efficiency Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then try three ways to train the leaf classifier in less memory or less time, compile it for inference, and measure each. Bring your Lab 1.1 peak and bandwidth figures.",
       "href": "../slides/day1.html#tomorrow-memory"
     },
     {
@@ -510,7 +510,7 @@
       "n": 10,
       "session": 1,
       "title": "What happens at batch 512?",
-      "text": "Checkpoint What happens at batch 512? The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 10 MB is weights, gradients and optimiser state. Predict the peak at batch 512. About 1,010 MB: only the batch's input grows About 4,000 MB: memory grows with the square of the batch About 3,000 MB: the optimiser state triples About 2,000 MB: the activations double, the fixed part does not",
+      "text": "Checkpoint What happens at batch 512? The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 5 MB is weights, gradients and optimiser state. Predict the peak at batch 512. About 1,010 MB: only the batch's input grows About 4,000 MB: memory grows with the square of the batch About 3,000 MB: the optimiser state triples About 2,000 MB: the activations double, the fixed part does not",
       "href": "../slides/day2.html#checkpoint-1"
     },
     {
@@ -663,7 +663,7 @@
       "n": 27,
       "session": 3,
       "title": "Activation checkpointing: keep a few activations, recompute the rest in the backward pass",
-      "text": "Recompute instead of keeping Activation checkpointing: keep a few activations, recompute the rest in the backward pass from torch.utils.checkpoint import checkpoint_sequential feats = checkpoint_sequential(model.features, 4, x, use_reentrant=False) logits = model.head(feats.mean(dim=(2, 3))) Only the boundaries of 4 segments are kept; each segment's inside is recomputed when its gradient is needed. Trades about one extra forward pass for memory. The idea is from Chen et al., 2016: memory that grows more slowly than depth.",
+      "text": "Recompute instead of keeping Activation checkpointing: keep a few activations, recompute the rest in the backward pass from torch.utils.checkpoint import checkpoint_sequential feats = checkpoint_sequential(model.features, 4, x, use_reentrant=False) logits = model.head(feats.mean(dim=(2, 3))) The layers are cut into 4 segments. The first three keep only their inputs and are recomputed when their gradients are needed; the last keeps its activations. Trades about one extra forward pass for memory. The idea is from Chen et al., 2016: memory that grows more slowly than depth.",
       "href": "../slides/day2.html#activation-checkpointing"
     },
     {
@@ -807,7 +807,7 @@
       "n": 3,
       "session": 0,
       "title": "Where did the memory go?",
-      "text": "Review of Day 2 Where did the memory go? The leaf classifier's training peak at batch 256 is about 40 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch? Switching AdamW for SGD to drop the optimiser state Accumulating four micro-batches of 64 Storing the weights in 16 bits Folding batch norm into the convolutions",
+      "text": "Review of Day 2 Where did the memory go? The leaf classifier's training peak at batch 256 is about 250 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch? Switching AdamW for SGD to drop the optimiser state Accumulating four micro-batches of 64 Storing the weights in 16 bits Folding batch norm into the convolutions",
       "href": "../slides/day3.html#review-day-2"
     },
     {
@@ -915,7 +915,7 @@
       "n": 15,
       "session": 2,
       "title": "Three lengths of farm notes: first token and decode speed",
-      "text": "Farm notes pasted before the question Three lengths of farm notes: first token and decode speed Notes (characters) Prompt tokens TTFT ms Decode tokens per s 64 136 13.9 233 256 328 30.3 220 448 432 45.1 163 Time to first token grows with the context; decoding slows far less.",
+      "text": "Farm notes pasted before the question Three lengths of farm notes: first token and decode speed Notes (characters) Prompt tokens TTFT ms Decode tokens per s 64 134 13.9 233 256 326 30.3 220 448 432 45.1 163 Time to first token grows with the context; decoding slows far less.",
       "href": "../slides/day3.html#lm-measured"
     },
     {
@@ -942,7 +942,7 @@
       "n": 18,
       "session": 2,
       "title": "The key-value cache keeps what attention needs from every earlier token, in every layer, so decode never recomputes it",
-      "text": "Not recomputing the past The key-value cache keeps what attention needs from every earlier token, in every layer, so decode never recomputes it Recap. In each layer, attention compares the new token's query with every earlier token's key, and mixes their values. bytes = 2 x layers x (heads x head size) x tokens x bytes per number The questions model: 2 x 6 x 128 x tokens x 4 = 6,144 bytes per token. Tokens Estimate Cache tensors 157 964.6 kB 964.6 kB 349 2,144.3 kB 2,144.3 kB 472 2,900.0 kB 2,900.0 kB",
+      "text": "Not recomputing the past The key-value cache keeps what attention needs from every earlier token, in every layer, so decode never recomputes it Recap. In each layer, attention compares the new token's query with every earlier token's key, and mixes their values. bytes = 2 x layers x (heads x head size) x tokens x bytes per number The questions model: 2 x 6 x 128 x tokens x 4 = 6,144 bytes per token. Tokens Estimate Cache tensors 157 964.6 kB 964.6 kB 349 2,144.3 kB 2,144.3 kB 474 2,912.3 kB 2,912.3 kB",
       "href": "../slides/day3.html#kv-cache"
     },
     {
@@ -1203,7 +1203,7 @@
       "n": 5,
       "session": 1,
       "title": "An exported file carries the graph and the weights, without the training stack",
-      "text": "Leaving the training framework An exported file carries the graph and the weights, without the training stack A file format that one framework writes and many runtimes read is an exchange format. The labs use ONNX (Open Neural Network Exchange). Smaller install A runtime instead of a training framework on every farm laptop. Optimised once Fusions and other rewrites of the graph happen when the runtime loads the file, not in a compile at every start. One file, many devices The same file on Windows, Linux and phones, with the runtime for each.",
+      "text": "Leaving the training framework An exported file carries the graph and the weights, without the training stack A file format that one framework writes and many runtimes read is an exchange format. The labs use ONNX (Open Neural Network Exchange). Smaller install A runtime instead of a training framework on every farm laptop. Optimised at load Fusions and other rewrites of the graph happen each time the runtime loads the file, with no long compile. One file, many devices The same file on Windows, Linux and phones, with the runtime for each.",
       "href": "../slides/day4.html#why-export"
     },
     {
@@ -1248,7 +1248,7 @@
       "n": 10,
       "session": 1,
       "title": "Four levels of the runtime's graph optimisation, timed",
-      "text": "ONNX Runtime, batch 1, four threads Four levels of the runtime's graph optimisation, timed Setting Median ms p95 ms No graph optimisation 10.5 22.2 Basic 9.5 17.7 Extended 8.2 17.8 All 4.5 8.7 PyTorch eager, for comparison 12.3 30.0 The runtime's graph optimisations do Day 2's fusion for you: the full level more than halves the median.",
+      "text": "ONNX Runtime, batch 1, four threads Four levels of the runtime's graph optimisation, timed Setting Median ms p95 ms No graph optimisation 10.5 22.2 Basic 9.5 17.7 Extended 8.2 17.8 All 4.5 8.7 PyTorch eager, for comparison 12.3 30.0 The runtime fuses and rewrites the graph for you: the full level more than halves the median.",
       "href": "../slides/day4.html#graph-levels"
     },
     {
@@ -1301,8 +1301,8 @@
       "id": "bootstrap-interval",
       "n": 16,
       "session": 2,
-      "title": "How far could the median move on a re-run?",
-      "text": "Percentiles with intervals How far could the median move on a re-run? rng = np.random.default_rng(206) boots = np.percentile( ms[rng.integers(0, n, (2000, n))], q, axis=1) low, high = np.percentile(boots, [2.5, 97.5]) Resampling the timings with replacement and recomputing the percentile, 2,000 times, is the bootstrap. The middle 95% of those values is the interval: how far the median could move on a re-run. The 95th percentile's interval is wider: it rests on fewer calls.",
+      "title": "How far could the median move by chance alone?",
+      "text": "Percentiles with intervals How far could the median move by chance alone? rng = np.random.default_rng(206) boots = np.percentile( ms[rng.integers(0, n, (2000, n))], q, axis=1) low, high = np.percentile(boots, [2.5, 97.5]) Resampling the timings with replacement and recomputing the percentile, 2,000 times, is the bootstrap. The middle 95% of those values is the interval: how far the median could move if the same machine state were sampled again. The 95th percentile's interval is wider: it rests on fewer calls.",
       "href": "../slides/day4.html#bootstrap-interval"
     },
     {

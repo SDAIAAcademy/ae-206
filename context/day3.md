@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.5.0"
+version: "2027.6.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -36,7 +36,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Review of Day 2*
 
-**Question:** The leaf classifier's training peak at batch 256 is about 40 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch?
+**Question:** The leaf classifier's training peak at batch 256 is about 250 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch?
 
 - A. Switching AdamW for SGD to drop the optimiser state
 - B. Accumulating four micro-batches of 64
@@ -180,8 +180,8 @@ Course map: Day 3 of 4, session 2 of 4
 
 | Notes (characters) | Prompt tokens | TTFT ms | Decode tokens per s |
 | --- | --- | --- | --- |
-| 64 | 136 | 13.9 | 233 |
-| 256 | 328 | 30.3 | 220 |
+| 64 | 134 | 13.9 | 233 |
+| 256 | 326 | 30.3 | 220 |
 | 448 | 432 | 45.1 | 163 |
 
 Time to first token grows with the context; decoding slows far less.
@@ -220,7 +220,7 @@ Time to first token grows with the context; decoding slows far less.
 | --- | --- | --- |
 | 157 | 964.6 kB | 964.6 kB |
 | 349 | 2,144.3 kB | 2,144.3 kB |
-| 472 | 2,900.0 kB | 2,900.0 kB |
+| 474 | 2,912.3 kB | 2,912.3 kB |
 
 #### [day3#kv-scale] How large is the cache at a real model's shape?
 

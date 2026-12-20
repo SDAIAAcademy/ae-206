@@ -6,7 +6,7 @@
     "code": "AE-206",
     "title": "Machine Learning Systems on One Machine",
     "lang": "en",
-    "version": "2027.5.0"
+    "version": "2027.6.0"
   },
   "questions": [
     {
@@ -161,7 +161,7 @@
     {
       "id": "checkpoint-1-q1",
       "type": "single",
-      "prompt": "The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 10 MB is weights, gradients and optimiser state. Predict the peak at batch 512.",
+      "prompt": "The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 5 MB is weights, gradients and optimiser state. Predict the peak at batch 512.",
       "options": [
         "About 1,010 MB: only the batch's input grows",
         "About 4,000 MB: memory grows with the square of the batch",
@@ -173,7 +173,7 @@
       ],
       "explanation": "Activations are per leaf, so they scale linearly with the batch; parameters, gradients and optimiser state do not depend on it.",
       "misconceptions": [
-        "Thinks the fixed part dominates; here it is 1% of the total",
+        "Thinks the fixed part dominates; here it is under 1% of the total",
         "Doubles twice, as if memory grew with the square of the batch",
         "Believes the optimiser state scales with the batch; it scales with the parameters",
         ""
@@ -281,7 +281,7 @@
     {
       "id": "review-day-2-q1",
       "type": "single",
-      "prompt": "The leaf classifier's training peak at batch 256 is about 40 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch?",
+      "prompt": "The leaf classifier's training peak at batch 256 is about 250 times its weights, gradients and optimiser state together. Which change cuts that peak most, at the same effective batch?",
       "options": [
         "Switching AdamW for SGD to drop the optimiser state",
         "Accumulating four micro-batches of 64",
@@ -639,7 +639,7 @@
     {
       "id": "q-lo1-batching-intensity",
       "type": "single",
-      "prompt": "A fully connected layer of the leaf classifier holds 2 MB of 32-bit weights and does 1 million multiply-adds for each leaf. Served one leaf at a time, it reads all of its weights for every leaf. Served in batches of 16, it does 16 times the arithmetic in one call. Why does the batch of 16 raise the layer's arithmetic intensity, the operations done for each byte moved?",
+      "prompt": "A fully connected layer holds 4 MB of 32-bit weights and does 1 million multiply-adds for each leaf. Served one leaf at a time, it reads all of its weights for every leaf. Served in batches of 16, it does 16 times the arithmetic in one call. Why does the batch of 16 raise the layer's arithmetic intensity, the operations done for each byte moved?",
       "options": [
         "The layer does fewer operations for each leaf in a batch, because the processor shares the work",
         "Batching compresses the activations of the 16 leaves, so fewer bytes travel to the processor",
@@ -649,7 +649,7 @@
       "correct": [
         2
       ],
-      "explanation": "One leaf does about 2 million operations for about 2 MB of weights, about 1 operation per byte. A batch of 16 does 16 times the operations for the same weight bytes, so about 16 operations per byte.",
+      "explanation": "One leaf does about 2 million operations for about 4 MB of weights, about 0.5 operations per byte. A batch of 16 does 16 times the operations for the same weight bytes, so about 8 operations per byte.",
       "misconceptions": [
         "Thinks batching removes arithmetic; it shares the weight reads",
         "Invents a compression step that batching does not do",
@@ -1193,7 +1193,7 @@
     {
       "id": "q-lo5-paired",
       "type": "single",
-      "prompt": "Two variants of the leaf classifier are compared on the same 2,000 held-out leaves. Separate 95% intervals for accuracy are 98.6% to 99.4% and 98.3% to 99.2%, so they overlap. 1,962 leaves are right in both, 14 are right only in the original and 6 only in the variant. The team must decide whether the variant keeps the quality floor. Why should the team use a paired comparison instead of the two separate intervals?",
+      "prompt": "Two variants of the leaf classifier are compared on the same 2,000 held-out leaves. Separate 95% intervals for accuracy are 98.2% to 99.2% and 97.8% to 98.9%, so they overlap. 1,962 leaves are right in both, 14 are right only in the original and 6 only in the variant. The team must decide whether the variant keeps the quality floor. Why should the team use a paired comparison instead of the two separate intervals?",
       "options": [
         "It needs fewer labelled leaves, since only the 20 leaves where the models disagree need labels",
         "Each leaf's difficulty cancels out, so the difference, here −0.4 points, is measured more precisely",
