@@ -1,5 +1,14 @@
 # Changes
 
+## 2027.7.0 (2026-12-20)
+
+The course promises only what it holds. No lab, data, checkpoint key or practice-question key changed.
+
+- Assessment: the supervised entry quiz and exit check are no longer promised, because the course holds no paper for them. Their 20% is shared among the other parts: the capstone repository is now 75% of the grade (it was 60%) and the live defence 25% (it was 20%). Passing is 70% overall, with at least 60% on the capstone rubric. The notes of the Day 1 title and the capstone `rubric` say so.
+- Outcome 1: the slide `analytical-model` names the four pre-work estimates as the evidence, in place of the check. The evidence in `course.json` does not change.
+- Pre-work: the reading and the four estimates stay, as a self-check without marks, with the first attempt AI-off.
+- README: the sentence about exam items kept elsewhere is gone.
+
 ## 2027.6.0 (2026-12-20)
 
 - Fixed (reasons): the leaf classifier is not limited by memory bandwidth at batch 1 (`batch-sweep` notes, Lab 3.1): a larger batch helps because it gives idle cores work and spreads the fixed cost of each call. Batch norm is folded by the export, not by the runtime (`graph-levels`, `fold-batch-norm` notes, Labs 2.4 and 4.1). The runtime optimises the graph each time it loads the file, not once ahead of time (`why-export`, `checkpoint-4` of day 2). A bootstrap interval covers another sample in the same machine state, not a re-run (`bootstrap-interval`). Checkpointing in PyTorch recomputes every segment but the last (`activation-checkpointing`, Lab 2.3).

@@ -1,8 +1,8 @@
 # Pre-work: four workloads on one machine
 
 About two hours before Day 1: a reading, then four estimates by hand. Bring the estimates to
-Session 1, where they are discussed; the supervised entry quiz asks for estimates of the same
-kind. **AI-off:** the first attempt at every estimate is yours, with a calculator or a
+Session 1, where they are discussed; they are a self-check and carry no marks.
+**AI-off:** the first attempt at every estimate is yours, with a calculator or a
 spreadsheet and nothing else.
 
 ## 1. Reading (about 90 minutes)
