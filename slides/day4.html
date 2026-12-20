@@ -30,7 +30,7 @@
   <p class="small">A file format that one framework writes and many runtimes read is an <dfn>exchange format</dfn>. The labs use ONNX (Open Neural Network Exchange).</p>
   <div class="cols cols-3">
     <div class="card c-teal flat frag"><h4>Smaller install</h4><p class="small mb0">A runtime instead of a training framework on every farm laptop.</p></div>
-    <div class="card c-cyan flat frag"><h4>Optimised once</h4><p class="small mb0">Fusions and other rewrites of the graph happen when the runtime loads the file, not in a compile at every start.</p></div>
+    <div class="card c-cyan flat frag"><h4>Optimised at load</h4><p class="small mb0">Fusions and other rewrites of the graph happen each time the runtime loads the file, with no long compile.</p></div>
     <div class="card c-coral flat frag"><h4>One file, many devices</h4><p class="small mb0">The same file on Windows, Linux and phones, with the runtime for each.</p></div>
   </div>
   <aside class="notes"><p>Before the presses, ask what the farm laptops gain from not installing PyTorch. Presses 1 to 3: install, optimisation, portability. ONNX is the exchange format the labs use. The slot "portable inference runtime" has interchangeable examples: ONNX Runtime, ExecuTorch (PyTorch's on-device runtime), LiteRT (Google AI Edge). Name the capability first.</p></aside>
@@ -97,8 +97,8 @@ torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), "classifier.onnx",
     <tr><td>All</td><td class="num frag" data-frag="a">4.5</td><td class="num frag" data-frag="a">8.7</td></tr>
     <tr><td>PyTorch eager, for comparison</td><td class="num frag" data-frag="e">12.3</td><td class="num frag" data-frag="e">30.0</td></tr>
   </table>
-  <p class="small mt frag">The runtime's graph optimisations do Day 2's fusion for you: the full level more than halves the median.</p>
-  <aside class="notes"><p>Measured in Lab 4.1. No optimisation shows first. Press 1: basic and extended. Before press 2, ask what the level with all fusions will do. Press 2: all. Press 3: PyTorch eager for comparison. Press 4: the verdict. Levels: none, basic (constant folding, redundant nodes), extended and all (fusions such as convolution with batch norm and activation, layout changes). Source: ONNX Runtime graph optimisations documentation. Numbers from the course's run.</p></aside>
+  <p class="small mt frag">The runtime fuses and rewrites the graph for you: the full level more than halves the median.</p>
+  <aside class="notes"><p>Measured in Lab 4.1. No optimisation shows first. Press 1: basic and extended. Before press 2, ask what the full level will do. Press 2: all. Press 3: PyTorch eager for comparison. Press 4: the verdict. Levels: none; basic (constant folding, redundant nodes, convolution with batch norm); extended (more fusions, such as convolution with activation); all (layout changes as well). In this file the export has already folded batch norm, as Day 2 did by hand, so the gain here comes from the other rewrites. Source: ONNX Runtime graph optimisations documentation. Numbers from the course's run.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-1" data-lo="LO5">
@@ -156,7 +156,7 @@ torch.onnx.export(model, (torch.randn(2, 3, 64, 64),), "classifier.onnx",
 
 <section class="slide" data-label="Intervals" id="bootstrap-interval" data-lo="LO6">
   <div class="kicker">Percentiles with intervals</div>
-  <h2>How far could the median move on a re-run?</h2>
+  <h2>How far could the median move by chance alone?</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="Lab 4.2"><code class="language-python">rng = np.random.default_rng(206)
 boots = np.percentile(
@@ -164,11 +164,11 @@ boots = np.percentile(
 low, high = np.percentile(boots, [2.5, 97.5])</code></pre>
     <ul class="bullets small">
       <li class="frag">Resampling the timings with replacement and recomputing the percentile, 2,000 times, is the <dfn data-term="bootstrap|bootstrapping">bootstrap</dfn>.</li>
-      <li class="frag">The middle 95% of those values is the interval: how far the median could move on a re-run.</li>
+      <li class="frag">The middle 95% of those values is the interval: how far the median could move if the same machine state were sampled again.</li>
       <li class="frag">The 95th percentile's interval is wider: it rests on fewer calls.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Read the code first: three lines. Press 1: what it does, and its name. Press 2: the interval it gives. Before press 3, ask whether the 95th percentile's interval will be wider or narrower. Press 3: wider. Bootstrapping assumes the calls are independent; consecutive timings on a laptop are slightly correlated (turbo, background tasks). Repeating the whole benchmark, as step 5 does, is the honest complement.</p></aside>
+  <aside class="notes"><p>Read the code first: three lines. Press 1: what it does, and its name. Press 2: the interval it gives. Before press 3, ask whether the 95th percentile's interval will be wider or narrower. Press 3: wider. Bootstrapping assumes the calls are independent; consecutive timings on a laptop are slightly correlated (turbo, background tasks). A re-run meets another machine state, so its median can land outside the interval: repeating the whole benchmark, as step 5 does, is the honest complement.</p></aside>
 </section>
 
 <section class="slide" data-label="Report" id="benchmark-report" data-lo="LO6">

@@ -103,9 +103,9 @@ for b in SIZES:
 
 # %% [markdown]
 # **Look at** where throughput stops growing. Batching helps while a single leaf leaves the
-# processor's cores or vector units idle (batch 1 is memory-bound, Lab 1.1); once they are
-# busy, a larger batch only takes longer. On a graphics processor the idle share at batch 1 is
-# far larger, so batching buys even more there.
+# processor's cores or vector units idle, and it spreads the fixed cost of each call over more
+# leaves; once the cores are busy, a larger batch only takes longer. On a graphics processor the
+# idle share at batch 1 is far larger, so batching buys even more there.
 
 # %%
 fig, ax = plt.subplots(figsize=(6, 3.6))
@@ -272,7 +272,7 @@ U.save_reference("d3_1_batching", {"latency": {b: U.summarise(lat[b]) for b in S
 # %% [markdown]
 # ## Check yourself
 #
-# 1. Batch 32 serves several times more leaves per second than batch 1. Why not use it in the
+# 1. Batch 32 serves more leaves per second than batch 1. Why not use it in the
 #    office?
 # 2. Why does throughput stop growing after some batch size?
 # 3. Why does a dynamic batcher help at the regional peak and only cost time in the office?

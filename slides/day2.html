@@ -1,6 +1,6 @@
 <!-- ======================= OPENING ======================= -->
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Open with yesterday's lesson in one line: the step is only as fast as its largest phase. Once the pipeline is fixed the step is compute-bound, and the next limits are memory and arithmetic. Today trains the leaf classifier four ways and measures each.</p></aside>
+  <aside class="notes"><p>Open with yesterday's lesson in one line: the step is only as fast as its largest phase. Once the pipeline is fixed the step is compute-bound, and the next limits are memory and arithmetic. Today trains the leaf classifier in plain float32 and in three other ways, compiles it for inference, and measures each.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -93,9 +93,9 @@
   <div class="kicker">Checkpoint</div>
   <h2>What happens at batch 512?</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 10 MB is weights, gradients and optimiser state. Predict the peak at batch 512.</p>
+    <p class="lead">The leaf classifier's step peaks at 1,000 MB at batch 256, of which about 5 MB is weights, gradients and optimiser state. Predict the peak at batch 512.</p>
     <div class="opts">
-      <div class="opt" data-why="Thinks the fixed part dominates; here it is 1% of the total">About 1,010 MB: only the batch's input grows</div>
+      <div class="opt" data-why="Thinks the fixed part dominates; here it is under 1% of the total">About 1,010 MB: only the batch's input grows</div>
       <div class="opt" data-why="Doubles twice, as if memory grew with the square of the batch">About 4,000 MB: memory grows with the square of the batch</div>
       <div class="opt" data-why="Believes the optimiser state scales with the batch; it scales with the parameters">About 3,000 MB: the optimiser state triples</div>
       <div class="opt" data-ok>About 2,000 MB: the activations double, the fixed part does not</div>
@@ -323,7 +323,7 @@ feats = checkpoint_sequential(model.features, 4, x,
                               use_reentrant=False)
 logits = model.head(feats.mean(dim=(2, 3)))</code></pre>
     <ul class="bullets small">
-      <li class="frag">Only the boundaries of 4 segments are kept; each segment's inside is recomputed when its gradient is needed.</li>
+      <li class="frag">The layers are cut into 4 segments. The first three keep only their inputs and are recomputed when their gradients are needed; the last keeps its activations.</li>
       <li class="frag">Trades about one extra forward pass for memory.</li>
       <li class="frag">The idea is from Chen et al., 2016: memory that grows more slowly than depth.</li>
     </ul>
@@ -395,7 +395,7 @@ b_new = bn.bias - bn.running_mean * s</code></pre>
       <li class="frag">Outputs agree to rounding: largest logit difference 5.7e-06.</li>
     </ul>
   </div>
-  <aside class="notes"><p>AI-off for the formula. Derive it on the board before the presses: y = gamma (Wx - mean) / sqrt(var + eps) + beta. Press 1: why it works. Press 2: why only at inference. Press 3: the check from Lab 2.4. Runtimes do this automatically (Day 4's ONNX Runtime does); doing it once by hand shows what "fusion" means.</p></aside>
+  <aside class="notes"><p>AI-off for the formula. Derive it on the board before the presses: y = gamma (Wx - mean) / sqrt(var + eps) + beta. Press 1: why it works. Press 2: why only at inference. Press 3: the check from Lab 2.4. Tools do this automatically (Day 4's export does); doing it once by hand shows what "fusion" means.</p></aside>
 </section>
 
 <section class="slide" data-label="Compilers" id="compilers" data-lo="LO4">
@@ -452,7 +452,7 @@ b_new = bn.bias - bn.running_mean * s</code></pre>
     </div>
     <div class="callout tip why"><b>Why.</b> The first call is repaid only after about 10,000 batches in one process; a short-lived app never gets there. A long-running service, or a cached compiled artefact, does.</div>
   </div>
-  <aside class="notes"><p>Answer: B. This is why Day 4 exports to a runtime file: the optimisation is done once, ahead of time, and every start is fast.</p></aside>
+  <aside class="notes"><p>Answer: B. This is why Day 4 exports to a runtime file: the runtime rewrites the graph each time it loads the file, but it generates no code, so for this model every start takes milliseconds, not 20 s.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4">

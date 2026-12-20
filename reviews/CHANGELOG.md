@@ -1,5 +1,12 @@
 # Changes
 
+## 2027.6.0 (2026-12-20)
+
+- Fixed (reasons): the leaf classifier is not limited by memory bandwidth at batch 1 (`batch-sweep` notes, Lab 3.1): a larger batch helps because it gives idle cores work and spreads the fixed cost of each call. Batch norm is folded by the export, not by the runtime (`graph-levels`, `fold-batch-norm` notes, Labs 2.4 and 4.1). The runtime optimises the graph each time it loads the file, not once ahead of time (`why-export`, `checkpoint-4` of day 2). A bootstrap interval covers another sample in the same machine state, not a re-run (`bootstrap-interval`). Checkpointing in PyTorch recomputes every segment but the last (`activation-checkpointing`, Lab 2.3).
+- Fixed (figures): prompts of 134 and 326 tokens (`lm-measured`) and a cache of 474 tokens, 2,912.3 kB (`kv-cache`); a training peak about 250 times the fixed part (`review-day-2`), which is about 5 MB (`checkpoint-1` of day 2); a bandwidth copy of 268 MB (`this-laptop`, `caches-and-reuse`, Lab 1.1); the accuracy lost before fine-tuning, about 91 points (Lab 3.4); the 4-bit file, about a sixth of the 32-bit one (Lab 3.3).
+- Fixed: day 2 tries three ways to train and compiles for inference (`tomorrow-memory`, the day 2 title notes); py-spy needs no sudo on Linux when it starts the program itself (`flame-graphs` notes, Lab 1.3); batch 32 serves more leaves per second than batch 1, not several times more (Lab 3.1).
+- Fixed (practice questions): the layer size and intensity in `q-lo1-batching-intensity` and the two separate intervals in `q-lo5-paired`. No answer key, lab computation or data changed.
+
 ## 2027.5.0 (2026-12-20)
 
 - Changed (speaker notes only): six questions whose answer was already on screen or on the slide before now ask for something the room has not seen. `background-load` (day 1) asks how far the 99th percentile moves; `four-parts-of-memory` (day 2) asks for the bytes per parameter and why layer outputs are kept; `effective-batch` asks how many leaves fit under 400 MB; `why-fusion` asks where the data would have to stay; `lm-measured` (day 3) asks how many times longer the first token takes; `paired-comparison` (day 4) asks for the formula. No slide text, lab, data, answer key or practice question changed.

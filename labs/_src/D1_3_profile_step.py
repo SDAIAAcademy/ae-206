@@ -189,8 +189,9 @@ print(DIAGNOSIS)
 #
 # `py-spy record -o artifacts/retrain.svg -- python retrain_classifier.py --steps 10`
 #
-# Open the SVG in a browser. The widest towers are where the time goes. On Linux you may need
-# `sudo` or `--nonblocking`; on Windows run it from a normal terminal.
+# Open the SVG in a browser. The widest towers are where the time goes. This command
+# starts the program itself, so on Linux it needs no `sudo`; on macOS it always does. On Windows
+# run it from a normal terminal.
 
 # %% [markdown]
 # ## Check yourself

@@ -181,7 +181,8 @@ U.save_reference("d3_4_prune", rows)
 # ## Check yourself
 #
 # 1. Why does removing channels speed the leaf classifier up while zeroing half its weights does not?
-# 2. The pruned model lost 10 points before fine-tuning and recovered them. What happened?
+# 2. The pruned model lost about 91 points before fine-tuning and then recovered most of them.
+#    What happened?
 # 3. When would you prefer a smaller architecture trained from scratch?
 #
 # <details><summary>Answers</summary>

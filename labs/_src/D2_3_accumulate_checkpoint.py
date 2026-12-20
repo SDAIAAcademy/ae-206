@@ -153,7 +153,8 @@ print(f"largest relative difference, training mode (batch norm per micro-batch):
 # ## 4 · Activation checkpointing
 #
 # Keep only the activations at a few boundaries during the forward pass and recompute the rest,
-# segment by segment, during the backward pass. It trades compute for memory.
+# segment by segment, during the backward pass. PyTorch leaves the last segment as it is: that one
+# keeps its activations. It trades compute for memory.
 #
 # ✏️ **Exercise** · Return the leaf classifier's logits computed with `checkpoint_sequential` over
 # `model.features` in `segments` segments (`use_reentrant=False`), followed by the global
@@ -226,7 +227,8 @@ U.save_reference("d2_3_fit", {"budget_mb": BUDGET_MB, "results": results, "grad_
 #    the error, so the gradient check of step 3 is what catches it.
 # 2. Nearly: the gradients and the full input batch are also alive, and the allocator keeps
 #    some memory between micro-batches.
-# 3. To the recomputation of each segment's forward pass during the backward pass.
+# 3. To the recomputation of the forward pass of every segment but the last, during the backward
+#    pass.
 # </details>
 #
 # ## Carry forward

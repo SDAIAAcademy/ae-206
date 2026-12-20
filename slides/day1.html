@@ -108,7 +108,7 @@
   <h2>A thin laptop's two roofs, and where layers A and B sit</h2>
   <div class="cols cols-3">
     <div class="stat"><div class="big">138</div><div class="lbl">GFLOP/s, a 2,048-square matrix product, 4 threads</div></div>
-    <div class="stat"><div class="big">33.7</div><div class="lbl">GB/s, a 256 MB copy</div></div>
+    <div class="stat"><div class="big">33.7</div><div class="lbl">GB/s, a 268 MB copy</div></div>
     <div class="stat"><div class="big">4.1</div><div class="lbl">FLOP per byte at the ridge</div></div>
   </div>
   <p class="small mt frag" data-frag="a">Layer A (128 FLOP/byte) is far above the ridge: <dfn>compute-bound</dfn>.</p>
@@ -129,7 +129,7 @@
     <div class="arrow frag" data-frag="ram">→</div>
     <div class="step c-coral frag" data-frag="ram"><b>Main memory</b>gigabytes, the bandwidth you measured</div>
   </div>
-  <div class="callout tip mt frag"><b>Why the matrix product is fast.</b> It works on tiles that stay in cache and reuses each number many times. The 256 MB copy cannot: it reads everything once.</div>
+  <div class="callout tip mt frag"><b>Why the matrix product is fast.</b> It works on tiles that stay in cache and reuses each number many times. The 268 MB copy cannot: it reads everything once.</div>
   <aside class="notes"><p>Presses 1 to 3: one level further from the cores each time, larger and slower. Keep the sizes as orders of magnitude; exact figures depend on the processor generation and change every year. Before press 4, ask how often each of the two reuses a number it loaded. Press 4: reuse. The lesson that lasts: an operation's speed depends on how often it reuses what it loaded. Fusion (Day 2) and batching (Day 3) are both ways to reuse data.</p></aside>
 </section>
 
@@ -383,7 +383,7 @@ t4 = time.perf_counter()
     <pre class="code s" data-file="from labs/"><code class="language-bash">py-spy record -o artifacts/retrain.svg \
   -- python retrain_classifier.py --steps 10</code></pre>
   </div>
-  <aside class="notes"><p>The stretch of Lab 1.3: the command shows first. Press 1: what py-spy records, and the picture it draws. Presses 2 and 3: two other tools of the same slot. On Linux py-spy may need sudo or --nonblocking; on Windows run it from a normal terminal. Tool names are examples of the slot "Python profilers and memory tools": name the capability first.</p></aside>
+  <aside class="notes"><p>The stretch of Lab 1.3: the command shows first. Press 1: what py-spy records, and the picture it draws. Presses 2 and 3: two other tools of the same slot. Here py-spy starts the program itself, so on Linux it needs no sudo; attaching to a program that is already running does, and macOS always does. On Windows run it from a normal terminal. Tool names are examples of the slot "Python profilers and memory tools": name the capability first.</p></aside>
 </section>
 
 <section class="slide" id="checkpoint-3" data-lo="LO2">
@@ -512,6 +512,6 @@ t4 = time.perf_counter()
 <section class="slide dark" data-label="Tomorrow" id="tomorrow-memory">
   <div class="kicker">Tomorrow · Day 2</div>
   <h2>Memory and training efficiency</h2>
-  <p class="lead">Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then try four ways to train the leaf classifier in less memory or less time, and measure each. Bring your Lab 1.1 peak and bandwidth figures.</p>
-  <aside class="notes"><p>The four ways are mixed precision, gradient accumulation, activation checkpointing and compilation; Day 2 names each where it is needed. Every Day 2 lab starts from a supplied checkpoint; nobody needs today's outputs. Ask participants to charge their laptops: Day 2 trains.</p></aside>
+  <p class="lead">Tomorrow you estimate what a training step holds in memory and check it against a measured peak, then try three ways to train the leaf classifier in less memory or less time, compile it for inference, and measure each. Bring your Lab 1.1 peak and bandwidth figures.</p>
+  <aside class="notes"><p>The three ways are mixed precision, gradient accumulation and activation checkpointing; compilation is measured on inference only. Day 2 names each where it is needed. Every Day 2 lab starts from a supplied checkpoint; nobody needs today's outputs. Ask participants to charge their laptops: Day 2 trains.</p></aside>
 </section>

@@ -192,7 +192,7 @@ for bits, mode in ((32, "once"), (8, "once"), (4, "once"), (4, "per_call")):
     print(f"{name:24s} right {acc:.3f}   {tps:5.0f} tokens/s   by variety {({k: round(v, 3) for k, v in by_var.items()})}")
 
 # %% [markdown]
-# **Look at** two things. The 4-bit file is a quarter of the 32-bit file's linear weights, yet
+# **Look at** two things. The 4-bit file is about a sixth of the 32-bit file's size, yet
 # loaded "once" it runs at the same speed: it is float32 again in memory. Kept as codes and
 # expanded per call it uses less memory and runs slower here, because plain PyTorch expands each
 # weight before multiplying. Runtimes built for this (llama.cpp's kernels, for example) multiply

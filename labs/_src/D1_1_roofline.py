@@ -83,7 +83,7 @@ print(f"{N} x {N} product: median {np.median(ms):.1f} ms  ->  peak compute about
 # ## 2 · Bandwidth with a large copy
 #
 # A copy computes nothing. Each element is read once and written once, so a copy of B bytes
-# moves **2B bytes**. With 256 MB the data cannot stay in the processor's caches, so the copy
+# moves **2B bytes**. With 268 MB the data cannot stay in the processor's caches, so the copy
 # measures main memory.
 #
 # ✏️ **Exercise** · Return the bytes moved by copying a float32 tensor of `numel` elements.
@@ -101,7 +101,7 @@ except NotImplementedError:
     def copy_bytes(numel):
         return 2 * 4 * numel
 
-src = torch.randn(U.pick(64, 32) * 1024 * 1024)   # 256 MB, or 128 MB in quick mode
+src = torch.randn(U.pick(64, 32) * 1024 * 1024)   # 268 MB, or 134 MB in quick mode
 dst = torch.empty_like(src)
 ms = U.time_ms(lambda: dst.copy_(src), n=U.pick(20, 8), warmup=2)
 BW = copy_bytes(src.numel()) / (np.median(ms) / 1000) / 1e9  # GB/s

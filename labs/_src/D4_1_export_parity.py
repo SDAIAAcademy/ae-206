@@ -187,8 +187,9 @@ assert max_diff < TOL and same == 1.0
 # ## 5 · Graph optimisation levels
 #
 # ONNX Runtime rewrites the graph when it opens a session: it folds constants, fuses a
-# convolution with the batch norm and activation after it (Lab 2.4 did one of these by hand),
-# and more at higher levels. Time batch 1 at each level.
+# convolution with the activation after it, and more at higher levels. The export has already
+# folded batch norm into the convolutions, as you did by hand in Lab 2.4. Time batch 1 at each
+# level.
 
 # %%
 leaf = U.to_input(x_test[:1]).numpy()

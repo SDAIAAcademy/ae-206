@@ -248,4 +248,4 @@ U.save_reference("d2_4_compile", {"backend": backend, "first_call_s": first_s, "
 # ## Carry forward
 #
 # The completed table is the LO4 evidence (`artifacts/d2_4_compile.json`). Lab 4.1 exports the
-# folded graph to a portable runtime, which performs this fusion by itself.
+# leaf classifier to a portable runtime, and the export performs this fusion by itself.
