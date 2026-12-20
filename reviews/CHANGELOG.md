@@ -1,5 +1,9 @@
 # Changes
 
+## 2027.5.0 (2026-12-20)
+
+- Changed (speaker notes only): six questions whose answer was already on screen or on the slide before now ask for something the room has not seen. `background-load` (day 1) asks how far the 99th percentile moves; `four-parts-of-memory` (day 2) asks for the bytes per parameter and why layer outputs are kept; `effective-batch` asks how many leaves fit under 400 MB; `why-fusion` asks where the data would have to stay; `lm-measured` (day 3) asks how many times longer the first token takes; `paired-comparison` (day 4) asks for the formula. No slide text, lab, data, answer key or practice question changed.
+
 ## 2027.4.0 (2026-12-16)
 
 - Changed (pacing): every deck now reveals lists, cards, flows and result cells one press at a time, in speaking order; the speaker notes say what each press shows and what to ask before it.

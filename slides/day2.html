@@ -34,7 +34,7 @@
     <div class="card c-coral frag"><h4>Activations</h4><p class="small mb0">The layer outputs the forward pass keeps for the backward pass are the <dfn data-term="activation">activations</dfn>. They grow with batch and image size.</p></div>
   </div>
   <div class="callout tip mt frag"><b>Rule of thumb.</b> Only the activations grow with the batch. Before them: 16 bytes per parameter, for float32 and AdamW.</div>
-  <aside class="notes"><p>Weights show first. Before each press, ask what else the step must hold. Press 1: gradients. Press 2: the optimiser state (AdamW's two running averages per weight). Press 3: activations, the only part that grows with the batch. Press 4: the rule of thumb. Work it on a 1-billion-parameter model: 16 GB before activations. For the leaf classifier (about 290,000 parameters) it is under 5 MB. Ask: so where does the leaf classifier's memory go? The next slide estimates it.</p></aside>
+  <aside class="notes"><p>Weights show first. The section slide has named the other parts, so ask about their size. Before press 1, ask how many bytes per parameter the gradients add. Press 1: gradients, 4 bytes. Before press 2, ask how many AdamW's state adds. Press 2: the optimiser state, 8 bytes (AdamW's two running averages per weight). Before press 3, ask why the step must keep the layer outputs after the forward pass. Press 3: activations, kept for the backward pass and the only part that grows with the batch. Press 4: the rule of thumb. Work it on a 1-billion-parameter model: 16 GB before activations. For the leaf classifier (about 290,000 parameters) it is under 5 MB. Ask: so where does the leaf classifier's memory go? The next slide estimates it.</p></aside>
 </section>
 
 <section class="slide" data-label="Activations" id="activation-estimate" data-lo="LO3">
@@ -279,7 +279,7 @@ scaler.update()                 # adjust the scale</code></pre>
       <li class="frag">Two ways to keep 256: accumulate, or recompute.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Number from the course's run of Lab 2.3. The peak shows first. Press 1: the budget, the case's assumption, chosen so that the plain batch does not fit. Press 2: why simply using a smaller batch is not the answer. Before press 3, ask the room for ways to keep 256 in less memory. Press 3: the two this session tries.</p></aside>
+  <aside class="notes"><p>Number from the course's run of Lab 2.3. The peak shows first. Press 1: the budget, the case's assumption, chosen so that the plain batch does not fit. Press 2: why simply using a smaller batch is not the answer. Before press 3, ask the room to work out from the peak how many leaves fit at once under 400 MB: about 87 (400 / 1,174 x 256). So either fewer leaves are held at once, or each leaf must keep less. Press 3: the two ways this session tries, one for each.</p></aside>
 </section>
 
 <section class="slide" data-label="Accumulation" id="gradient-accumulation" data-lo="LO3 LO4">
@@ -379,7 +379,7 @@ logits = model.head(feats.mean(dim=(2, 3)))</code></pre>
   </div>
   <p class="small mt frag">Each step runs as its own <dfn>kernel</dfn>: one compiled routine that reads its inputs from memory and writes its output back.</p>
   <div class="callout tip frag"><b>Fused.</b> <dfn data-term="operator fusion|fusion|fused">Operator fusion</dfn> merges them into one kernel that computes the convolution, the scale and shift and the ReLU while the data is still in cache: one write instead of three.</div>
-  <aside class="notes"><p>Presses 1 and 2: the two operations after the convolution, each reading and writing the whole tensor. Press 3: the name for each separate routine. Before press 4, ask how to avoid two of the three writes. Press 4: fusion. Batch norm and ReLU are elementwise, so memory-bound (Lab 1.1's layer B): fusing them into the convolution removes their memory traffic.</p></aside>
+  <aside class="notes"><p>Presses 1 and 2: the two operations after the convolution, each reading and writing the whole tensor. Press 3: the name for each separate routine. Before press 4, ask where z and y would have to stay for the next operation to use them without a trip to memory. Press 4: in cache, which is what fusion does. Batch norm and ReLU are elementwise, so memory-bound (Lab 1.1's layer B): fusing them into the convolution removes their memory traffic.</p></aside>
 </section>
 
 <section class="slide" data-label="Folding" id="fold-batch-norm" data-lo="LO4">

@@ -161,7 +161,7 @@
     <tr><td class="num">448</td><td class="num">432</td><td class="num frag" data-frag="t">45.1</td><td class="num frag" data-frag="d">163</td></tr>
   </table>
   <p class="small mt frag">Time to first token grows with the context; decoding slows far less.</p>
-  <aside class="notes"><p>Numbers from the course's run of Lab 3.2 (full mode, four threads, PyTorch eager). The prompt lengths show first. Before press 1, ask what a prompt three times longer does to the first token. Press 1: TTFT. Press 2: decode speed. Press 3: the verdict. For a model this small, much of each decode step is Python and framework overhead rather than arithmetic; a runtime written for inference removes most of it.</p></aside>
+  <aside class="notes"><p>Numbers from the course's run of Lab 3.2 (full mode, four threads, PyTorch eager). The prompt lengths show first. Before press 1, ask how many times longer the first token takes when the prompt is about three times longer (136 to 432 tokens). Press 1: TTFT, also about three times (13.9 to 45.1 ms). Press 2: decode speed. Press 3: the verdict. For a model this small, much of each decode step is Python and framework overhead rather than arithmetic; a runtime written for inference removes most of it.</p></aside>
 </section>
 
 <section class="slide" data-label="Output cost" id="output-cost" data-lo="LO1 LO7">
