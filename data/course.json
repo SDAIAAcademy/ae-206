@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T12:25:58Z",
-    "version": "2027.6.0",
-    "commit": "b2d0a87"
+    "at": "2026-12-20T13:28:30Z",
+    "version": "2027.7.0",
+    "commit": "53c4c29"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ae-206",
     "code": "AE-206",
-    "version": "2027.6.0",
+    "version": "2027.7.0",
     "title": "Machine Learning Systems on One Machine",
     "tagline": "Find where time and memory go on one machine, fix the largest cost first, and prove each speed-up kept its quality",
     "description": "Participants find out where time and memory go between raw data and a served prediction, and fix the largest cost first. For a fictional agritech company they profile a data pipeline and a training step, estimate memory from weights, activations, optimiser state and the key-value cache, apply mixed precision, dynamic batching, output caps, quantisation and pruning, export a model to a portable runtime, benchmark latency, throughput and quality with repeated runs and intervals, and break a field request into stages to fix the largest one. Labs run on a laptop CPU, with an optional free notebook GPU, and every speed-up must be measured and checked for loss of quality.",

@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.6.0"
+version: "2027.7.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -162,7 +162,7 @@ Measured: A 6.7 ms against a predicted 7.8 ms; B 6.9 ms against 4.0 ms.
 - **MLSys·im**, from the open Machine Learning Systems textbook, models training and inference analytically.
 - An estimate within a factor of two is useful: it says which limit to look at.
 
-- **LO1 evidence.** A worked estimate for each of four workloads that matches the reference within a stated margin, done without AI in the supervised check.
+- **LO1 evidence.** A worked estimate for each of four workloads that matches the reference within a stated margin, first attempted without AI in the pre-work.
 
 #### [day1#checkpoint-1] Which layer gets faster with fewer FLOPs?
 
