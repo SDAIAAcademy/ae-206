@@ -1,5 +1,11 @@
 # Changes
 
+## 2027.8.0 (2026-12-22)
+
+The closing sentence of Lab 1.3 follows the result. No slide, data, figure, checkpoint key or practice-question key changed.
+
+- Lab 1.3: the diagnosis said "input-bound" and named the cost of decoding images whatever phase came first. It says so now only when loading is the largest phase; otherwise it names the phase that is, with its share and the share of loading. The "Carry forward" line no longer says that loading is the largest phase in every run.
+
 ## 2027.7.0 (2026-12-20)
 
 The course promises only what it holds. No lab, data, checkpoint key or practice-question key changed.

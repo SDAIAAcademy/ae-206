@@ -170,9 +170,14 @@ best_case = sum(v for k, v in med.items() if k != order[0])
 print(f"largest: {order[0]} ({share[order[0]]:.0%}). With it free, a step would take about {best_case:.0f} ms "
       f"instead of {sum(med.values()):.0f} ms: at most {sum(med.values()) / best_case:.1f} x faster.")
 # Rewrite this sentence from your own numbers
-DIAGNOSIS = (
-    f"The step is input-bound: {order[0]} takes {share[order[0]]:.0%} of it, decoding 224-pixel PNG files and "
-    "rotating them at full size in the main process, one leaf at a time.")
+if order[0] == "loading":
+    DIAGNOSIS = (
+        f"The step is input-bound: loading takes {share['loading']:.0%} of it, decoding 224-pixel PNG files and "
+        "rotating them at full size in the main process, one leaf at a time.")
+else:
+    DIAGNOSIS = (
+        f"The step is not input-bound here: {order[0]} takes {share[order[0]]:.0%} of it, "
+        f"and loading {share['loading']:.0%}.")
 print(DIAGNOSIS)
 
 # %% [markdown]
@@ -212,4 +217,4 @@ print(DIAGNOSIS)
 # ## Carry forward
 #
 # Your ranking is in `artifacts/d1_3_profile.json`. Lab 1.4 starts from the same export and
-# removes the largest phase.
+# speeds up loading, the largest phase in the course's own run.
