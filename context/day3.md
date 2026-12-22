@@ -1,7 +1,7 @@
 ---
 course: "Machine Learning Systems on One Machine"
 code: "AE-206"
-version: "2027.7.0"
+version: "2027.8.0"
 deck: "day3"
 day: 3
 language: "en"
