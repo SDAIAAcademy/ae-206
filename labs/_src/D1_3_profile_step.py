@@ -201,8 +201,8 @@ print(DIAGNOSIS)
 # %% [markdown]
 # ## Check yourself
 #
-# 1. The largest operator row is `aten::convolution_backward`, yet loading is the largest
-#    phase. How can both be true?
+# 1. In the course's own run the largest operator row is `aten::convolution_backward`, yet
+#    loading is the largest phase. How can both be true?
 # 2. Why do the first steps not count?
 # 3. Loading is 70% of the step. What is the best speed-up you can get by fixing only it?
 #
